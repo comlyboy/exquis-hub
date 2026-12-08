@@ -5,21 +5,33 @@ import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent'
 import { AuthLayoutComponent } from '@/components/layout/AuthLayoutComponent';
 import { initUseForm } from '@/hooks/initUseForm';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
+import { useAuthStore } from '@/store/auth.store';
 
 export function LoginPageComponent() {
 	const navigate = useNavigate();
-	const { control, handleSubmit, formState } = initUseForm<LoginValues>({
-		formSchema: loginSchema,
-		defaultValues: { email: '', password: '' },
-	});
+	const signIn = useAuthStore((state) => state.signIn);
+	const { control, handleSubmit, formState, setError } =
+		initUseForm<LoginValues>({
+			formSchema: loginSchema,
+			defaultValues: { email: '', password: '' },
+		});
 
 	return (
 		<AuthLayoutComponent
 			title="Welcome back"
 			subtitle="Sign in with your work email."
 		>
-			{/* No server yet: any valid email and password opens the app. */}
-			<form noValidate onSubmit={handleSubmit(() => navigate('/'))}>
+			<form
+				noValidate
+				onSubmit={handleSubmit(({ email }) => {
+					const refusal = signIn(email);
+					if (refusal) {
+						setError('email', { message: refusal });
+						return;
+					}
+					navigate('/');
+				})}
+			>
 				<FormTextInputComponent
 					control={control}
 					name="email"
@@ -39,6 +51,10 @@ export function LoginPageComponent() {
 					isDisabled={!formState.isValid}
 				/>
 			</form>
+			<p className="mt-4 text-center text-[13px] text-mute">
+				Demo accounts, any password: ada@ (admin), mary@ (IT), femi@ (employee),
+				all at exquisappfactory.com
+			</p>
 			<p className="mt-5 text-center font-semibold">
 				<Link to="/forgot-password" className="text-link hover:underline">
 					I forgot my password

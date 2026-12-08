@@ -10,20 +10,59 @@ import {
 	ShieldIcon,
 	type IIconProps,
 } from '@/components/ui/icons';
+import {
+	DefinedUserPermissions,
+	type UserPermission,
+} from '@/data/permissions';
 
 export interface INavigationItem {
 	label: string;
 	to: string;
 	icon: (props: IIconProps) => ReactElement;
+	/** Shown to anyone holding at least one of these. Omit for everyone. */
+	requiredPermissions?: UserPermission[];
 }
 
 /** The app's modules. A new one is an entry here and a route. */
 export const navigation: INavigationItem[] = [
 	{ label: 'Home', to: '/', icon: HomeIcon },
-	{ label: 'Help desk', to: '/help-desk', icon: HelpDeskIcon },
-	{ label: 'Courses', to: '/courses', icon: CourseIcon },
-	{ label: 'HR', to: '/hr', icon: PeopleIcon },
-	{ label: 'Expenses', to: '/expenses', icon: ExpenseIcon },
-	{ label: 'Assets', to: '/assets', icon: AssetIcon },
-	{ label: 'Users and roles', to: '/users', icon: ShieldIcon },
+	{
+		label: 'Help desk',
+		to: '/help-desk',
+		icon: HelpDeskIcon,
+		requiredPermissions: [DefinedUserPermissions.ticket.view],
+	},
+	{
+		label: 'Courses',
+		to: '/courses',
+		icon: CourseIcon,
+		requiredPermissions: [DefinedUserPermissions.course.view],
+	},
+	{
+		label: 'HR',
+		to: '/hr',
+		icon: PeopleIcon,
+		requiredPermissions: [DefinedUserPermissions.leave.view],
+	},
+	{
+		label: 'Expenses',
+		to: '/expenses',
+		icon: ExpenseIcon,
+		requiredPermissions: [DefinedUserPermissions.expense.view],
+	},
+	{
+		label: 'Assets',
+		to: '/assets',
+		icon: AssetIcon,
+		requiredPermissions: [DefinedUserPermissions.asset.view],
+	},
+	{
+		label: 'Users and roles',
+		to: '/users',
+		icon: ShieldIcon,
+		requiredPermissions: [
+			DefinedUserPermissions.user.view,
+			DefinedUserPermissions.role.view,
+		],
+	},
 ];

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
@@ -9,12 +9,18 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
 import { BellIcon, MenuIcon } from '@/components/ui/icons';
 import { ThemeToggleComponent } from '@/components/ui/ThemeToggleComponent';
-import { currentUser } from '@/data/current-user';
 import { notifyNotConnected } from '@/lib/not-connected';
+import { hasPermission, useAuthStore, useSession } from '@/store/auth.store';
 
 /** Pill navigation on wide screens, a drawer on smaller ones. */
 export function DashboardLayoutComponent() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const navigate = useNavigate();
+	const session = useSession();
+	const signOut = useAuthStore((state) => state.signOut);
+	const visibleNavigation = navigation.filter((item) =>
+		hasPermission(session, item.requiredPermissions),
+	);
 
 	return (
 		<div className="min-h-dvh">
@@ -41,7 +47,7 @@ export function DashboardLayoutComponent() {
 					aria-label="Main"
 					className="hidden gap-0.5 rounded-full bg-panel p-1.5 lg:flex xl:gap-1"
 				>
-					{navigation.map(({ label, to }) => (
+					{visibleNavigation.map(({ label, to }) => (
 						<NavLink
 							key={to}
 							to={to}
@@ -69,14 +75,18 @@ export function DashboardLayoutComponent() {
 							onClick={() => notifyNotConnected('Notifications')}
 						/>
 					</span>
-					<Link
-						to="/login"
-						aria-label={`${currentUser.fullName}, sign out`}
+					<button
+						type="button"
+						aria-label={`${session?.name ?? ''}, sign out`}
 						title="Sign out"
-						className="grid size-12 place-items-center rounded-full bg-accent font-medium text-on-accent"
+						onClick={() => {
+							signOut();
+							navigate('/login');
+						}}
+						className="grid size-12 cursor-pointer place-items-center rounded-full bg-accent font-medium text-on-accent"
 					>
-						{currentUser.initials}
-					</Link>
+						{session?.initials}
+					</button>
 				</div>
 			</header>
 
@@ -94,7 +104,7 @@ export function DashboardLayoutComponent() {
 				onClose={() => setIsMenuOpen(false)}
 			>
 				<nav aria-label="Main" className="flex flex-col gap-1">
-					{navigation.map(({ label, to, icon: Icon }) => (
+					{visibleNavigation.map(({ label, to, icon: Icon }) => (
 						<NavLink
 							key={to}
 							to={to}

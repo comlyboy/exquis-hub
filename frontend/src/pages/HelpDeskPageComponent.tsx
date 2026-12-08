@@ -17,9 +17,11 @@ import {
 	StatusDotComponent,
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { technicians, type TicketStatus } from '@/data/tickets';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { matchesSearch } from '@/lib/search';
+import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 
 type TicketTab = 'All' | TicketStatus;
@@ -32,7 +34,15 @@ const tones: Record<TicketStatus, StatusTone> = {
 };
 
 export function HelpDeskPageComponent() {
-	const { tickets, assign, resolve } = useTicketsStore();
+	const { tickets: allTickets, assign, resolve } = useTicketsStore();
+	const currentUser = useCurrentUser();
+	const canViewAll = useCanView([DefinedUserPermissions.ticket.viewAll]);
+	const canAdd = useCanView([DefinedUserPermissions.ticket.add]);
+	const canAssign = useCanView([DefinedUserPermissions.ticket.assign]);
+	const canResolve = useCanView([DefinedUserPermissions.ticket.resolve]);
+	const tickets = canViewAll
+		? allTickets
+		: allTickets.filter((ticket) => ticket.requester === currentUser.name);
 	const [tab, setTab] = useState<TicketTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
 	const [openId, setOpenId] = useState<number | null>(null);
@@ -69,7 +79,7 @@ export function HelpDeskPageComponent() {
 		<>
 			<PageHeaderComponent
 				title="Help desk"
-				actionLabel="New ticket"
+				actionLabel={canAdd ? 'New ticket' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
 				<SearchBarComponent
@@ -85,35 +95,39 @@ export function HelpDeskPageComponent() {
 					onChange={setTab}
 					tabs={tabs.map((value) => ({ value, count: countOf(value) }))}
 				/>
-				{actionIds.length > 0 && (
+				{actionIds.length > 0 && (canAssign || canResolve) && (
 					<div className="flex flex-wrap items-center gap-3">
 						<span className="text-mute">{actionIds.length} selected</span>
-						<select
-							aria-label="Assign selected tickets to a technician"
-							value=""
-							onChange={(event) => {
-								assign(actionIds, event.target.value);
-								setCheckedIds([]);
-							}}
-							className="cursor-pointer rounded-full border border-rule bg-paper px-5 py-3"
-						>
-							<option value="" disabled>
-								Assign to
-							</option>
-							{technicians.map((name) => (
-								<option key={name} value={name}>
-									{name}
+						{canAssign && (
+							<select
+								aria-label="Assign selected tickets to a technician"
+								value=""
+								onChange={(event) => {
+									assign(actionIds, event.target.value);
+									setCheckedIds([]);
+								}}
+								className="cursor-pointer rounded-full border border-rule bg-paper px-5 py-3"
+							>
+								<option value="" disabled>
+									Assign to
 								</option>
-							))}
-						</select>
-						<ButtonComponent
-							onClick={() => {
-								resolve(actionIds);
-								setCheckedIds([]);
-							}}
-						>
-							Mark resolved
-						</ButtonComponent>
+								{technicians.map((name) => (
+									<option key={name} value={name}>
+										{name}
+									</option>
+								))}
+							</select>
+						)}
+						{canResolve && (
+							<ButtonComponent
+								onClick={() => {
+									resolve(actionIds);
+									setCheckedIds([]);
+								}}
+							>
+								Mark resolved
+							</ButtonComponent>
+						)}
 					</div>
 				)}
 			</div>
@@ -134,15 +148,17 @@ export function HelpDeskPageComponent() {
 								/>
 							}
 							leading={
-								<input
-									type="checkbox"
-									aria-label={`Select ticket ${ticket.id}`}
-									checked={checkedIds.includes(ticket.id)}
-									onChange={() => toggle(ticket.id)}
-									className={parseClassnames('size-5 accent-dot-info', {
-										'scheme-light': ticket.id === openTicket?.id,
-									})}
-								/>
+								(canAssign || canResolve) && (
+									<input
+										type="checkbox"
+										aria-label={`Select ticket ${ticket.id}`}
+										checked={checkedIds.includes(ticket.id)}
+										onChange={() => toggle(ticket.id)}
+										className={parseClassnames('size-5 accent-dot-info', {
+											'scheme-light': ticket.id === openTicket?.id,
+										})}
+									/>
+								)
 							}
 						/>
 					))}
@@ -173,7 +189,7 @@ export function HelpDeskPageComponent() {
 						</div>
 						<div className="flex items-end justify-between gap-3">
 							<span className="text-xl">{openTicket.status}</span>
-							{openTicket.status !== 'Resolved' && (
+							{canResolve && openTicket.status !== 'Resolved' && (
 								<IconButtonComponent
 									variant="solid"
 									size="large"

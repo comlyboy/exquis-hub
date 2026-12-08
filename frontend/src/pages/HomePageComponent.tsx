@@ -11,7 +11,6 @@ import { SuggestedCoursesComponent } from '@/components/home/SuggestedCoursesCom
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import { currentUser } from '@/data/current-user';
 import {
 	dummyEvents,
 	dummyGuidelines,
@@ -20,9 +19,11 @@ import {
 	dummyPosts,
 	dummyTeam,
 } from '@/data/home';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { formatDate } from '@/lib/format';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { useAssetsStore } from '@/store/assets.store';
+import { useCanView, useCurrentUser } from '@/store/auth.store';
 
 /** What the reading dialog shows: a post or a guideline. */
 interface IReading {
@@ -33,6 +34,10 @@ interface IReading {
 
 export function HomePageComponent() {
 	const navigate = useNavigate();
+	const currentUser = useCurrentUser();
+	const canRaise = useCanView([DefinedUserPermissions.ticket.add]);
+	const canRequestLeave = useCanView([DefinedUserPermissions.leave.add]);
+	const canClaim = useCanView([DefinedUserPermissions.expense.add]);
 	const assets = useAssetsStore((state) => state.assets);
 	const [reading, setReading] = useState<IReading | null>(null);
 
@@ -53,15 +58,19 @@ export function HomePageComponent() {
 		<>
 			<PageHeaderComponent
 				title={`Good morning, ${currentUser.firstName}`}
-				actionLabel="Raise a ticket"
+				actionLabel={canRaise ? 'Raise a ticket' : undefined}
 				onAction={() => navigate('/help-desk')}
 			>
-				<ButtonComponent onClick={() => navigate('/hr')}>
-					Request leave
-				</ButtonComponent>
-				<ButtonComponent onClick={() => navigate('/expenses')}>
-					Claim an expense
-				</ButtonComponent>
+				{canRequestLeave && (
+					<ButtonComponent onClick={() => navigate('/hr')}>
+						Request leave
+					</ButtonComponent>
+				)}
+				{canClaim && (
+					<ButtonComponent onClick={() => navigate('/expenses')}>
+						Claim an expense
+					</ButtonComponent>
+				)}
 			</PageHeaderComponent>
 
 			<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -149,7 +158,7 @@ export function HomePageComponent() {
 						<HomeListComponent
 							emptyMessage="Nothing is assigned to you."
 							items={assets
-								.filter((asset) => asset.holder === currentUser.fullName)
+								.filter((asset) => asset.holder === currentUser.name)
 								.map((asset) => ({
 									key: asset.tag,
 									title: asset.name,

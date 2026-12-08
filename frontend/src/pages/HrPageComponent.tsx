@@ -12,10 +12,11 @@ import { CheckIcon, CloseIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
 import { StatComponent } from '@/components/ui/StatComponent';
-import { currentUser } from '@/data/current-user';
 import { dummyNewStarters } from '@/data/hr';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { formatDate } from '@/lib/format';
 import { matchesSearch } from '@/lib/search';
+import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useLeaveStore } from '@/store/leave.store';
 
 /** Calendar days from the first to the last, counting both. */
@@ -24,7 +25,17 @@ function dayCount(from: string, to: string) {
 }
 
 export function HrPageComponent() {
-	const { requests, decide } = useLeaveStore();
+	const { requests: allRequests, decide } = useLeaveStore();
+	const currentUser = useCurrentUser();
+	const canViewAll = useCanView([DefinedUserPermissions.leave.viewAll]);
+	const canAdd = useCanView([DefinedUserPermissions.leave.add]);
+	const canApprove = useCanView([DefinedUserPermissions.leave.approve]);
+	const canViewOnboarding = useCanView([
+		DefinedUserPermissions.onboarding.view,
+	]);
+	const requests = canViewAll
+		? allRequests
+		: allRequests.filter((request) => request.employee === currentUser.name);
 	const [searchTerm, setSearchTerm] = useState('');
 	const [openId, setOpenId] = useState<string | null>(null);
 	const [isFormOpen, setIsFormOpen] = useState(false);
@@ -38,7 +49,7 @@ export function HrPageComponent() {
 		<>
 			<PageHeaderComponent
 				title="HR"
-				actionLabel="Request leave"
+				actionLabel={canAdd ? 'Request leave' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
 				<SearchBarComponent
@@ -90,7 +101,8 @@ export function HrPageComponent() {
 								value={dayCount(open.from, open.to)}
 							/>
 							{open.status === 'Pending' &&
-								(open.employee === currentUser.fullName ? (
+								(canApprove || open.employee === currentUser.name) &&
+								(open.employee === currentUser.name ? (
 									<span>Waiting for an approver</span>
 								) : (
 									<span className="flex gap-2.5">
@@ -115,29 +127,30 @@ export function HrPageComponent() {
 				</div>
 			</section>
 			<div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-				{dummyNewStarters
-					.filter((starter) => matchesSearch(searchTerm, starter.name))
-					.map((starter) => (
-						<CardLayoutComponent key={starter.name}>
-							<div>
-								<h2 className="text-[26px] font-light">
-									{starter.name}, onboarding
-								</h2>
-								<p className="text-mute">
-									{starter.role} · starts {formatDate(starter.startDate)}
-								</p>
-							</div>
-							<div className="flex flex-wrap gap-2.5">
-								{starter.steps.map((step) => (
-									<ChipComponent
-										key={step.label}
-										title={step.isDone ? `✓ ${step.label}` : step.label}
-										detail={step.owner}
-									/>
-								))}
-							</div>
-						</CardLayoutComponent>
-					))}
+				{canViewOnboarding &&
+					dummyNewStarters
+						.filter((starter) => matchesSearch(searchTerm, starter.name))
+						.map((starter) => (
+							<CardLayoutComponent key={starter.name}>
+								<div>
+									<h2 className="text-[26px] font-light">
+										{starter.name}, onboarding
+									</h2>
+									<p className="text-mute">
+										{starter.role} · starts {formatDate(starter.startDate)}
+									</p>
+								</div>
+								<div className="flex flex-wrap gap-2.5">
+									{starter.steps.map((step) => (
+										<ChipComponent
+											key={step.label}
+											title={step.isDone ? `✓ ${step.label}` : step.label}
+											detail={step.owner}
+										/>
+									))}
+								</div>
+							</CardLayoutComponent>
+						))}
 			</div>
 			<DialogLayoutComponent
 				title="Request leave"

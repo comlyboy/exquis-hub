@@ -10,7 +10,9 @@ import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
 import { SegmentsComponent } from '@/components/ui/SegmentsComponent';
 import { type ICourse } from '@/data/courses';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { matchesSearch } from '@/lib/search';
+import { useCanView } from '@/store/auth.store';
 import { useCoursesStore } from '@/store/courses.store';
 
 type CourseTab = 'All' | 'Required' | 'In progress' | 'Completed';
@@ -28,6 +30,7 @@ const filters: Record<CourseTab, (course: ICourse) => boolean> = {
 
 export function CoursesPageComponent() {
 	const courses = useCoursesStore((state) => state.courses);
+	const canAssign = useCanView([DefinedUserPermissions.course.assign]);
 	const [tab, setTab] = useState<CourseTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
 	const [isFormOpen, setIsFormOpen] = useState(false);
@@ -42,7 +45,7 @@ export function CoursesPageComponent() {
 		<>
 			<PageHeaderComponent
 				title="Courses"
-				actionLabel="Assign course"
+				actionLabel={canAssign ? 'Assign course' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
 				<SearchBarComponent

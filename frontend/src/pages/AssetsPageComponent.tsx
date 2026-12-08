@@ -12,8 +12,10 @@ import {
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
 import { type AssetStatus } from '@/data/assets';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { matchesSearch } from '@/lib/search';
 import { useAssetsStore } from '@/store/assets.store';
+import { useCanView, useCurrentUser } from '@/store/auth.store';
 
 type AssetTab = 'All' | AssetStatus;
 
@@ -25,7 +27,14 @@ const tones: Record<AssetStatus, StatusTone> = {
 };
 
 export function AssetsPageComponent() {
-	const { assets, returnAsset } = useAssetsStore();
+	const { assets: allAssets, returnAsset } = useAssetsStore();
+	const currentUser = useCurrentUser();
+	const canViewAll = useCanView([DefinedUserPermissions.asset.viewAll]);
+	const canAdd = useCanView([DefinedUserPermissions.asset.add]);
+	const canReturn = useCanView([DefinedUserPermissions.asset.return]);
+	const assets = canViewAll
+		? allAssets
+		: allAssets.filter((asset) => asset.holder === currentUser.name);
 	const [tab, setTab] = useState<AssetTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
 	const [isFormOpen, setIsFormOpen] = useState(false);
@@ -42,7 +51,7 @@ export function AssetsPageComponent() {
 		<>
 			<PageHeaderComponent
 				title="Assets"
-				actionLabel="Add asset"
+				actionLabel={canAdd ? 'Add asset' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
 				<SearchBarComponent
@@ -76,7 +85,7 @@ export function AssetsPageComponent() {
 								<br />
 								<span className="text-xl">{asset.holder ?? 'Nobody'}</span>
 							</span>
-							{asset.status === 'Assigned' && (
+							{canReturn && asset.status === 'Assigned' && (
 								<ButtonComponent onClick={() => returnAsset(asset.tag)}>
 									Return
 								</ButtonComponent>

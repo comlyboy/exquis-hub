@@ -10,8 +10,9 @@ import {
 	StatusDotComponent,
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
-import { currentUser } from '@/data/current-user';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { formatDate } from '@/lib/format';
+import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useCoursesStore } from '@/store/courses.store';
 import { useExpensesStore } from '@/store/expenses.store';
 import { useLeaveStore } from '@/store/leave.store';
@@ -35,11 +36,16 @@ const statusDot = (status: string) => (
 /** Everything of yours that is still moving, across the modules. */
 export function ActiveItemsComponent() {
 	const [tab, setTab] = useState<ActiveTab>('To do');
+	const currentUser = useCurrentUser();
+	const canApproveLeave = useCanView([DefinedUserPermissions.leave.approve]);
+	const canApproveExpenses = useCanView([
+		DefinedUserPermissions.expense.approve,
+	]);
 	const leaveRequests = useLeaveStore((state) => state.requests);
 	const claims = useExpensesStore((state) => state.claims);
 	const tickets = useTicketsStore((state) => state.tickets);
 	const courses = useCoursesStore((state) => state.courses);
-	const isMine = (name: string) => name === currentUser.fullName;
+	const isMine = (name: string) => name === currentUser.name;
 
 	const items: Record<ActiveTab, IHomeListItem[]> = {
 		// Approvals from other people, then your own required training.
@@ -47,7 +53,9 @@ export function ActiveItemsComponent() {
 			...leaveRequests
 				.filter(
 					(request) =>
-						request.status === 'Pending' && !isMine(request.employee),
+						canApproveLeave &&
+						request.status === 'Pending' &&
+						!isMine(request.employee),
 				)
 				.map((request) => ({
 					key: request.id,
@@ -57,7 +65,10 @@ export function ActiveItemsComponent() {
 				})),
 			...claims
 				.filter(
-					(claim) => claim.status === 'Pending' && !isMine(claim.submittedBy),
+					(claim) =>
+						canApproveExpenses &&
+						claim.status === 'Pending' &&
+						!isMine(claim.submittedBy),
 				)
 				.map((claim) => ({
 					key: claim.id,

@@ -3,14 +3,15 @@ import { toast } from 'sonner';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { currentUser } from '@/data/current-user';
 import { leaveTypes } from '@/data/hr';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { leaveSchema, type LeaveValues } from '@/schemas/modules.schema';
+import { useCurrentUser } from '@/store/auth.store';
 import { useLeaveStore } from '@/store/leave.store';
 
 export function LeaveFormComponent({ onDone }: { onDone: () => void }) {
+	const currentUser = useCurrentUser();
 	const requestLeave = useLeaveStore((state) => state.requestLeave);
 	const { control, handleSubmit, formState } = initUseForm<LeaveValues>({
 		formSchema: leaveSchema,
@@ -21,7 +22,7 @@ export function LeaveFormComponent({ onDone }: { onDone: () => void }) {
 		<form
 			noValidate
 			onSubmit={handleSubmit((values) => {
-				requestLeave({ ...values, employee: currentUser.fullName });
+				requestLeave({ ...values, employee: currentUser.name });
 				toast.success('Leave request sent');
 				onDone();
 			})}

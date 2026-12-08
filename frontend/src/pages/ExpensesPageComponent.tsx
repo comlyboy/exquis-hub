@@ -15,11 +15,12 @@ import {
 	StatusDotComponent,
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
-import { currentUser } from '@/data/current-user';
 import { type ClaimStatus } from '@/data/expenses';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { formatDate } from '@/lib/format';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { matchesSearch } from '@/lib/search';
+import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useExpensesStore } from '@/store/expenses.store';
 
 type ClaimTab = 'All' | ClaimStatus;
@@ -33,7 +34,16 @@ const tones: Record<ClaimStatus, StatusTone> = {
 };
 
 export function ExpensesPageComponent() {
-	const { claims, setStatus } = useExpensesStore();
+	const { claims: allClaims, setStatus } = useExpensesStore();
+	const currentUser = useCurrentUser();
+	const canViewAll = useCanView([DefinedUserPermissions.expense.viewAll]);
+	const canAdd = useCanView([DefinedUserPermissions.expense.add]);
+	const canApprove = useCanView([DefinedUserPermissions.expense.approve]);
+	const canPay = useCanView([DefinedUserPermissions.expense.pay]);
+	const canExport = useCanView([DefinedUserPermissions.expense.export]);
+	const claims = canViewAll
+		? allClaims
+		: allClaims.filter((claim) => claim.submittedBy === currentUser.name);
 	const [tab, setTab] = useState<ClaimTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
 	const [openId, setOpenId] = useState<string | null>(null);
@@ -50,7 +60,7 @@ export function ExpensesPageComponent() {
 		<>
 			<PageHeaderComponent
 				title="Expenses"
-				actionLabel="New claim"
+				actionLabel={canAdd ? 'New claim' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
 				<SearchBarComponent
@@ -58,11 +68,13 @@ export function ExpensesPageComponent() {
 					value={searchTerm}
 					onChange={setSearchTerm}
 				/>
-				<IconButtonComponent
-					label="Export for accounts"
-					icon={FileIcon}
-					onClick={() => notifyNotConnected('Export')}
-				/>
+				{canExport && (
+					<IconButtonComponent
+						label="Export for accounts"
+						icon={FileIcon}
+						onClick={() => notifyNotConnected('Export')}
+					/>
+				)}
 			</PageHeaderComponent>
 			<FilterTabsComponent
 				label="Claim status"
@@ -124,11 +136,12 @@ export function ExpensesPageComponent() {
 								value={open.amount.toLocaleString()}
 							/>
 							{open.status === 'Pending' &&
-								open.submittedBy === currentUser.fullName && (
+								open.submittedBy === currentUser.name && (
 									<span>Waiting for an approver</span>
 								)}
-							{open.status === 'Pending' &&
-								open.submittedBy !== currentUser.fullName && (
+							{canApprove &&
+								open.status === 'Pending' &&
+								open.submittedBy !== currentUser.name && (
 									<span className="flex gap-2.5">
 										<IconButtonComponent
 											variant="onAccent"
@@ -146,7 +159,7 @@ export function ExpensesPageComponent() {
 										/>
 									</span>
 								)}
-							{open.status === 'Approved' && (
+							{canPay && open.status === 'Approved' && (
 								<IconButtonComponent
 									variant="solid"
 									size="large"

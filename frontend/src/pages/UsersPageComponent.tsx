@@ -9,11 +9,14 @@ import {
 	StatusDotComponent,
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
+import { AssignRolesComponent } from '@/components/users/AssignRolesComponent';
 import { InviteFormComponent } from '@/components/users/InviteFormComponent';
-import { RoleAccessComponent } from '@/components/users/RoleAccessComponent';
+import { UsersTabsComponent } from '@/components/users/UsersTabsComponent';
+import { DefinedUserPermissions } from '@/data/permissions';
 import { type UserStatus } from '@/data/users';
-import { notifyNotConnected } from '@/lib/not-connected';
 import { matchesSearch } from '@/lib/search';
+import { useCanView } from '@/store/auth.store';
+import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
 
 const tones: Record<UserStatus, StatusTone> = {
@@ -22,34 +25,36 @@ const tones: Record<UserStatus, StatusTone> = {
 	Suspended: 'danger',
 };
 
-const initialsOf = (name: string) =>
-	name
-		.split(' ')
-		.map((part) => part[0])
-		.slice(0, 2)
-		.join('')
-		.toUpperCase();
-
 export function UsersPageComponent() {
 	const users = useUsersStore((state) => state.users);
+	const roles = useRolesStore((state) => state.roles);
+	const canInvite = useCanView([DefinedUserPermissions.user.add]);
+	const canAssignRole = useCanView([DefinedUserPermissions.user.assignRole]);
 	const [searchTerm, setSearchTerm] = useState('');
 	const [isFormOpen, setIsFormOpen] = useState(false);
+	const [editingEmail, setEditingEmail] = useState<string | null>(null);
 
+	const roleNames = (roleIds: string[]) =>
+		roles
+			.filter((role) => roleIds.includes(role.id))
+			.map((role) => role.name)
+			.join(', ');
 	const visible = users.filter((user) =>
 		matchesSearch(
 			searchTerm,
 			user.name,
 			user.email,
 			user.department,
-			user.role,
+			roleNames(user.roleIds),
 		),
 	);
+	const editing = users.find((user) => user.email === editingEmail);
 
 	return (
 		<>
 			<PageHeaderComponent
 				title="Users and roles"
-				actionLabel="Invite person"
+				actionLabel={canInvite ? 'Invite person' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
 				<SearchBarComponent
@@ -58,50 +63,65 @@ export function UsersPageComponent() {
 					onChange={setSearchTerm}
 				/>
 			</PageHeaderComponent>
-			<div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-				<ul className="flex flex-col gap-2.5">
-					{visible.map((user) => (
-						<li
-							key={user.email}
-							className="flex flex-wrap items-center gap-4 rounded-[40px] border border-rule bg-panel py-3 pr-4 pl-3"
-						>
-							<span className="grid size-13 shrink-0 place-items-center rounded-full bg-invert font-medium text-on-invert">
-								{initialsOf(user.name)}
+			<UsersTabsComponent />
+			<ul className="flex flex-col gap-2.5">
+				{visible.map((user) => (
+					<li
+						key={user.email}
+						className="flex flex-wrap items-center gap-4 rounded-[40px] border border-rule bg-panel py-3 pr-4 pl-3"
+					>
+						<span className="grid size-13 shrink-0 place-items-center rounded-full bg-invert font-medium text-on-invert">
+							{user.name
+								.split(' ')
+								.map((part) => part[0])
+								.slice(0, 2)
+								.join('')
+								.toUpperCase()}
+						</span>
+						<span className="flex min-w-0 flex-[1_1_220px] flex-col">
+							<span className="text-lg">{user.name}</span>
+							<span className="truncate text-[13px] text-mute">
+								{user.email} · {user.department}
 							</span>
-							<span className="flex min-w-0 flex-[1_1_200px] flex-col">
-								<span className="text-lg">{user.name}</span>
-								<span className="truncate text-[13px] text-mute">
-									{user.email} · {user.department}
-								</span>
-							</span>
-							<span className="rounded-full border border-rule px-4 py-2">
-								{user.role}
-							</span>
-							<span className="w-24">
-								<StatusDotComponent
-									label={user.status}
-									tone={tones[user.status]}
-								/>
-							</span>
-							<IconButtonComponent
-								label={`Edit ${user.name}`}
-								icon={EditIcon}
-								onClick={() => notifyNotConnected('Editing a person')}
+						</span>
+						<span className="rounded-full border border-rule px-4 py-2">
+							{roleNames(user.roleIds) || 'No role'}
+						</span>
+						<span className="w-24">
+							<StatusDotComponent
+								label={user.status}
+								tone={tones[user.status]}
 							/>
-						</li>
-					))}
-					{visible.length === 0 && (
-						<li className="text-mute">Nobody matches.</li>
-					)}
-				</ul>
-				<RoleAccessComponent />
-			</div>
+						</span>
+						{canAssignRole && (
+							<IconButtonComponent
+								label={`Change roles of ${user.name}`}
+								icon={EditIcon}
+								onClick={() => setEditingEmail(user.email)}
+							/>
+						)}
+					</li>
+				))}
+				{visible.length === 0 && <li className="text-mute">Nobody matches.</li>}
+			</ul>
 			<DialogLayoutComponent
 				title="Invite a person"
 				isOpen={isFormOpen}
 				onClose={() => setIsFormOpen(false)}
 			>
 				<InviteFormComponent onDone={() => setIsFormOpen(false)} />
+			</DialogLayoutComponent>
+			<DialogLayoutComponent
+				title={editing ? `Roles of ${editing.name}` : ''}
+				isOpen={!!editing}
+				onClose={() => setEditingEmail(null)}
+			>
+				{editing && (
+					<AssignRolesComponent
+						user={editing}
+						onDone={() => setEditingEmail(null)}
+					/>
+				)}
 			</DialogLayoutComponent>
 		</>
 	);

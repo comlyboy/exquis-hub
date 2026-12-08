@@ -12,8 +12,16 @@ npm run lint
 ## Dummy data
 
 There is no backend yet. `src/data` holds sample records and the stores in `src/store` change them in
-memory, so everything resets on reload. Any valid email and password signs in. Only the theme is saved
-(IndexedDB). Actions that need a server say so.
+memory, so they reset on reload. The theme and who is signed in are kept in IndexedDB.
+
+Sign in with any password as `ada@` (company admin), `grace@` (HR), `mary@` (IT support),
+`david@` (accountant) or `femi@` (employee), all at `exquisappfactory.com`.
+
+## Roles and permissions
+
+Permissions are `module:action` strings in `src/data/permissions.ts`. Roles are sets of them, and a person
+may hold several. Check them with `useCanView` in components, `requiredPermissions` in the navigation and
+`requirePermissionLoader` on routes. The server must repeat every check: hiding a button protects nothing.
 
 - Look: dark by default, with a light alternative behind the toggle. Colours are in `src/styles/design-tokens.css`.
 - A new module: add it to `src/components/layout/navigation.ts` and `src/routes/app.routes.tsx`.

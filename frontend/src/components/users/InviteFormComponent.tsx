@@ -3,18 +3,20 @@ import { toast } from 'sonner';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { departments, roles } from '@/data/users';
+import { departments } from '@/data/users';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { inviteSchema, type InviteValues } from '@/schemas/modules.schema';
+import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
 
 export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 	const { users, invite } = useUsersStore();
+	const roles = useRolesStore((state) => state.roles);
 	const { control, handleSubmit, formState, setError } =
 		initUseForm<InviteValues>({
 			formSchema: inviteSchema,
-			defaultValues: { name: '', email: '', department: '', role: '' },
+			defaultValues: { name: '', email: '', department: '', roleId: '' },
 		});
 
 	return (
@@ -26,7 +28,12 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 					setError('email', { message: 'This person already has an account' });
 					return;
 				}
-				invite({ ...values, email });
+				invite({
+					name: values.name,
+					email,
+					department: values.department,
+					roleIds: [values.roleId],
+				});
 				toast.success('Added as invited. No email is sent yet.');
 				onDone();
 			})}
@@ -46,9 +53,11 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 			/>
 			<FormSelectInputComponent
 				control={control}
-				name="role"
+				name="roleId"
 				label="Role"
-				options={toOptions(roles)}
+				options={roles
+					.filter((role) => !role.isOwner)
+					.map((role) => ({ value: role.id, label: role.name }))}
 			/>
 			<SubmitButtonComponent
 				textContent="Send invite"

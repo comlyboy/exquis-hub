@@ -42,7 +42,7 @@ export const inviteSchema = z.object({
 	name: requiredText('Enter their full name'),
 	email: z.email('Enter a valid email address'),
 	department: choice('Choose a department'),
-	role: choice('Choose a role'),
+	roleId: choice('Choose a role'),
 });
 
 export const assignCourseSchema = z.object({
@@ -57,3 +57,11 @@ export type ClaimValues = z.infer<typeof claimSchema>;
 export type AssetValues = z.infer<typeof assetSchema>;
 export type InviteValues = z.infer<typeof inviteSchema>;
 export type AssignCourseValues = z.infer<typeof assignCourseSchema>;
+
+export const roleSchema = z.object({
+	name: requiredText('Name the role'),
+	description: z.string().max(150, 'Keep it under 150 characters'),
+	permissions: z.array(z.string()).min(1, 'Choose at least one permission'),
+});
+
+export type RoleValues = z.infer<typeof roleSchema>;
