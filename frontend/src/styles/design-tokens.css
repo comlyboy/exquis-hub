@@ -17,11 +17,11 @@
 }
 
 [data-theme='light'] {
-	--paper: #f3f2ee;
+	--paper: #f5f5f6;
 	--panel: #ffffff;
-	--rule: #d9d7cf;
+	--rule: #dcdce0;
 	--ink: #161617;
-	--mute: #5d5b60;
+	--mute: #5c5c61;
 	--invert: #161617;
 	--on-invert: #ffffff;
 	--link: #161617;

@@ -3,14 +3,11 @@ import { Link, useNavigate } from 'react-router';
 
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { ChipComponent } from '@/components/ui/ChipComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
-import { ArrowIcon, PlayIcon } from '@/components/ui/icons';
+import { ArrowIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import { StatComponent } from '@/components/ui/StatComponent';
 import { currentUser } from '@/data/current-user';
 import { dummyAgenda, dummyNotice } from '@/data/home';
-import { useCoursesStore } from '@/store/courses.store';
 import { useExpensesStore } from '@/store/expenses.store';
 import { useLeaveStore } from '@/store/leave.store';
 import { useTicketsStore } from '@/store/tickets.store';
@@ -30,7 +27,6 @@ export function HomePageComponent() {
 	const leaveRequests = useLeaveStore((state) => state.requests);
 	const claims = useExpensesStore((state) => state.claims);
 	const tickets = useTicketsStore((state) => state.tickets);
-	const courses = useCoursesStore((state) => state.courses);
 
 	const myTickets = tickets.filter(
 		(ticket) => ticket.requester === currentUser.fullName,
@@ -78,10 +74,6 @@ export function HomePageComponent() {
 			})),
 	};
 
-	const nextCourse = courses.find(
-		(course) => course.completedLessons.length < course.lessons.length,
-	);
-
 	return (
 		<>
 			<PageHeaderComponent
@@ -93,73 +85,40 @@ export function HomePageComponent() {
 					Request leave
 				</ButtonComponent>
 			</PageHeaderComponent>
-			<div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-				<CardLayoutComponent>
-					<FilterTabsComponent
-						label="Your items"
-						value={tab}
-						onChange={setTab}
-						tabs={(Object.keys(items) as HomeTab[]).map((value) => ({
-							value,
-							count: items[value].length,
-						}))}
-					/>
-					<ul className="flex flex-col gap-3">
-						{items[tab].map((item) => (
-							<li key={item.reference}>
-								<Link
-									to={item.to}
-									className="flex items-center gap-4 rounded-[40px] border border-rule py-3 pr-3 pl-6 hover:border-ink"
-								>
-									<span className="flex min-w-0 flex-1 flex-col">
-										<span className="truncate text-lg">{item.title}</span>
-										<span className="text-[13px] text-mute">
-											{item.reference} · {item.detail}
-										</span>
-									</span>
-									<span className="grid size-12 shrink-0 place-items-center rounded-full bg-invert text-on-invert">
-										<ArrowIcon className="size-5" />
-									</span>
-								</Link>
-							</li>
-						))}
-						{items[tab].length === 0 && (
-							<li className="text-mute">You are all caught up.</li>
-						)}
-					</ul>
-				</CardLayoutComponent>
-				{nextCourse && (
-					<CardLayoutComponent variant="accent">
-						<div className="flex justify-between gap-3">
-							<h2 className="text-[34px] leading-[1.15] font-light">
-								{nextCourse.title}
-							</h2>
+			<CardLayoutComponent>
+				<FilterTabsComponent
+					label="Your items"
+					value={tab}
+					onChange={setTab}
+					tabs={(Object.keys(items) as HomeTab[]).map((value) => ({
+						value,
+						count: items[value].length,
+					}))}
+				/>
+				<ul className="flex flex-col gap-3">
+					{items[tab].map((item) => (
+						<li key={item.reference}>
 							<Link
-								to={`/courses/${nextCourse.id}`}
-								aria-label={`Resume ${nextCourse.title}`}
-								className="grid size-14 shrink-0 place-items-center rounded-full bg-deep text-chip"
+								to={item.to}
+								className="flex items-center gap-4 rounded-[40px] border border-rule py-3 pr-3 pl-6 hover:border-ink"
 							>
-								<PlayIcon className="size-5" />
+								<span className="flex min-w-0 flex-1 flex-col">
+									<span className="truncate text-lg">{item.title}</span>
+									<span className="text-[13px] text-mute">
+										{item.reference} · {item.detail}
+									</span>
+								</span>
+								<span className="grid size-12 shrink-0 place-items-center rounded-full bg-invert text-on-invert">
+									<ArrowIcon className="size-5" />
+								</span>
 							</Link>
-						</div>
-						<div className="flex flex-wrap gap-2.5">
-							{nextCourse.lessons
-								.filter(
-									(_, index) => !nextCourse.completedLessons.includes(index),
-								)
-								.slice(0, 3)
-								.map((lesson) => (
-									<ChipComponent key={lesson} title={lesson} detail="To do" />
-								))}
-						</div>
-						<StatComponent
-							label="Lessons done"
-							value={nextCourse.completedLessons.length}
-							unit={`of ${nextCourse.lessons.length}`}
-						/>
-					</CardLayoutComponent>
-				)}
-			</div>
+						</li>
+					))}
+					{items[tab].length === 0 && (
+						<li className="text-mute">You are all caught up.</li>
+					)}
+				</ul>
+			</CardLayoutComponent>
 			<div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 				<CardLayoutComponent>
 					<h2 className="text-2xl font-light">Today</h2>
