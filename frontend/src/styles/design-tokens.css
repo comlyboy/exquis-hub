@@ -1,0 +1,54 @@
+/* Paper, ink and one accent, with a dark set that swaps in under data-theme="dark".
+   To rebrand, change --brand and --brand-soft here and the name in config/branding.ts. */
+:root,
+[data-theme='light'] {
+	--paper: #f5f5f2;
+	--panel: #fbfbf9;
+	--ink: #23262d;
+	--edge: #565a64;
+	--mute: #676b74;
+	--rule: #dadbdd;
+	--brand: #0f766e;
+	--brand-soft: #e0f2ef;
+	--on-brand: #ffffff;
+	--danger: #b42318;
+	--danger-soft: #fde8e6;
+	--overlay: rgb(35 38 45 / 0.55);
+	color-scheme: light;
+}
+
+[data-theme='dark'] {
+	--paper: #0f1117;
+	--panel: #171a23;
+	--ink: #eceef4;
+	--edge: #8b90a0;
+	--mute: #9aa0b0;
+	--rule: #272b38;
+	--brand: #2dd4bf;
+	--brand-soft: #10302d;
+	--on-brand: #06221f;
+	--danger: #ff8a80;
+	--danger-soft: #34181a;
+	--overlay: rgb(0 0 0 / 0.65);
+	color-scheme: dark;
+}
+
+@theme inline {
+	--color-paper: var(--paper);
+	--color-panel: var(--panel);
+	--color-ink: var(--ink);
+	--color-edge: var(--edge);
+	--color-mute: var(--mute);
+	--color-rule: var(--rule);
+	--color-brand: var(--brand);
+	--color-brand-soft: var(--brand-soft);
+	--color-on-brand: var(--on-brand);
+	--color-danger: var(--danger);
+	--color-danger-soft: var(--danger-soft);
+	--color-overlay: var(--overlay);
+}
+
+@theme {
+	--font-grotesk: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+	--font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
