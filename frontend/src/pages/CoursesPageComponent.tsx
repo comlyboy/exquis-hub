@@ -3,14 +3,12 @@ import { Link } from 'react-router';
 
 import { AssignCourseFormComponent } from '@/components/courses/AssignCourseFormComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { ChipComponent } from '@/components/ui/ChipComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
-import { ArrowIcon, PlayIcon } from '@/components/ui/icons';
+import { ArrowIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
 import { SegmentsComponent } from '@/components/ui/SegmentsComponent';
-import { StatComponent } from '@/components/ui/StatComponent';
 import { type ICourse } from '@/data/courses';
 import { matchesSearch } from '@/lib/search';
 import { useCoursesStore } from '@/store/courses.store';
@@ -34,7 +32,6 @@ export function CoursesPageComponent() {
 	const [searchTerm, setSearchTerm] = useState('');
 	const [isFormOpen, setIsFormOpen] = useState(false);
 
-	const featured = courses.find((course) => !isComplete(course));
 	const visible = courses.filter(
 		(course) =>
 			filters[tab](course) &&
@@ -54,48 +51,6 @@ export function CoursesPageComponent() {
 					onChange={setSearchTerm}
 				/>
 			</PageHeaderComponent>
-			{featured && (
-				<CardLayoutComponent variant="accent">
-					<div className="flex justify-between gap-4">
-						<h2 className="text-[34px] leading-tight font-normal">
-							{featured.title}
-						</h2>
-						<Link
-							to={`/courses/${featured.id}`}
-							aria-label={`Resume ${featured.title}`}
-							className="grid size-14 shrink-0 place-items-center rounded-full bg-deep text-chip"
-						>
-							<PlayIcon className="size-5" />
-						</Link>
-					</div>
-					<div className="flex flex-wrap gap-3">
-						{featured.lessons.map((lesson, index) => (
-							<ChipComponent
-								key={lesson}
-								title={lesson}
-								detail={
-									featured.completedLessons.includes(index) ? '✓ Done' : 'To do'
-								}
-							/>
-						))}
-					</div>
-					<div className="flex flex-wrap gap-14">
-						<StatComponent
-							label="Lessons done"
-							value={featured.completedLessons.length}
-							unit={`of ${featured.lessons.length}`}
-						/>
-						<StatComponent
-							label="Progress"
-							value={Math.round(
-								(featured.completedLessons.length / featured.lessons.length) *
-									100,
-							)}
-							unit="%"
-						/>
-					</div>
-				</CardLayoutComponent>
-			)}
 			<FilterTabsComponent
 				label="Course filter"
 				value={tab}
