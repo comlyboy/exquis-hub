@@ -1,16 +1,20 @@
 import { useState } from 'react';
 
 import { ClaimFormComponent } from '@/components/expenses/ClaimFormComponent';
-import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { DataTableComponent } from '@/components/ui/DataTableComponent';
+import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
+import { ChipComponent } from '@/components/ui/ChipComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
+import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
+import { CheckIcon, CloseIcon, FileIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
+import { RecordRowComponent } from '@/components/ui/RecordRowComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
+import { StatComponent, StatRowComponent } from '@/components/ui/StatComponent';
 import {
-	StatusTagComponent,
+	StatusDotComponent,
 	type StatusTone,
-} from '@/components/ui/StatusTagComponent';
+} from '@/components/ui/StatusDotComponent';
 import { currentUser } from '@/data/current-user';
 import { type ClaimStatus } from '@/data/expenses';
 import { formatDate } from '@/lib/format';
@@ -18,15 +22,9 @@ import { notifyNotConnected } from '@/lib/not-connected';
 import { matchesSearch } from '@/lib/search';
 import { useExpensesStore } from '@/store/expenses.store';
 
-type ClaimTab = 'All claims' | ClaimStatus;
+type ClaimTab = 'All' | ClaimStatus;
 
-const tabs: ClaimTab[] = [
-	'All claims',
-	'Pending',
-	'Approved',
-	'Paid',
-	'Rejected',
-];
+const tabs: ClaimTab[] = ['All', 'Pending', 'Approved', 'Paid', 'Rejected'];
 const tones: Record<ClaimStatus, StatusTone> = {
 	Pending: 'warn',
 	Approved: 'info',
@@ -36,9 +34,23 @@ const tones: Record<ClaimStatus, StatusTone> = {
 
 export function ExpensesPageComponent() {
 	const { claims, setStatus } = useExpensesStore();
-	const [tab, setTab] = useState<ClaimTab>('All claims');
+	const [tab, setTab] = useState<ClaimTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
+	const [openId, setOpenId] = useState<string | null>(null);
 	const [isFormOpen, setIsFormOpen] = useState(false);
+
+	const visible = claims.filter(
+		(claim) =>
+			(tab === 'All' || claim.status === tab) &&
+			matchesSearch(searchTerm, claim.purpose, claim.submittedBy, claim.id),
+	);
+	const open = visible.find((claim) => claim.id === openId) ?? visible[0];
+	// No currency symbol until the company's currency is decided.
+	const totalOf = (status: ClaimStatus) =>
+		claims
+			.filter((claim) => claim.status === status)
+			.reduce((total, claim) => total + claim.amount, 0)
+			.toLocaleString();
 
 	return (
 		<>
@@ -46,19 +58,24 @@ export function ExpensesPageComponent() {
 				title="Expenses"
 				actionLabel="New claim"
 				onAction={() => setIsFormOpen(true)}
-				links={
-					<ButtonComponent
-						variant="link"
-						onClick={() => notifyNotConnected('Export')}
-					>
-						Export for accounts
-					</ButtonComponent>
-				}
-			/>
-			<SearchBarComponent
-				scope="Claims"
-				value={searchTerm}
-				onChange={setSearchTerm}
+			>
+				<SearchBarComponent
+					label="Search claims"
+					value={searchTerm}
+					onChange={setSearchTerm}
+				/>
+				<IconButtonComponent
+					label="Export for accounts"
+					icon={FileIcon}
+					onClick={() => notifyNotConnected('Export')}
+				/>
+			</PageHeaderComponent>
+			<StatRowComponent
+				stats={[
+					{ label: 'To approve', value: totalOf('Pending') },
+					{ label: 'To pay', value: totalOf('Approved') },
+					{ label: 'Paid', value: totalOf('Paid') },
+				]}
 			/>
 			<FilterTabsComponent
 				label="Claim status"
@@ -67,79 +84,95 @@ export function ExpensesPageComponent() {
 				tabs={tabs.map((value) => ({
 					value,
 					count: claims.filter(
-						(claim) => value === 'All claims' || claim.status === value,
+						(claim) => value === 'All' || claim.status === value,
 					).length,
 				}))}
 			/>
-			<DataTableComponent
-				caption="Expense claims"
-				rows={claims.filter(
-					(claim) =>
-						(tab === 'All claims' || claim.status === tab) &&
-						matchesSearch(
-							searchTerm,
-							claim.purpose,
-							claim.submittedBy,
-							claim.id,
-						),
-				)}
-				rowKey={(claim) => claim.id}
-				emptyMessage="No claims match."
-				columns={[
-					{
-						header: 'Claim',
-						cell: (claim) => <span className="text-mute">{claim.id}</span>,
-					},
-					{
-						header: 'For',
-						cell: (claim) => <b className="font-semibold">{claim.purpose}</b>,
-					},
-					{ header: 'Submitted by', cell: (claim) => claim.submittedBy },
-					{ header: 'Date', cell: (claim) => formatDate(claim.date) },
-					// No currency symbol until the company's currency is decided.
-					{ header: 'Amount', cell: (claim) => claim.amount.toLocaleString() },
-					{
-						header: 'Status',
-						cell: (claim) => (
-							<StatusTagComponent
-								label={claim.status}
-								tone={tones[claim.status]}
+			<div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+				<ul className="flex flex-col gap-2.5">
+					{visible.map((claim) => (
+						<RecordRowComponent
+							key={claim.id}
+							reference={claim.id}
+							title={claim.purpose}
+							detail={`${claim.submittedBy} · ${claim.amount.toLocaleString()}`}
+							isSelected={claim.id === open?.id}
+							onSelect={() => setOpenId(claim.id)}
+							status={
+								<StatusDotComponent
+									label={claim.status}
+									tone={tones[claim.status]}
+								/>
+							}
+						/>
+					))}
+					{visible.length === 0 && (
+						<li className="text-mute">No claims match.</li>
+					)}
+				</ul>
+				{open && (
+					<CardLayoutComponent variant="accent">
+						<div className="flex justify-between gap-3">
+							<div>
+								<span>{open.id}</span>
+								<h2 className="text-[32px] leading-[1.15] font-normal">
+									{open.purpose}
+								</h2>
+							</div>
+							<IconButtonComponent
+								variant="onAccent"
+								label="View receipt"
+								icon={FileIcon}
+								onClick={() => notifyNotConnected('Receipts')}
 							/>
-						),
-					},
-					{
-						header: 'Actions',
-						cell: (claim) => (
-							<span className="flex gap-2">
-								{claim.status === 'Pending' &&
-									claim.submittedBy === currentUser.fullName && (
-										<span className="text-mute">Waiting for an approver</span>
-									)}
-								{claim.status === 'Pending' &&
-									claim.submittedBy !== currentUser.fullName && (
-										<>
-											<ButtonComponent
-												onClick={() => setStatus(claim.id, 'Approved')}
-											>
-												Approve
-											</ButtonComponent>
-											<ButtonComponent
-												onClick={() => setStatus(claim.id, 'Rejected')}
-											>
-												Reject
-											</ButtonComponent>
-										</>
-									)}
-								{claim.status === 'Approved' && (
-									<ButtonComponent onClick={() => setStatus(claim.id, 'Paid')}>
-										Mark paid
-									</ButtonComponent>
+						</div>
+						<div className="flex flex-wrap gap-2.5">
+							<ChipComponent title={open.submittedBy} detail="Submitted by" />
+							<ChipComponent title={open.category} detail="Category" />
+							<ChipComponent title={formatDate(open.date)} detail="Date" />
+						</div>
+						<div className="flex flex-wrap items-end justify-between gap-3">
+							<StatComponent
+								size="panel"
+								label="Amount"
+								value={open.amount.toLocaleString()}
+							/>
+							{open.status === 'Pending' &&
+								open.submittedBy === currentUser.fullName && (
+									<span>Waiting for an approver</span>
 								)}
-							</span>
-						),
-					},
-				]}
-			/>
+							{open.status === 'Pending' &&
+								open.submittedBy !== currentUser.fullName && (
+									<span className="flex gap-2.5">
+										<IconButtonComponent
+											variant="onAccent"
+											size="large"
+											label="Reject claim"
+											icon={CloseIcon}
+											onClick={() => setStatus(open.id, 'Rejected')}
+										/>
+										<IconButtonComponent
+											variant="solid"
+											size="large"
+											label="Approve claim"
+											icon={CheckIcon}
+											onClick={() => setStatus(open.id, 'Approved')}
+										/>
+									</span>
+								)}
+							{open.status === 'Approved' && (
+								<IconButtonComponent
+									variant="solid"
+									size="large"
+									label="Mark claim paid"
+									icon={CheckIcon}
+									onClick={() => setStatus(open.id, 'Paid')}
+								/>
+							)}
+						</div>
+					</CardLayoutComponent>
+				)}
+			</div>
 			<DialogLayoutComponent
 				title="New expense claim"
 				isOpen={isFormOpen}

@@ -9,12 +9,17 @@ export interface ILeaveRequest {
 	status: LeaveStatus;
 }
 
+export interface IOnboardingStep {
+	label: string;
+	owner: string;
+	isDone: boolean;
+}
+
 export interface INewStarter {
 	name: string;
 	role: string;
 	startDate: string;
-	stepsDone: number;
-	stepsTotal: number;
+	steps: IOnboardingStep[];
 }
 
 export const leaveTypes = ['Annual', 'Sick', 'Study'];
@@ -46,19 +51,26 @@ export const dummyLeaveRequests: ILeaveRequest[] = [
 	},
 ];
 
+const onboardingSteps = (doneCount: number): IOnboardingStep[] =>
+	[
+		{ label: 'Contract signed', owner: 'People Operations' },
+		{ label: 'Laptop issued', owner: 'IT' },
+		{ label: 'Email account', owner: 'IT' },
+		{ label: 'Mentor assigned', owner: 'Team lead' },
+		{ label: 'Security course', owner: 'New starter' },
+	].map((step, index) => ({ ...step, isDone: index < doneCount }));
+
 export const dummyNewStarters: INewStarter[] = [
 	{
 		name: 'Ngozi Ali',
 		role: 'Designer',
 		startDate: '2026-12-01',
-		stepsDone: 4,
-		stepsTotal: 5,
+		steps: onboardingSteps(4),
 	},
 	{
 		name: 'Ifeanyi Obi',
 		role: 'Backend engineer',
 		startDate: '2027-01-05',
-		stepsDone: 1,
-		stepsTotal: 5,
+		steps: onboardingSteps(1),
 	},
 ];

@@ -19,7 +19,7 @@ export const useThemeStore = create<IThemeStore>((set) => ({
 	},
 }));
 
-/** The saved theme, or the device's setting when there is none or storage is blocked. */
+/** The saved theme, or dark (the standard look) when there is none or storage is blocked. */
 async function readTheme(): Promise<ThemeName> {
 	try {
 		const savedTheme = await getTheme<ThemeName>();
@@ -27,9 +27,7 @@ async function readTheme(): Promise<ThemeName> {
 	} catch (error) {
 		console.warn('Saved theme not read', error);
 	}
-	return window.matchMedia('(prefers-color-scheme: dark)').matches
-		? 'dark'
-		: 'light';
+	return 'dark';
 }
 
 /** Await this before the app renders, so the saved theme is there from the first paint. */

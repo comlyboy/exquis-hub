@@ -3,11 +3,12 @@ import { type ButtonHTMLAttributes } from 'react';
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
 interface IButtonComponentProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-	variant?: 'primary' | 'secondary' | 'link';
+	/** `onAccent` is for buttons sitting on a yellow panel. */
+	variant?: 'primary' | 'outline' | 'onAccent' | 'link';
 }
 
 export function ButtonComponent({
-	variant = 'secondary',
+	variant = 'outline',
 	className,
 	...buttonProps
 }: IButtonComponentProps) {
@@ -16,13 +17,15 @@ export function ButtonComponent({
 			type="button"
 			{...buttonProps}
 			className={parseClassnames(
-				'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[3px] text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+				'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-opacity disabled:cursor-not-allowed disabled:opacity-40',
 				{
-					'bg-brand px-5 py-2.5 text-on-brand hover:opacity-90':
+					'bg-accent px-7 py-3.5 text-on-accent hover:opacity-85':
 						variant === 'primary',
-					'border border-edge bg-panel px-3.5 py-2 hover:border-brand':
-						variant === 'secondary',
-					'py-2 text-brand-text hover:underline': variant === 'link',
+					'border border-rule px-6 py-3 hover:border-ink':
+						variant === 'outline',
+					'border border-on-accent px-6 py-3 text-on-accent hover:bg-on-accent hover:text-accent':
+						variant === 'onAccent',
+					'py-2 text-link hover:underline': variant === 'link',
 				},
 				className,
 			)}

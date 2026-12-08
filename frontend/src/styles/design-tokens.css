@@ -1,77 +1,56 @@
-/* White surfaces, one blue, a charcoal panel. The dark set swaps in under data-theme="dark".
-   To rebrand, change --brand and --brand-soft here and the name in config/branding.ts. */
+/* Noir: near-black surfaces and electric yellow. Dark is the standard look; the light set is the
+   alternative behind the theme toggle. To rebrand, change --accent and config/branding.ts. */
 :root,
-[data-theme='light'] {
-	--paper: #fbfcfd;
-	--panel: #ffffff;
-	--ink: #1f232b;
-	--mute: #5b6270;
-	--rule: #e6e9ee;
-	--edge: #d5dae2;
-	--brand: #1a63d4;
-	--brand-soft: #e8f0fd;
-	--brand-text: #1a63d4;
-	--on-brand: #ffffff;
-	--contrast: #2b2e35;
-	--contrast-soft: #40434b;
-	--on-contrast: #ffffff;
-	--success: #1e6b34;
-	--success-soft: #e9f7ec;
-	--warn: #7a5200;
-	--warn-soft: #fff5df;
-	--danger: #a3361a;
-	--danger-soft: #fdeee9;
-	--overlay: rgb(31 35 43 / 0.55);
-	color-scheme: light;
+[data-theme='dark'] {
+	--paper: #1b1a1b;
+	--panel: #252426;
+	--rule: #403e42;
+	--ink: #f6f5f3;
+	--mute: #aeacb1;
+	--invert: #ffffff;
+	--on-invert: #111112;
+	--link: #f7fd3c;
+	--danger: #ff8a70;
+	--overlay: rgb(0 0 0 / 0.7);
+	color-scheme: dark;
 }
 
-[data-theme='dark'] {
-	--paper: #14161b;
-	--panel: #1c1f26;
-	--ink: #edeff4;
-	--mute: #a2a9b8;
-	--rule: #2c303a;
-	--edge: #434955;
-	--brand: #2c72e0;
-	--brand-soft: #1d2c47;
-	--brand-text: #7fb0ff;
-	--on-brand: #ffffff;
-	--contrast: #0d0f13;
-	--contrast-soft: #272b34;
-	--on-contrast: #ffffff;
-	--success: #7fd49a;
-	--success-soft: #16291d;
-	--warn: #efc060;
-	--warn-soft: #2e2410;
-	--danger: #ff9d85;
-	--danger-soft: #33190f;
-	--overlay: rgb(0 0 0 / 0.65);
-	color-scheme: dark;
+[data-theme='light'] {
+	--paper: #f3f2ee;
+	--panel: #ffffff;
+	--rule: #d9d7cf;
+	--ink: #161617;
+	--mute: #5d5b60;
+	--invert: #161617;
+	--on-invert: #ffffff;
+	--link: #161617;
+	--danger: #b42318;
+	--overlay: rgb(22 22 23 / 0.55);
+	color-scheme: light;
 }
 
 @theme inline {
 	--color-paper: var(--paper);
 	--color-panel: var(--panel);
+	--color-rule: var(--rule);
 	--color-ink: var(--ink);
 	--color-mute: var(--mute);
-	--color-rule: var(--rule);
-	--color-edge: var(--edge);
-	--color-brand: var(--brand);
-	--color-brand-soft: var(--brand-soft);
-	--color-brand-text: var(--brand-text);
-	--color-on-brand: var(--on-brand);
-	--color-contrast: var(--contrast);
-	--color-contrast-soft: var(--contrast-soft);
-	--color-on-contrast: var(--on-contrast);
-	--color-success: var(--success);
-	--color-success-soft: var(--success-soft);
-	--color-warn: var(--warn);
-	--color-warn-soft: var(--warn-soft);
+	--color-invert: var(--invert);
+	--color-on-invert: var(--on-invert);
+	--color-link: var(--link);
 	--color-danger: var(--danger);
-	--color-danger-soft: var(--danger-soft);
 	--color-overlay: var(--overlay);
 }
 
+/* The same in both themes: the yellow, what sits on it, and the status dots. */
 @theme {
-	--font-sans: 'Urbanist Variable', system-ui, sans-serif;
+	--font-sans: 'Outfit Variable', system-ui, sans-serif;
+	--color-accent: #f7fd3c;
+	--color-on-accent: #111112;
+	--color-chip: #ffffff;
+	--color-on-chip: #111112;
+	--color-dot-info: #4c8dff;
+	--color-dot-success: #2fb36b;
+	--color-dot-warn: #e0a100;
+	--color-dot-danger: #ef6a4c;
 }

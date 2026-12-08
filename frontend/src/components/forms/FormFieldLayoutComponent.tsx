@@ -16,7 +16,7 @@ export function FormFieldLayoutComponent({
 }: IFormFieldLayoutComponentProps) {
 	return (
 		<div className="mb-4">
-			<label htmlFor={name} className="mb-1.5 block text-sm font-semibold">
+			<label htmlFor={name} className="mb-1.5 block px-2 text-sm text-mute">
 				{label}
 			</label>
 			{children}
@@ -24,7 +24,7 @@ export function FormFieldLayoutComponent({
 				<p
 					id={`${name}-error`}
 					role="alert"
-					className="mt-1.5 text-sm text-danger"
+					className="mt-1.5 px-2 text-sm text-danger"
 				>
 					{errorMessage}
 				</p>

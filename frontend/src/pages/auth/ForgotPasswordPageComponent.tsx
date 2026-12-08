@@ -39,7 +39,7 @@ export function ForgotPasswordPageComponent() {
 				/>
 			</form>
 			<p className="mt-5 text-center font-semibold">
-				<Link to="/login" className="text-brand-text hover:underline">
+				<Link to="/login" className="text-link hover:underline">
 					Back to sign in
 				</Link>
 			</p>

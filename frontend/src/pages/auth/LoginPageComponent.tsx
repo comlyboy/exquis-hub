@@ -15,7 +15,7 @@ export function LoginPageComponent() {
 
 	return (
 		<AuthLayoutComponent
-			title="Good to see you"
+			title="Welcome back"
 			subtitle="Sign in with your work email."
 		>
 			{/* No server yet: any valid email and password opens the app. */}
@@ -40,7 +40,7 @@ export function LoginPageComponent() {
 				/>
 			</form>
 			<p className="mt-5 text-center font-semibold">
-				<Link to="/forgot-password" className="text-brand-text hover:underline">
+				<Link to="/forgot-password" className="text-link hover:underline">
 					I forgot my password
 				</Link>
 			</p>

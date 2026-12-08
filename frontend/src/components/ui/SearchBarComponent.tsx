@@ -1,28 +1,28 @@
+import { SearchIcon } from '@/components/ui/icons';
+
 interface ISearchBarComponentProps {
-	scope: string;
+	label: string;
 	value: string;
 	onChange: (value: string) => void;
 }
 
-/** Filters the list below as you type. */
+/** Filters the list on the page as you type. */
 export function SearchBarComponent({
-	scope,
+	label,
 	value,
 	onChange,
 }: ISearchBarComponentProps) {
 	return (
-		<div className="mx-4 mb-5 flex flex-wrap border border-rule bg-panel sm:mx-8">
-			<span className="flex items-center border-r border-rule px-5 py-4">
-				Search in: {scope}
-			</span>
+		<label className="flex items-center gap-3 rounded-full border border-rule px-5 py-3 focus-within:border-ink">
+			<SearchIcon className="size-5 shrink-0 text-mute" />
 			<input
 				type="search"
-				aria-label={`Search ${scope.toLowerCase()}`}
-				placeholder="Enter keyword"
+				aria-label={label}
+				placeholder={label}
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
-				className="min-w-0 flex-1 bg-transparent px-5 py-4 outline-none placeholder:text-mute"
+				className="w-44 bg-transparent outline-none placeholder:text-mute"
 			/>
-		</div>
+		</label>
 	);
 }

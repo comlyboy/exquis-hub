@@ -38,15 +38,15 @@ export function DialogLayoutComponent({
 			aria-labelledby={titleId}
 			onClose={onClose}
 			className={parseClassnames('bg-panel text-ink backdrop:bg-overlay', {
-				'm-auto w-[min(29rem,calc(100vw-2rem))] rounded-md':
+				'm-auto w-[min(30rem,calc(100vw-2rem))] rounded-[36px] border border-rule':
 					variant === 'modal',
-				'm-0 h-dvh max-h-dvh w-64 border-r border-rule': variant === 'drawer',
+				'm-0 h-dvh max-h-dvh w-72 rounded-r-[32px]': variant === 'drawer',
 			})}
 		>
 			{isOpen && (
-				<div className="p-6">
-					<div className="mb-4 flex items-center justify-between gap-4">
-						<h2 id={titleId} className="text-xl font-semibold">
+				<div className="p-7">
+					<div className="mb-5 flex items-center justify-between gap-4">
+						<h2 id={titleId} className="text-[28px] font-light">
 							{title}
 						</h2>
 						<IconButtonComponent

@@ -14,11 +14,7 @@ export function FilterTabsComponent<TValue extends string>({
 	onChange,
 }: IFilterTabsComponentProps<TValue>) {
 	return (
-		<div
-			role="group"
-			aria-label={label}
-			className="flex flex-wrap gap-x-8 px-4 sm:px-8"
-		>
+		<div role="group" aria-label={label} className="flex flex-wrap gap-2.5">
 			{tabs.map((tab) => {
 				const isSelected = tab.value === value;
 				return (
@@ -28,22 +24,15 @@ export function FilterTabsComponent<TValue extends string>({
 						aria-pressed={isSelected}
 						onClick={() => onChange(tab.value)}
 						className={parseClassnames(
-							'flex cursor-pointer items-center gap-3 border-b-2 py-3 text-[15px] font-semibold',
-							{ 'border-ink': isSelected, 'border-transparent': !isSelected },
+							'flex cursor-pointer items-center gap-3 rounded-full border px-6 py-3.5 font-normal',
+							{
+								'border-invert bg-invert text-on-invert': isSelected,
+								'border-rule hover:border-ink': !isSelected,
+							},
 						)}
 					>
 						{tab.value}
-						<span
-							className={parseClassnames(
-								'rounded-full border px-2.5 text-[13px]',
-								{
-									'border-ink bg-ink text-paper': isSelected,
-									'border-edge bg-panel': !isSelected,
-								},
-							)}
-						>
-							{tab.count}
-						</span>
+						<span className="text-[13px] opacity-60">{tab.count}</span>
 					</button>
 				);
 			})}

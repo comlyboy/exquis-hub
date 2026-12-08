@@ -1,42 +1,51 @@
 import { useState } from 'react';
 
+import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+
 import { TicketFormComponent } from '@/components/help-desk/TicketFormComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { DataTableComponent } from '@/components/ui/DataTableComponent';
+import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
+import { ChipComponent } from '@/components/ui/ChipComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { EditIcon, MailIcon } from '@/components/ui/icons';
+import { CheckIcon, MailIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
+import { RecordRowComponent } from '@/components/ui/RecordRowComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
+import { StatRowComponent } from '@/components/ui/StatComponent';
 import {
-	StatusTagComponent,
+	StatusDotComponent,
 	type StatusTone,
-} from '@/components/ui/StatusTagComponent';
+} from '@/components/ui/StatusDotComponent';
 import { technicians, type TicketStatus } from '@/data/tickets';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { matchesSearch } from '@/lib/search';
 import { useTicketsStore } from '@/store/tickets.store';
 
-type TicketTab = 'All tickets' | TicketStatus;
+type TicketTab = 'All' | TicketStatus;
 
-const tabs: TicketTab[] = ['All tickets', 'Pending', 'Assigned', 'Resolved'];
+const tabs: TicketTab[] = ['All', 'Pending', 'Assigned', 'Resolved'];
 const tones: Record<TicketStatus, StatusTone> = {
 	Pending: 'warn',
-	Assigned: 'danger',
+	Assigned: 'info',
 	Resolved: 'success',
 };
 
 export function HelpDeskPageComponent() {
 	const { tickets, assign, resolve } = useTicketsStore();
-	const [tab, setTab] = useState<TicketTab>('All tickets');
+	const [tab, setTab] = useState<TicketTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
-	const [selectedIds, setSelectedIds] = useState<number[]>([]);
+	const [openId, setOpenId] = useState<number | null>(null);
+	const [checkedIds, setCheckedIds] = useState<number[]>([]);
 	const [isFormOpen, setIsFormOpen] = useState(false);
 
+	const countOf = (value: TicketTab) =>
+		tickets.filter((ticket) => value === 'All' || ticket.status === value)
+			.length;
 	const visible = tickets.filter(
 		(ticket) =>
-			(tab === 'All tickets' || ticket.status === tab) &&
+			(tab === 'All' || ticket.status === tab) &&
 			matchesSearch(
 				searchTerm,
 				ticket.subject,
@@ -44,12 +53,14 @@ export function HelpDeskPageComponent() {
 				`TKT-${ticket.id}`,
 			),
 	);
+	const openTicket =
+		visible.find((ticket) => ticket.id === openId) ?? visible[0];
 	// Only rows still on screen are acted on, so a filter never hides what a bulk action changes.
 	const actionIds = visible
 		.map(({ id }) => id)
-		.filter((id) => selectedIds.includes(id));
+		.filter((id) => checkedIds.includes(id));
 	const toggle = (id: number) =>
-		setSelectedIds((current) =>
+		setCheckedIds((current) =>
 			current.includes(id)
 				? current.filter((item) => item !== id)
 				: [...current, id],
@@ -58,124 +69,132 @@ export function HelpDeskPageComponent() {
 	return (
 		<>
 			<PageHeaderComponent
-				title="All tickets"
+				title="Help desk"
 				actionLabel="New ticket"
 				onAction={() => setIsFormOpen(true)}
-				links={
-					<ButtonComponent
-						variant="link"
-						onClick={() => notifyNotConnected('Import')}
-					>
-						Import request
-					</ButtonComponent>
-				}
-			/>
-			<SearchBarComponent
-				scope="Tickets"
-				value={searchTerm}
-				onChange={setSearchTerm}
-			/>
-			<div className="flex min-h-10 flex-wrap items-center gap-x-6 px-4 sm:px-8">
-				<select
-					aria-label="Assign selected tickets to a technician"
-					value=""
-					disabled={!actionIds.length}
-					onChange={(event) => {
-						assign(actionIds, event.target.value);
-						setSelectedIds([]);
-					}}
-					className="cursor-pointer bg-transparent py-2 text-sm font-semibold text-brand-text disabled:cursor-not-allowed disabled:opacity-50"
-				>
-					<option value="" disabled>
-						Assign to
-					</option>
-					{technicians.map((name) => (
-						<option key={name} value={name}>
-							{name}
-						</option>
-					))}
-				</select>
-				<ButtonComponent
-					variant="link"
-					disabled={!actionIds.length}
-					onClick={() => {
-						resolve(actionIds);
-						setSelectedIds([]);
-					}}
-				>
-					Mark resolved
-				</ButtonComponent>
-				{actionIds.length > 0 && (
-					<span className="text-mute">{actionIds.length} selected</span>
-				)}
-			</div>
-			<FilterTabsComponent
-				label="Ticket status"
-				value={tab}
-				onChange={setTab}
-				tabs={tabs.map((value) => ({
-					value,
-					count: tickets.filter(
-						(ticket) => value === 'All tickets' || ticket.status === value,
-					).length,
-				}))}
-			/>
-			<DataTableComponent
-				caption="Tickets"
-				rows={visible}
-				rowKey={(ticket) => String(ticket.id)}
-				emptyMessage="No tickets match."
-				columns={[
-					{
-						header: 'Select',
-						cell: (ticket) => (
-							<input
-								type="checkbox"
-								aria-label={`Select ticket ${ticket.id}`}
-								checked={selectedIds.includes(ticket.id)}
-								onChange={() => toggle(ticket.id)}
-								className="size-5 accent-brand"
-							/>
-						),
-					},
-					{
-						header: 'Ticket',
-						cell: (ticket) => <span className="text-mute">{ticket.id}</span>,
-					},
-					{
-						header: 'Subject',
-						cell: (ticket) => <b className="font-semibold">{ticket.subject}</b>,
-					},
-					{ header: 'Assigned to', cell: (ticket) => ticket.assignee },
-					{ header: 'Group', cell: (ticket) => ticket.category },
-					{
-						header: 'Status',
-						cell: (ticket) => (
-							<StatusTagComponent
-								label={ticket.status}
-								tone={tones[ticket.status]}
-							/>
-						),
-					},
-					{
-						header: 'Actions',
-						cell: (ticket) => (
-							<span className="flex">
-								<IconButtonComponent
-									label={`Message about ticket ${ticket.id}`}
-									icon={MailIcon}
-									onClick={() => notifyNotConnected('Messaging')}
-								/>
-								<IconButtonComponent
-									label={`Edit ticket ${ticket.id}`}
-									icon={EditIcon}
-									onClick={() => notifyNotConnected('Editing a ticket')}
-								/>
-							</span>
-						),
-					},
+			>
+				<SearchBarComponent
+					label="Search tickets"
+					value={searchTerm}
+					onChange={setSearchTerm}
+				/>
+			</PageHeaderComponent>
+			<StatRowComponent
+				stats={[
+					{ label: 'Open', value: countOf('All') - countOf('Resolved') },
+					{ label: 'Pending', value: countOf('Pending') },
+					{ label: 'Assigned', value: countOf('Assigned') },
+					{ label: 'Resolved', value: countOf('Resolved') },
 				]}
 			/>
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<FilterTabsComponent
+					label="Ticket status"
+					value={tab}
+					onChange={setTab}
+					tabs={tabs.map((value) => ({ value, count: countOf(value) }))}
+				/>
+				{actionIds.length > 0 && (
+					<div className="flex flex-wrap items-center gap-3">
+						<span className="text-mute">{actionIds.length} selected</span>
+						<select
+							aria-label="Assign selected tickets to a technician"
+							value=""
+							onChange={(event) => {
+								assign(actionIds, event.target.value);
+								setCheckedIds([]);
+							}}
+							className="cursor-pointer rounded-full border border-rule bg-paper px-5 py-3"
+						>
+							<option value="" disabled>
+								Assign to
+							</option>
+							{technicians.map((name) => (
+								<option key={name} value={name}>
+									{name}
+								</option>
+							))}
+						</select>
+						<ButtonComponent
+							onClick={() => {
+								resolve(actionIds);
+								setCheckedIds([]);
+							}}
+						>
+							Mark resolved
+						</ButtonComponent>
+					</div>
+				)}
+			</div>
+			<div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+				<ul className="flex flex-col gap-2.5">
+					{visible.map((ticket) => (
+						<RecordRowComponent
+							key={ticket.id}
+							reference={`TKT-${ticket.id}`}
+							title={ticket.subject}
+							detail={`${ticket.requester} · ${ticket.category}`}
+							isSelected={ticket.id === openTicket?.id}
+							onSelect={() => setOpenId(ticket.id)}
+							status={
+								<StatusDotComponent
+									label={ticket.status}
+									tone={tones[ticket.status]}
+								/>
+							}
+							leading={
+								<input
+									type="checkbox"
+									aria-label={`Select ticket ${ticket.id}`}
+									checked={checkedIds.includes(ticket.id)}
+									onChange={() => toggle(ticket.id)}
+									className={parseClassnames('size-5 accent-dot-info', {
+										'scheme-light': ticket.id === openTicket?.id,
+									})}
+								/>
+							}
+						/>
+					))}
+					{visible.length === 0 && (
+						<li className="text-mute">No tickets match.</li>
+					)}
+				</ul>
+				{openTicket && (
+					<CardLayoutComponent variant="accent">
+						<div className="flex justify-between gap-3">
+							<div>
+								<span>TKT-{openTicket.id}</span>
+								<h2 className="text-[32px] leading-[1.15] font-normal">
+									{openTicket.subject}
+								</h2>
+							</div>
+							<IconButtonComponent
+								variant="onAccent"
+								label="Reply"
+								icon={MailIcon}
+								onClick={() => notifyNotConnected('Messaging')}
+							/>
+						</div>
+						<div className="flex flex-wrap gap-2.5">
+							<ChipComponent title={openTicket.requester} detail="Requester" />
+							<ChipComponent title={openTicket.assignee} detail="Assigned to" />
+							<ChipComponent title={openTicket.category} detail="Category" />
+						</div>
+						<div className="flex items-end justify-between gap-3">
+							<span className="text-xl">{openTicket.status}</span>
+							{openTicket.status !== 'Resolved' && (
+								<IconButtonComponent
+									variant="solid"
+									size="large"
+									label="Resolve this ticket"
+									icon={CheckIcon}
+									onClick={() => resolve([openTicket.id])}
+								/>
+							)}
+						</div>
+					</CardLayoutComponent>
+				)}
+			</div>
 			<DialogLayoutComponent
 				title="New ticket"
 				isOpen={isFormOpen}

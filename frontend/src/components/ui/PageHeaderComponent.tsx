@@ -1,36 +1,34 @@
 import { type ReactNode } from 'react';
 
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { PlusIcon } from '@/components/ui/icons';
 
 interface IPageHeaderComponentProps {
 	title: string;
-	/** Text links beside the title. */
-	links?: ReactNode;
+	/** Search, links or extra buttons, placed before the main action. */
+	children?: ReactNode;
 	actionLabel?: string;
 	onAction?: () => void;
 }
 
 export function PageHeaderComponent({
 	title,
-	links,
+	children,
 	actionLabel,
 	onAction,
 }: IPageHeaderComponentProps) {
 	return (
-		<header className="flex flex-wrap items-center gap-x-9 gap-y-3 bg-panel px-4 py-5 sm:px-8">
-			<h1 className="text-[28px] leading-tight font-semibold">{title}</h1>
-			{links}
-			{actionLabel && (
-				<ButtonComponent
-					variant="primary"
-					onClick={onAction}
-					className="ml-auto"
-				>
-					<PlusIcon className="size-4" />
-					{actionLabel}
-				</ButtonComponent>
-			)}
+		<header className="flex flex-wrap items-center justify-between gap-4">
+			<h1 className="text-[40px] leading-tight font-light tracking-[-0.01em]">
+				{title}
+			</h1>
+			<div className="flex flex-wrap items-center gap-2.5">
+				{children}
+				{actionLabel && (
+					<ButtonComponent variant="primary" onClick={onAction}>
+						{actionLabel}
+					</ButtonComponent>
+				)}
+			</div>
 		</header>
 	);
 }

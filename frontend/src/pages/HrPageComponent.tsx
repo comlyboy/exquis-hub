@@ -1,32 +1,42 @@
 import { useState } from 'react';
 
+import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+
+import { LeaveCalendarComponent } from '@/components/hr/LeaveCalendarComponent';
 import { LeaveFormComponent } from '@/components/hr/LeaveFormComponent';
-import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { DataTableComponent } from '@/components/ui/DataTableComponent';
+import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
+import { ChipComponent } from '@/components/ui/ChipComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
+import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
+import { CheckIcon, CloseIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import { ProgressBarComponent } from '@/components/ui/ProgressBarComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import {
-	StatusTagComponent,
-	type StatusTone,
-} from '@/components/ui/StatusTagComponent';
+import { StatComponent, StatRowComponent } from '@/components/ui/StatComponent';
 import { currentUser } from '@/data/current-user';
-import { dummyNewStarters, type LeaveStatus } from '@/data/hr';
+import { dummyNewStarters } from '@/data/hr';
 import { formatDate } from '@/lib/format';
 import { matchesSearch } from '@/lib/search';
 import { useLeaveStore } from '@/store/leave.store';
+import { useUsersStore } from '@/store/users.store';
 
-const tones: Record<LeaveStatus, StatusTone> = {
-	Pending: 'warn',
-	Approved: 'success',
-	Rejected: 'danger',
-};
+/** Calendar days from the first to the last, counting both. */
+function dayCount(from: string, to: string) {
+	return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+}
 
 export function HrPageComponent() {
 	const { requests, decide } = useLeaveStore();
+	const users = useUsersStore((state) => state.users);
 	const [searchTerm, setSearchTerm] = useState('');
+	const [openId, setOpenId] = useState<string | null>(null);
 	const [isFormOpen, setIsFormOpen] = useState(false);
+
+	const visible = requests.filter((request) =>
+		matchesSearch(searchTerm, request.employee),
+	);
+	const open = visible.find((request) => request.id === openId) ?? visible[0];
+	const countOf = (status: string) =>
+		requests.filter((request) => request.status === status).length;
 
 	return (
 		<>
@@ -34,97 +44,114 @@ export function HrPageComponent() {
 				title="HR"
 				actionLabel="Request leave"
 				onAction={() => setIsFormOpen(true)}
-			/>
-			<SearchBarComponent
-				scope="Employees"
-				value={searchTerm}
-				onChange={setSearchTerm}
-			/>
-			<h2 className="mx-4 mb-3 text-[19px] font-semibold sm:mx-8">
-				Leave requests
-			</h2>
-			<DataTableComponent
-				caption="Leave requests"
-				rows={requests.filter((request) =>
-					matchesSearch(searchTerm, request.employee),
-				)}
-				rowKey={(request) => request.id}
-				emptyMessage="No leave requests match."
-				columns={[
-					{
-						header: 'Employee',
-						cell: (request) => (
-							<b className="font-semibold">{request.employee}</b>
-						),
-					},
-					{
-						header: 'Dates',
-						cell: (request) =>
-							`${formatDate(request.from)} to ${formatDate(request.to)}`,
-					},
-					{ header: 'Type', cell: (request) => request.type },
-					{
-						header: 'Status',
-						cell: (request) => (
-							<StatusTagComponent
-								label={request.status}
-								tone={tones[request.status]}
-							/>
-						),
-					},
-					{
-						header: 'Decision',
-						cell: (request) =>
-							request.status === 'Pending' &&
-							(request.employee === currentUser.fullName ? (
-								<span className="text-mute">Waiting for an approver</span>
-							) : (
-								<span className="flex gap-2">
-									<ButtonComponent
-										onClick={() => decide(request.id, 'Approved')}
-									>
-										Approve
-									</ButtonComponent>
-									<ButtonComponent
-										onClick={() => decide(request.id, 'Rejected')}
-									>
-										Reject
-									</ButtonComponent>
-								</span>
-							)),
-					},
+			>
+				<SearchBarComponent
+					label="Search employees"
+					value={searchTerm}
+					onChange={setSearchTerm}
+				/>
+			</PageHeaderComponent>
+			<StatRowComponent
+				stats={[
+					{ label: 'People', value: users.length },
+					{ label: 'Joining', value: dummyNewStarters.length },
+					{ label: 'Leave waiting', value: countOf('Pending') },
+					{ label: 'Leave approved', value: countOf('Approved') },
 				]}
 			/>
-			<h2 className="mx-4 mb-3 text-[19px] font-semibold sm:mx-8">
-				Onboarding
-			</h2>
-			<DataTableComponent
-				caption="Onboarding"
-				rows={dummyNewStarters.filter((starter) =>
-					matchesSearch(searchTerm, starter.name),
-				)}
-				rowKey={(starter) => starter.name}
-				columns={[
-					{
-						header: 'New starter',
-						cell: (starter) => <b className="font-semibold">{starter.name}</b>,
-					},
-					{ header: 'Role', cell: (starter) => starter.role },
-					{
-						header: 'Starts',
-						cell: (starter) => formatDate(starter.startDate),
-					},
-					{
-						header: 'Checklist',
-						cell: (starter) => (
-							<ProgressBarComponent
-								done={starter.stepsDone}
-								total={starter.stepsTotal}
+			<section className="grid rounded-[40px] border-2 border-accent bg-accent lg:grid-cols-2">
+				<div className="rounded-[38px] bg-paper p-7">
+					{open ? (
+						<LeaveCalendarComponent from={open.from} to={open.to} />
+					) : (
+						<p className="text-mute">No leave to show.</p>
+					)}
+				</div>
+				<div className="flex flex-col justify-between gap-5 p-7 text-on-accent">
+					<h2 className="text-[28px] font-normal">Leave requests</h2>
+					<ul className="flex flex-col gap-2.5">
+						{visible.map((request) => (
+							<li key={request.id}>
+								<button
+									type="button"
+									aria-current={request.id === open?.id}
+									onClick={() => setOpenId(request.id)}
+									className={parseClassnames(
+										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[34px] border border-on-accent px-6 py-3.5 text-left',
+										{ 'bg-on-accent text-chip': request.id === open?.id },
+									)}
+								>
+									<span>
+										<b className="font-medium">{request.employee}</b>
+										<br />
+										<span className="text-[13px]">
+											{request.type}, {formatDate(request.from)} to{' '}
+											{formatDate(request.to)}
+										</span>
+									</span>
+									<span className="text-sm">{request.status}</span>
+								</button>
+							</li>
+						))}
+						{visible.length === 0 && <li>No leave requests match.</li>}
+					</ul>
+					{open && (
+						<div className="flex flex-wrap items-end justify-between gap-3">
+							<StatComponent
+								size="panel"
+								label="Days asked"
+								value={dayCount(open.from, open.to)}
 							/>
-						),
-					},
-				]}
-			/>
+							{open.status === 'Pending' &&
+								(open.employee === currentUser.fullName ? (
+									<span>Waiting for an approver</span>
+								) : (
+									<span className="flex gap-2.5">
+										<IconButtonComponent
+											variant="onAccent"
+											size="large"
+											label="Reject leave"
+											icon={CloseIcon}
+											onClick={() => decide(open.id, 'Rejected')}
+										/>
+										<IconButtonComponent
+											variant="solid"
+											size="large"
+											label="Approve leave"
+											icon={CheckIcon}
+											onClick={() => decide(open.id, 'Approved')}
+										/>
+									</span>
+								))}
+						</div>
+					)}
+				</div>
+			</section>
+			<div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+				{dummyNewStarters
+					.filter((starter) => matchesSearch(searchTerm, starter.name))
+					.map((starter) => (
+						<CardLayoutComponent key={starter.name}>
+							<div>
+								<h2 className="text-[26px] font-light">
+									{starter.name}, onboarding
+								</h2>
+								<p className="text-mute">
+									{starter.role} · starts {formatDate(starter.startDate)}
+								</p>
+							</div>
+							<div className="flex flex-wrap gap-2.5">
+								{starter.steps.map((step) => (
+									<ChipComponent
+										key={step.label}
+										title={step.isDone ? `✓ ${step.label}` : step.label}
+										detail={step.owner}
+									/>
+								))}
+							</div>
+						</CardLayoutComponent>
+					))}
+			</div>
 			<DialogLayoutComponent
 				title="Request leave"
 				isOpen={isFormOpen}

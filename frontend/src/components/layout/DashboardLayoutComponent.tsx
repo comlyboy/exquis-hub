@@ -12,69 +12,78 @@ import { ThemeToggleComponent } from '@/components/ui/ThemeToggleComponent';
 import { currentUser } from '@/data/current-user';
 import { notifyNotConnected } from '@/lib/not-connected';
 
-/** Top navigation on wide screens, a drawer on smaller ones. */
+/** Pill navigation on wide screens, a drawer on smaller ones. */
 export function DashboardLayoutComponent() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 	return (
-		<div className="flex min-h-dvh flex-col">
+		<div className="min-h-dvh">
 			<a
 				href="#main-content"
-				className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-panel focus:px-3 focus:py-2"
+				className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-panel focus:px-4 focus:py-2"
 			>
 				Skip to content
 			</a>
-			<header className="sticky top-0 z-30 flex items-center gap-x-6 border-b border-rule bg-panel px-4 sm:px-8 xl:gap-x-10">
-				<span className="lg:hidden">
-					<IconButtonComponent
-						label="Open menu"
-						icon={MenuIcon}
-						onClick={() => setIsMenuOpen(true)}
-					/>
-				</span>
-				<Link to="/" className="py-5 no-underline">
-					<BrandWordmarkComponent />
-				</Link>
-				<nav aria-label="Main" className="hidden gap-x-5 lg:flex xl:gap-x-8">
-					{navigation.map(({ label, to, icon: Icon }) => (
+			<header className="flex items-center justify-between gap-3 px-4 py-5 sm:px-10">
+				<div className="flex items-center gap-3">
+					<span className="lg:hidden">
+						<IconButtonComponent
+							label="Open menu"
+							icon={MenuIcon}
+							onClick={() => setIsMenuOpen(true)}
+						/>
+					</span>
+					<Link to="/">
+						<BrandWordmarkComponent />
+					</Link>
+				</div>
+				<nav
+					aria-label="Main"
+					className="hidden gap-0.5 rounded-full bg-panel p-1.5 lg:flex xl:gap-1"
+				>
+					{navigation.map(({ label, to }) => (
 						<NavLink
 							key={to}
 							to={to}
 							end={to === '/'}
 							className={({ isActive }) =>
 								parseClassnames(
-									'flex h-[68px] items-center gap-2.5 border-b-2 text-[15px] font-semibold whitespace-nowrap',
+									'rounded-full px-3 py-2.5 whitespace-nowrap xl:px-5',
 									{
-										'border-brand text-brand-text': isActive,
-										'border-transparent text-ink': !isActive,
+										'bg-invert font-medium text-on-invert': isActive,
+										'hover:bg-rule/60': !isActive,
 									},
 								)
 							}
 						>
-							<Icon className="hidden size-5 xl:block" />
 							{label}
 						</NavLink>
 					))}
 				</nav>
-				<div className="ml-auto flex items-center gap-2">
+				<div className="flex items-center gap-2">
 					<ThemeToggleComponent />
-					<IconButtonComponent
-						label="Notifications"
-						icon={BellIcon}
-						onClick={() => notifyNotConnected('Notifications')}
-					/>
+					<span className="hidden sm:block">
+						<IconButtonComponent
+							label="Notifications"
+							icon={BellIcon}
+							onClick={() => notifyNotConnected('Notifications')}
+						/>
+					</span>
 					<Link
 						to="/login"
 						aria-label={`${currentUser.fullName}, sign out`}
 						title="Sign out"
-						className="grid size-11 place-items-center rounded-[10px] bg-contrast font-bold text-on-contrast"
+						className="grid size-12 place-items-center rounded-full bg-accent font-medium text-on-accent"
 					>
 						{currentUser.initials}
 					</Link>
 				</div>
 			</header>
 
-			<main id="main-content" className="flex-1 pb-10">
+			<main
+				id="main-content"
+				className="flex flex-col gap-7 px-4 pt-2 pb-12 sm:px-10"
+			>
 				<Outlet />
 			</main>
 
@@ -93,9 +102,9 @@ export function DashboardLayoutComponent() {
 							onClick={() => setIsMenuOpen(false)}
 							className={({ isActive }) =>
 								parseClassnames(
-									'flex items-center gap-3 rounded-md px-3 py-2.5 font-semibold',
+									'flex items-center gap-3 rounded-full px-4 py-3',
 									{
-										'bg-brand-soft text-brand-text': isActive,
+										'bg-invert font-medium text-on-invert': isActive,
 									},
 								)
 							}

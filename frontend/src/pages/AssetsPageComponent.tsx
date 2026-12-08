@@ -2,22 +2,23 @@ import { useState } from 'react';
 
 import { AssetFormComponent } from '@/components/assets/AssetFormComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { DataTableComponent } from '@/components/ui/DataTableComponent';
+import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
+import { StatRowComponent } from '@/components/ui/StatComponent';
 import {
-	StatusTagComponent,
+	StatusDotComponent,
 	type StatusTone,
-} from '@/components/ui/StatusTagComponent';
+} from '@/components/ui/StatusDotComponent';
 import { type AssetStatus } from '@/data/assets';
 import { matchesSearch } from '@/lib/search';
 import { useAssetsStore } from '@/store/assets.store';
 
-type AssetTab = 'All assets' | AssetStatus;
+type AssetTab = 'All' | AssetStatus;
 
-const tabs: AssetTab[] = ['All assets', 'Assigned', 'In stock', 'In repair'];
+const tabs: AssetTab[] = ['All', 'Assigned', 'In stock', 'In repair'];
 const tones: Record<AssetStatus, StatusTone> = {
 	Assigned: 'info',
 	'In stock': 'success',
@@ -26,9 +27,17 @@ const tones: Record<AssetStatus, StatusTone> = {
 
 export function AssetsPageComponent() {
 	const { assets, returnAsset } = useAssetsStore();
-	const [tab, setTab] = useState<AssetTab>('All assets');
+	const [tab, setTab] = useState<AssetTab>('All');
 	const [searchTerm, setSearchTerm] = useState('');
 	const [isFormOpen, setIsFormOpen] = useState(false);
+
+	const countOf = (value: AssetTab) =>
+		assets.filter((asset) => value === 'All' || asset.status === value).length;
+	const visible = assets.filter(
+		(asset) =>
+			(tab === 'All' || asset.status === tab) &&
+			matchesSearch(searchTerm, asset.name, asset.tag, asset.holder ?? ''),
+	);
 
 	return (
 		<>
@@ -36,68 +45,56 @@ export function AssetsPageComponent() {
 				title="Assets"
 				actionLabel="Add asset"
 				onAction={() => setIsFormOpen(true)}
-			/>
-			<SearchBarComponent
-				scope="Assets"
-				value={searchTerm}
-				onChange={setSearchTerm}
+			>
+				<SearchBarComponent
+					label="Search assets"
+					value={searchTerm}
+					onChange={setSearchTerm}
+				/>
+			</PageHeaderComponent>
+			<StatRowComponent
+				stats={[
+					{ label: 'Items', value: countOf('All') },
+					{ label: 'Assigned', value: countOf('Assigned') },
+					{ label: 'In stock', value: countOf('In stock') },
+					{ label: 'In repair', value: countOf('In repair') },
+				]}
 			/>
 			<FilterTabsComponent
 				label="Asset status"
 				value={tab}
 				onChange={setTab}
-				tabs={tabs.map((value) => ({
-					value,
-					count: assets.filter(
-						(asset) => value === 'All assets' || asset.status === value,
-					).length,
-				}))}
+				tabs={tabs.map((value) => ({ value, count: countOf(value) }))}
 			/>
-			<DataTableComponent
-				caption="Assets"
-				rows={assets.filter(
-					(asset) =>
-						(tab === 'All assets' || asset.status === tab) &&
-						matchesSearch(
-							searchTerm,
-							asset.name,
-							asset.tag,
-							asset.holder ?? '',
-						),
-				)}
-				rowKey={(asset) => asset.tag}
-				emptyMessage="No assets match."
-				columns={[
-					{
-						header: 'Tag',
-						cell: (asset) => <span className="text-mute">{asset.tag}</span>,
-					},
-					{
-						header: 'Item',
-						cell: (asset) => <b className="font-semibold">{asset.name}</b>,
-					},
-					{ header: 'Type', cell: (asset) => asset.type },
-					{ header: 'Held by', cell: (asset) => asset.holder ?? 'Nobody' },
-					{
-						header: 'Status',
-						cell: (asset) => (
-							<StatusTagComponent
+			<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+				{visible.map((asset) => (
+					<CardLayoutComponent key={asset.tag}>
+						<div className="flex items-center justify-between gap-3 text-sm">
+							<span>{asset.tag}</span>
+							<StatusDotComponent
 								label={asset.status}
 								tone={tones[asset.status]}
 							/>
-						),
-					},
-					{
-						header: 'Actions',
-						cell: (asset) =>
-							asset.status === 'Assigned' && (
+						</div>
+						<h2 className="text-[30px] leading-tight font-light">
+							{asset.name}
+						</h2>
+						<div className="mt-auto flex items-end justify-between gap-3">
+							<span>
+								<span className="text-[13px] text-mute">Held by</span>
+								<br />
+								<span className="text-xl">{asset.holder ?? 'Nobody'}</span>
+							</span>
+							{asset.status === 'Assigned' && (
 								<ButtonComponent onClick={() => returnAsset(asset.tag)}>
 									Return
 								</ButtonComponent>
-							),
-					},
-				]}
-			/>
+							)}
+						</div>
+					</CardLayoutComponent>
+				))}
+				{visible.length === 0 && <p className="text-mute">No assets match.</p>}
+			</div>
 			<DialogLayoutComponent
 				title="Add an asset"
 				isOpen={isFormOpen}

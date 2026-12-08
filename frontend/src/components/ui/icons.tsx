@@ -85,3 +85,12 @@ export const SunIcon = createIcon(
 export const MoonIcon = createIcon(
 	<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
 );
+export const ArrowIcon = createIcon(<path d="M7 17 17 7M9 7h8v8" />);
+export const CheckIcon = createIcon(<path d="m5 12.5 4.5 4.5L19 7" />);
+export const PlayIcon = createIcon(<path d="M9 6v12l9-6z" />);
+export const SearchIcon = createIcon(
+	<>
+		<circle cx="11" cy="11" r="6.5" />
+		<path d="m16 16 4 4" />
+	</>,
+);
