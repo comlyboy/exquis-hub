@@ -47,7 +47,7 @@ export function AuthLayoutComponent({
 						<ChipComponent key={highlight.title} {...highlight} />
 					))}
 				</div>
-				<div className="flex flex-wrap items-center justify-between gap-4 rounded-[36px] bg-on-accent px-8 py-7 text-chip">
+				<div className="flex flex-wrap items-center justify-between gap-4 rounded-[36px] bg-deep px-8 py-7 text-chip">
 					<span className="flex flex-col">
 						<span className="opacity-65">Town hall</span>
 						<span className="text-5xl font-extralight">11:00</span>

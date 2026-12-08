@@ -40,7 +40,6 @@ function CoursePlayerComponent({ course }: { course: ICourse }) {
 				/>
 				<CardLayoutComponent variant="accent">
 					<StatComponent
-						size="panel"
 						label="Your progress"
 						value={course.completedLessons.length}
 						unit={`of ${course.lessons.length}`}
@@ -55,7 +54,7 @@ function CoursePlayerComponent({ course }: { course: ICourse }) {
 									className={parseClassnames(
 										'flex w-full cursor-pointer items-center gap-3.5 rounded-full py-2.5 pr-5 pl-2.5 text-left',
 										{
-											'bg-on-accent text-chip': index === lesson,
+											'bg-deep text-chip': index === lesson,
 											'bg-chip text-on-chip': index !== lesson,
 										},
 									)}

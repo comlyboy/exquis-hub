@@ -11,13 +11,12 @@ import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
 import { CheckIcon, CloseIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import { StatComponent, StatRowComponent } from '@/components/ui/StatComponent';
+import { StatComponent } from '@/components/ui/StatComponent';
 import { currentUser } from '@/data/current-user';
 import { dummyNewStarters } from '@/data/hr';
 import { formatDate } from '@/lib/format';
 import { matchesSearch } from '@/lib/search';
 import { useLeaveStore } from '@/store/leave.store';
-import { useUsersStore } from '@/store/users.store';
 
 /** Calendar days from the first to the last, counting both. */
 function dayCount(from: string, to: string) {
@@ -26,7 +25,6 @@ function dayCount(from: string, to: string) {
 
 export function HrPageComponent() {
 	const { requests, decide } = useLeaveStore();
-	const users = useUsersStore((state) => state.users);
 	const [searchTerm, setSearchTerm] = useState('');
 	const [openId, setOpenId] = useState<string | null>(null);
 	const [isFormOpen, setIsFormOpen] = useState(false);
@@ -35,8 +33,6 @@ export function HrPageComponent() {
 		matchesSearch(searchTerm, request.employee),
 	);
 	const open = visible.find((request) => request.id === openId) ?? visible[0];
-	const countOf = (status: string) =>
-		requests.filter((request) => request.status === status).length;
 
 	return (
 		<>
@@ -51,14 +47,6 @@ export function HrPageComponent() {
 					onChange={setSearchTerm}
 				/>
 			</PageHeaderComponent>
-			<StatRowComponent
-				stats={[
-					{ label: 'People', value: users.length },
-					{ label: 'Joining', value: dummyNewStarters.length },
-					{ label: 'Leave waiting', value: countOf('Pending') },
-					{ label: 'Leave approved', value: countOf('Approved') },
-				]}
-			/>
 			<section className="grid rounded-[40px] border-2 border-accent bg-accent lg:grid-cols-2">
 				<div className="rounded-[38px] bg-paper p-7">
 					{open ? (
@@ -78,7 +66,7 @@ export function HrPageComponent() {
 									onClick={() => setOpenId(request.id)}
 									className={parseClassnames(
 										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[34px] border border-on-accent px-6 py-3.5 text-left',
-										{ 'bg-on-accent text-chip': request.id === open?.id },
+										{ 'bg-deep text-chip': request.id === open?.id },
 									)}
 								>
 									<span>
@@ -98,7 +86,6 @@ export function HrPageComponent() {
 					{open && (
 						<div className="flex flex-wrap items-end justify-between gap-3">
 							<StatComponent
-								size="panel"
 								label="Days asked"
 								value={dayCount(open.from, open.to)}
 							/>

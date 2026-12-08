@@ -10,7 +10,7 @@ import { CheckIcon, CloseIcon, FileIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RecordRowComponent } from '@/components/ui/RecordRowComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import { StatComponent, StatRowComponent } from '@/components/ui/StatComponent';
+import { StatComponent } from '@/components/ui/StatComponent';
 import {
 	StatusDotComponent,
 	type StatusTone,
@@ -45,12 +45,6 @@ export function ExpensesPageComponent() {
 			matchesSearch(searchTerm, claim.purpose, claim.submittedBy, claim.id),
 	);
 	const open = visible.find((claim) => claim.id === openId) ?? visible[0];
-	// No currency symbol until the company's currency is decided.
-	const totalOf = (status: ClaimStatus) =>
-		claims
-			.filter((claim) => claim.status === status)
-			.reduce((total, claim) => total + claim.amount, 0)
-			.toLocaleString();
 
 	return (
 		<>
@@ -70,13 +64,6 @@ export function ExpensesPageComponent() {
 					onClick={() => notifyNotConnected('Export')}
 				/>
 			</PageHeaderComponent>
-			<StatRowComponent
-				stats={[
-					{ label: 'To approve', value: totalOf('Pending') },
-					{ label: 'To pay', value: totalOf('Approved') },
-					{ label: 'Paid', value: totalOf('Paid') },
-				]}
-			/>
 			<FilterTabsComponent
 				label="Claim status"
 				value={tab}
@@ -133,7 +120,6 @@ export function ExpensesPageComponent() {
 						</div>
 						<div className="flex flex-wrap items-end justify-between gap-3">
 							<StatComponent
-								size="panel"
 								label="Amount"
 								value={open.amount.toLocaleString()}
 							/>

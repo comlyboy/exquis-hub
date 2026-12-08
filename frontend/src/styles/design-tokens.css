@@ -47,7 +47,9 @@
 @theme {
 	--font-sans: 'Outfit Variable', system-ui, sans-serif;
 	--color-accent: #c65e2f;
-	--color-on-accent: #111112;
+	--color-on-accent: #ffffff;
+	/* Dark fills inside accent panels: selected rows and solid round buttons. */
+	--color-deep: #111112;
 	--color-chip: #ffffff;
 	--color-on-chip: #111112;
 	--color-dot-info: #4c8dff;

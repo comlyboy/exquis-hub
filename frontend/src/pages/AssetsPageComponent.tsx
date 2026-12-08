@@ -7,7 +7,6 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import { StatRowComponent } from '@/components/ui/StatComponent';
 import {
 	StatusDotComponent,
 	type StatusTone,
@@ -52,14 +51,6 @@ export function AssetsPageComponent() {
 					onChange={setSearchTerm}
 				/>
 			</PageHeaderComponent>
-			<StatRowComponent
-				stats={[
-					{ label: 'Items', value: countOf('All') },
-					{ label: 'Assigned', value: countOf('Assigned') },
-					{ label: 'In stock', value: countOf('In stock') },
-					{ label: 'In repair', value: countOf('In repair') },
-				]}
-			/>
 			<FilterTabsComponent
 				label="Asset status"
 				value={tab}

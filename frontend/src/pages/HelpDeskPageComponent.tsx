@@ -13,7 +13,6 @@ import { CheckIcon, MailIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RecordRowComponent } from '@/components/ui/RecordRowComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import { StatRowComponent } from '@/components/ui/StatComponent';
 import {
 	StatusDotComponent,
 	type StatusTone,
@@ -79,14 +78,6 @@ export function HelpDeskPageComponent() {
 					onChange={setSearchTerm}
 				/>
 			</PageHeaderComponent>
-			<StatRowComponent
-				stats={[
-					{ label: 'Open', value: countOf('All') - countOf('Resolved') },
-					{ label: 'Pending', value: countOf('Pending') },
-					{ label: 'Assigned', value: countOf('Assigned') },
-					{ label: 'Resolved', value: countOf('Resolved') },
-				]}
-			/>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<FilterTabsComponent
 					label="Ticket status"

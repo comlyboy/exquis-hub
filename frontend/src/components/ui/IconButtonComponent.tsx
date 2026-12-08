@@ -34,8 +34,7 @@ export function IconButtonComponent({
 					'border-rule hover:border-ink': variant === 'outline',
 					'border-on-accent text-on-accent hover:bg-on-accent hover:text-accent':
 						variant === 'onAccent',
-					'border-on-accent bg-on-accent text-chip hover:opacity-80':
-						variant === 'solid',
+					'border-deep bg-deep text-chip hover:opacity-80': variant === 'solid',
 				},
 			)}
 		>

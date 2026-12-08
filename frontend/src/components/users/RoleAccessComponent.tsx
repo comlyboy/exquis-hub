@@ -27,7 +27,7 @@ export function RoleAccessComponent() {
 						className={parseClassnames(
 							'cursor-pointer rounded-full border border-on-accent px-4 py-2',
 							{
-								'bg-on-accent text-chip': name === role,
+								'bg-deep text-chip': name === role,
 							},
 						)}
 					>
@@ -45,7 +45,7 @@ export function RoleAccessComponent() {
 								aria-label={`${role} manages ${moduleName}`}
 								checked={moduleRoles[moduleName]?.includes(role) ?? false}
 								onChange={() => toggleModuleRole(moduleName, role)}
-								className="size-6 accent-on-accent scheme-light"
+								className="size-6 accent-deep scheme-light"
 							/>
 						</label>
 					</li>

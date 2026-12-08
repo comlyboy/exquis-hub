@@ -7,7 +7,7 @@ import { ChipComponent } from '@/components/ui/ChipComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
 import { ArrowIcon, PlayIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import { StatComponent, StatRowComponent } from '@/components/ui/StatComponent';
+import { StatComponent } from '@/components/ui/StatComponent';
 import { currentUser } from '@/data/current-user';
 import { dummyAgenda, dummyNotice } from '@/data/home';
 import { useCoursesStore } from '@/store/courses.store';
@@ -78,15 +78,6 @@ export function HomePageComponent() {
 			})),
 	};
 
-	const required = courses.filter((course) => course.type === 'Required');
-	const requiredLessons = required.reduce(
-		(total, course) => total + course.lessons.length,
-		0,
-	);
-	const doneLessons = required.reduce(
-		(total, course) => total + course.completedLessons.length,
-		0,
-	);
 	const nextCourse = courses.find(
 		(course) => course.completedLessons.length < course.lessons.length,
 	);
@@ -102,24 +93,6 @@ export function HomePageComponent() {
 					Request leave
 				</ButtonComponent>
 			</PageHeaderComponent>
-			<StatRowComponent
-				stats={[
-					{ label: 'Waiting for you', value: items['Needs you'].length },
-					{
-						label: 'My open tickets',
-						value: myTickets.filter((ticket) => ticket.status !== 'Resolved')
-							.length,
-					},
-					{ label: 'My claims', value: items['My claims'].length },
-					{
-						label: 'Required training',
-						value: requiredLessons
-							? Math.round((doneLessons / requiredLessons) * 100)
-							: 0,
-						unit: '%',
-					},
-				]}
-			/>
 			<div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
 				<CardLayoutComponent>
 					<FilterTabsComponent
@@ -164,7 +137,7 @@ export function HomePageComponent() {
 							<Link
 								to={`/courses/${nextCourse.id}`}
 								aria-label={`Resume ${nextCourse.title}`}
-								className="grid size-14 shrink-0 place-items-center rounded-full bg-on-accent text-chip"
+								className="grid size-14 shrink-0 place-items-center rounded-full bg-deep text-chip"
 							>
 								<PlayIcon className="size-5" />
 							</Link>
@@ -180,7 +153,6 @@ export function HomePageComponent() {
 								))}
 						</div>
 						<StatComponent
-							size="panel"
 							label="Lessons done"
 							value={nextCourse.completedLessons.length}
 							unit={`of ${nextCourse.lessons.length}`}

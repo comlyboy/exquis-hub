@@ -63,7 +63,7 @@ export function CoursesPageComponent() {
 						<Link
 							to={`/courses/${featured.id}`}
 							aria-label={`Resume ${featured.title}`}
-							className="grid size-14 shrink-0 place-items-center rounded-full bg-on-accent text-chip"
+							className="grid size-14 shrink-0 place-items-center rounded-full bg-deep text-chip"
 						>
 							<PlayIcon className="size-5" />
 						</Link>
@@ -81,13 +81,11 @@ export function CoursesPageComponent() {
 					</div>
 					<div className="flex flex-wrap gap-14">
 						<StatComponent
-							size="panel"
 							label="Lessons done"
 							value={featured.completedLessons.length}
 							unit={`of ${featured.lessons.length}`}
 						/>
 						<StatComponent
-							size="panel"
 							label="Progress"
 							value={Math.round(
 								(featured.completedLessons.length / featured.lessons.length) *
