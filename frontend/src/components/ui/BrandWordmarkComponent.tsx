@@ -4,7 +4,7 @@ export function BrandWordmarkComponent({ className }: { className?: string }) {
 	return (
 		<span
 			className={parseClassnames(
-				'flex items-center gap-2.5 text-[22px] font-medium',
+				'flex items-center gap-2.5 text-[22px] font-medium whitespace-nowrap',
 				className,
 			)}
 		>
@@ -12,7 +12,7 @@ export function BrandWordmarkComponent({ className }: { className?: string }) {
 				aria-hidden="true"
 				className="size-3.5 rounded-full bg-accent ring-1 ring-ink/20"
 			/>
-			exquis
+			exquis hub
 		</span>
 	);
 }

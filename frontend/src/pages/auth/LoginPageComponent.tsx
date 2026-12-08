@@ -10,11 +10,10 @@ import { useAuthStore } from '@/store/auth.store';
 export function LoginPageComponent() {
 	const navigate = useNavigate();
 	const signIn = useAuthStore((state) => state.signIn);
-	const { control, handleSubmit, formState, setError } =
-		initUseForm<LoginValues>({
-			formSchema: loginSchema,
-			defaultValues: { email: '', password: '' },
-		});
+	const { control, handleSubmit, formState } = initUseForm<LoginValues>({
+		formSchema: loginSchema,
+		defaultValues: { email: '', password: '' },
+	});
 
 	return (
 		<AuthLayoutComponent
@@ -24,11 +23,7 @@ export function LoginPageComponent() {
 			<form
 				noValidate
 				onSubmit={handleSubmit(({ email }) => {
-					const refusal = signIn(email);
-					if (refusal) {
-						setError('email', { message: refusal });
-						return;
-					}
+					signIn(email);
 					navigate('/');
 				})}
 			>
@@ -52,8 +47,8 @@ export function LoginPageComponent() {
 				/>
 			</form>
 			<p className="mt-4 text-center text-[13px] text-mute">
-				Demo accounts, any password: ada@ (admin), mary@ (IT), femi@ (employee),
-				all at exquisappfactory.com
+				Sign-in is not enforced yet. To try another role, use mary@ (IT) or
+				femi@ (employee) at exquisappfactory.com.
 			</p>
 			<p className="mt-5 text-center font-semibold">
 				<Link to="/forgot-password" className="text-link hover:underline">

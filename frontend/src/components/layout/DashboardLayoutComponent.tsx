@@ -30,7 +30,7 @@ export function DashboardLayoutComponent() {
 			>
 				Skip to content
 			</a>
-			<header className="flex items-center justify-between gap-3 px-4 py-5 sm:px-10">
+			<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5">
 				<div className="flex items-center gap-3">
 					<span className="lg:hidden">
 						<IconButtonComponent
@@ -43,10 +43,7 @@ export function DashboardLayoutComponent() {
 						<BrandWordmarkComponent />
 					</Link>
 				</div>
-				<nav
-					aria-label="Main"
-					className="hidden gap-0.5 rounded-full bg-panel p-1.5 lg:flex xl:gap-1"
-				>
+				<nav aria-label="Main" className="hidden gap-0.5 lg:flex xl:gap-1">
 					{visibleNavigation.map(({ label, to }) => (
 						<NavLink
 							key={to}
@@ -77,8 +74,8 @@ export function DashboardLayoutComponent() {
 					</span>
 					<button
 						type="button"
-						aria-label={`${session?.name ?? ''}, sign out`}
-						title="Sign out"
+						aria-label={`${session?.name ?? ''}, switch account`}
+						title="Switch account"
 						onClick={() => {
 							signOut();
 							navigate('/login');

@@ -9,31 +9,34 @@ import {
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
 
+/** Who you are until you pick another demo account: company admin, so every page is open. */
+const DEFAULT_EMAIL = 'ada@exquisappfactory.com';
+
 interface IAuthStore {
-	email: string | null;
-	/** Returns why sign-in was refused, or null when it worked. */
-	signIn: (email: string) => string | null;
+	/** Always true for now: there is no backend authentication yet. */
+	isAuthenticated: boolean;
+	email: string;
+	/** A demo account's email switches to that person; anything else stays on the default. */
+	signIn: (email: string) => void;
 	signOut: () => void;
 }
 
-/** No server yet: a known, active account signs in with any password. */
 export const useAuthStore = create<IAuthStore>((set) => ({
-	email: null,
+	isAuthenticated: true,
+	email: DEFAULT_EMAIL,
 	signIn: (email) => {
 		const address = email.trim().toLowerCase();
-		const user = useUsersStore
+		const isKnown = useUsersStore
 			.getState()
-			.users.find((item) => item.email === address);
-		if (!user) return 'There is no account with this email.';
-		if (user.status === 'Suspended') return 'This account is suspended.';
-		set({ email: address });
-		saveSignedInEmail(address).catch((error) =>
+			.users.some((item) => item.email === address);
+		const signedInAs = isKnown ? address : DEFAULT_EMAIL;
+		set({ email: signedInAs });
+		saveSignedInEmail(signedInAs).catch((error) =>
 			console.warn('Session not saved', error),
 		);
-		return null;
 	},
 	signOut: () => {
-		set({ email: null });
+		set({ email: DEFAULT_EMAIL });
 		clearSession().catch((error) => console.warn('Session not cleared', error));
 	},
 }));
@@ -42,7 +45,10 @@ export const useAuthStore = create<IAuthStore>((set) => ({
 export async function initSession() {
 	try {
 		const email = await getSignedInEmail();
-		if (email) useAuthStore.setState({ email });
+		const isKnown = useUsersStore
+			.getState()
+			.users.some((item) => item.email === email);
+		if (email && isKnown) useAuthStore.setState({ email });
 	} catch (error) {
 		console.warn('Saved session not read', error);
 	}
@@ -57,7 +63,7 @@ export interface ISession {
 	permissions: UserPermission[];
 }
 
-function buildSession(email: string | null): ISession | null {
+function buildSession(email: string): ISession | null {
 	const user = useUsersStore
 		.getState()
 		.users.find((item) => item.email === email);

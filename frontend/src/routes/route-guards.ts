@@ -1,7 +1,12 @@
 import { redirect } from 'react-router';
 
 import { type UserPermission } from '@/data/permissions';
-import { getSession, hasPermission, initSession } from '@/store/auth.store';
+import {
+	getSession,
+	hasPermission,
+	initSession,
+	useAuthStore,
+} from '@/store/auth.store';
 
 // The router starts running loaders as soon as it is created, so every guard waits for the saved
 // session itself instead of assuming it has already been read.
@@ -10,7 +15,7 @@ let sessionRestoration: Promise<void> | null = null;
 async function restoredSession() {
 	sessionRestoration ??= initSession();
 	await sessionRestoration;
-	return getSession();
+	return useAuthStore.getState().isAuthenticated ? getSession() : null;
 }
 
 /** Guards every signed-in route. */

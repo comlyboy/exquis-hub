@@ -14,8 +14,10 @@ npm run lint
 There is no backend yet. `src/data` holds sample records and the stores in `src/store` change them in
 memory, so they reset on reload. The theme and who is signed in are kept in IndexedDB.
 
-Sign in with any password as `ada@` (company admin), `grace@` (HR), `mary@` (IT support),
-`david@` (accountant) or `femi@` (employee), all at `exquisappfactory.com`.
+Authentication is relaxed until the server has it: `isAuthenticated` in `src/store/auth.store.ts` is
+`true` and you start as `ada@` (company admin). To try another role, click your initials and sign in with
+any password as `grace@` (HR), `mary@` (IT support), `david@` (accountant) or `femi@` (employee), all at
+`exquisappfactory.com`.
 
 ## Roles and permissions
 
