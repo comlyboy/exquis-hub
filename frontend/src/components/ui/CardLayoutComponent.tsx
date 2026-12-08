@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
 interface ICardLayoutComponentProps {
-	/** `accent` is the yellow panel that holds the selected item. */
+	/** `accent` is the accent panel that holds the selected item. */
 	variant?: 'panel' | 'accent';
 	className?: string;
 	children: ReactNode;

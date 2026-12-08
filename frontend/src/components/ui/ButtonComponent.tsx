@@ -3,7 +3,7 @@ import { type ButtonHTMLAttributes } from 'react';
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
 interface IButtonComponentProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-	/** `onAccent` is for buttons sitting on a yellow panel. */
+	/** `onAccent` is for buttons sitting on an accent panel. */
 	variant?: 'primary' | 'outline' | 'onAccent' | 'link';
 }
 

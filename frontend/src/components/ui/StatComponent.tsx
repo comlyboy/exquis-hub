@@ -4,7 +4,7 @@ interface IStatComponentProps {
 	label: string;
 	value: string | number;
 	unit?: string;
-	/** `panel` is the smaller size used inside a yellow panel. */
+	/** `panel` is the smaller size used inside an accent panel. */
 	size?: 'page' | 'panel';
 }
 

@@ -17,7 +17,7 @@ const highlights = [
 	{ title: 'Assets', detail: 'Know what you hold' },
 ];
 
-/** Signed-out pages: the form beside the yellow panel. */
+/** Signed-out pages: the form beside the accent panel. */
 export function AuthLayoutComponent({
 	title,
 	subtitle,

@@ -1,4 +1,4 @@
-/* Noir: near-black surfaces and electric yellow. Dark is the standard look; the light set is the
+/* Noir: near-black surfaces and a burnt orange primary. Dark is the standard look; the light set is the
    alternative behind the theme toggle. To rebrand, change --accent and config/branding.ts. */
 :root,
 [data-theme='dark'] {
@@ -9,7 +9,8 @@
 	--mute: #aeacb1;
 	--invert: #ffffff;
 	--on-invert: #111112;
-	--link: #f7fd3c;
+	/* A lighter shade of the primary, so small link text stays readable on near-black. */
+	--link: #e5845a;
 	--danger: #ff8a70;
 	--overlay: rgb(0 0 0 / 0.7);
 	color-scheme: dark;
@@ -42,10 +43,10 @@
 	--color-overlay: var(--overlay);
 }
 
-/* The same in both themes: the yellow, what sits on it, and the status dots. */
+/* The same in both themes: the primary, what sits on it, and the status dots. */
 @theme {
 	--font-sans: 'Outfit Variable', system-ui, sans-serif;
-	--color-accent: #f7fd3c;
+	--color-accent: #c65e2f;
 	--color-on-accent: #111112;
 	--color-chip: #ffffff;
 	--color-on-chip: #111112;

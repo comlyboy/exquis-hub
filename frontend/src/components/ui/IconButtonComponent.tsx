@@ -8,7 +8,7 @@ interface IIconButtonComponentProps {
 	label: string;
 	icon: (props: IIconProps) => ReactElement;
 	onClick: () => void;
-	/** `onAccent` is outlined and `solid` is filled, both for yellow panels. */
+	/** `onAccent` is outlined and `solid` is filled, both for accent panels. */
 	variant?: 'outline' | 'onAccent' | 'solid';
 	size?: 'normal' | 'large';
 }

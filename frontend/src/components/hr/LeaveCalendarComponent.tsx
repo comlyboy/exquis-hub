@@ -1,6 +1,6 @@
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
-/** One month, Monday first, with the days from `from` to `to` joined in a yellow band. */
+/** One month, Monday first, with the days from `from` to `to` joined in an accent band. */
 export function LeaveCalendarComponent({
 	from,
 	to,
