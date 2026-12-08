@@ -29,7 +29,7 @@ export const isDeployed =
 	EnvironmentVariables.NODE_ENV === AppEnvironmentEnum.STAGING;
 
 /** Production has its own table; every other stage shares the development one. */
-export const databaseTableName = `exquis-hub-db-${
+export const databaseTableName = `exquis-hub-database-${
 	EnvironmentVariables.NODE_ENV === AppEnvironmentEnum.PRODUCTION
 		? AppEnvironmentEnum.PRODUCTION
 		: AppEnvironmentEnum.DEVELOPMENT
