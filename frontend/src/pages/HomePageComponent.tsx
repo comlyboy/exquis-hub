@@ -1,133 +1,53 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import {
-	HomeListComponent,
-	type IHomeListItem,
-} from '@/components/home/HomeListComponent';
+import { ActiveItemsComponent } from '@/components/home/ActiveItemsComponent';
+import { GuidelineTileComponent } from '@/components/home/GuidelineTileComponent';
+import { HelpSearchComponent } from '@/components/home/HelpSearchComponent';
+import { HomeListComponent } from '@/components/home/HomeListComponent';
 import { HomeSectionLayoutComponent } from '@/components/home/HomeSectionLayoutComponent';
+import { PostCarouselComponent } from '@/components/home/PostCarouselComponent';
+import { SuggestedCoursesComponent } from '@/components/home/SuggestedCoursesComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import {
-	StatusDotComponent,
-	type StatusTone,
-} from '@/components/ui/StatusDotComponent';
 import { currentUser } from '@/data/current-user';
 import {
-	dummyAgenda,
-	dummyAnnouncements,
 	dummyEvents,
+	dummyGuidelines,
+	dummyManager,
 	dummyOutToday,
+	dummyPosts,
+	dummyTeam,
 } from '@/data/home';
 import { formatDate } from '@/lib/format';
+import { notifyNotConnected } from '@/lib/not-connected';
 import { useAssetsStore } from '@/store/assets.store';
-import { useCoursesStore } from '@/store/courses.store';
-import { useExpensesStore } from '@/store/expenses.store';
-import { useLeaveStore } from '@/store/leave.store';
-import { useTicketsStore } from '@/store/tickets.store';
 
-const statusTones: Record<string, StatusTone> = {
-	Pending: 'warn',
-	Assigned: 'info',
-	Approved: 'info',
-	Resolved: 'success',
-	Paid: 'success',
-	Rejected: 'danger',
-};
-
-const statusDot = (status: string) => (
-	<StatusDotComponent label={status} tone={statusTones[status] ?? 'info'} />
-);
+/** What the reading dialog shows: a post or a guideline. */
+interface IReading {
+	title: string;
+	body: string;
+	byline: string;
+}
 
 export function HomePageComponent() {
 	const navigate = useNavigate();
-	const leaveRequests = useLeaveStore((state) => state.requests);
-	const claims = useExpensesStore((state) => state.claims);
-	const tickets = useTicketsStore((state) => state.tickets);
-	const courses = useCoursesStore((state) => state.courses);
 	const assets = useAssetsStore((state) => state.assets);
+	const [reading, setReading] = useState<IReading | null>(null);
 
-	const isMine = (name: string | null) => name === currentUser.fullName;
-	const unfinishedCourses = courses.filter(
-		(course) => course.completedLessons.length < course.lessons.length,
-	);
-
-	// Things only you can move forward: approvals from others, then your own required training.
-	const needsYou: IHomeListItem[] = [
-		...leaveRequests
-			.filter(
-				(request) => request.status === 'Pending' && !isMine(request.employee),
-			)
-			.map((request) => ({
-				key: request.id,
-				title: `${request.type} leave to approve`,
-				detail: `HR · ${request.employee}, from ${formatDate(request.from)}`,
-				to: '/hr',
-			})),
-		...claims
-			.filter(
-				(claim) => claim.status === 'Pending' && !isMine(claim.submittedBy),
-			)
-			.map((claim) => ({
-				key: claim.id,
-				title: claim.purpose,
-				detail: `Expenses · ${claim.submittedBy}, ${claim.amount.toLocaleString()}`,
-				to: '/expenses',
-			})),
-		...unfinishedCourses
-			.filter((course) => course.type === 'Required')
-			.map((course) => ({
-				key: course.id,
-				title: `Finish ${course.title}`,
-				detail: course.dueDate
-					? `Courses · required, due ${formatDate(course.dueDate)}`
-					: 'Courses · required',
-				to: `/courses/${course.id}`,
-			})),
-	];
-
-	const myTickets = tickets
-		.filter((ticket) => isMine(ticket.requester))
-		.map((ticket) => ({
-			key: String(ticket.id),
-			title: ticket.subject,
-			detail: `TKT-${ticket.id} · ${ticket.assignee}`,
-			aside: statusDot(ticket.status),
-		}));
-
-	const myRequests = [
-		...leaveRequests
-			.filter((request) => isMine(request.employee))
-			.map((request) => ({
-				key: request.id,
-				title: `${request.type} leave`,
-				detail: `${formatDate(request.from)} to ${formatDate(request.to)}`,
-				aside: statusDot(request.status),
-			})),
-		...claims
-			.filter((claim) => isMine(claim.submittedBy))
-			.map((claim) => ({
-				key: claim.id,
-				title: claim.purpose,
-				detail: `Expense claim, ${claim.amount.toLocaleString()}`,
-				aside: statusDot(claim.status),
-			})),
-	];
-
-	const myCourses = unfinishedCourses
-		.filter(
-			(course) =>
-				course.type !== 'Required' && course.completedLessons.length > 0,
-		)
-		.map((course) => ({
-			key: course.id,
-			title: course.title,
-			detail: `${course.completedLessons.length} of ${course.lessons.length} lessons done`,
-			to: `/courses/${course.id}`,
-		}));
-
-	const myEquipment = assets
-		.filter((asset) => isMine(asset.holder))
-		.map((asset) => ({ key: asset.tag, title: asset.name, detail: asset.tag }));
+	const readPost = (post: (typeof dummyPosts)[number]) =>
+		setReading({
+			title: post.title,
+			body: post.body,
+			byline: `${post.author}, ${formatDate(post.date)}`,
+		});
+	const readGuideline = (guideline: (typeof dummyGuidelines)[number]) =>
+		setReading({
+			title: guideline.title,
+			body: guideline.body,
+			byline: guideline.owner,
+		});
 
 	return (
 		<>
@@ -144,76 +64,110 @@ export function HomePageComponent() {
 				</ButtonComponent>
 			</PageHeaderComponent>
 
-			<div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
-				<HomeSectionLayoutComponent title="Needs you" className="xl:col-span-2">
-					<HomeListComponent
-						items={needsYou}
-						emptyMessage="You are all caught up."
-					/>
-				</HomeSectionLayoutComponent>
-				<HomeSectionLayoutComponent title="Today">
-					<HomeListComponent
-						emptyMessage="Nothing in your diary."
-						items={dummyAgenda.map((entry) => ({
-							key: entry.time,
-							title: entry.title,
-							detail: entry.time,
-						}))}
-					/>
-				</HomeSectionLayoutComponent>
+			<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+				<PostCarouselComponent posts={dummyPosts} onOpen={readPost} />
+				<div className="flex flex-col gap-5">
+					{dummyGuidelines.slice(0, 2).map((guideline) => (
+						<GuidelineTileComponent
+							key={guideline.id}
+							guideline={guideline}
+							onOpen={readGuideline}
+						/>
+					))}
+				</div>
+			</div>
 
-				<HomeSectionLayoutComponent title="My tickets" to="/help-desk">
-					<HomeListComponent
-						items={myTickets}
-						emptyMessage="You have no tickets."
+			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+				<div className="flex min-w-0 flex-col gap-5">
+					<HelpSearchComponent
+						guidelines={dummyGuidelines}
+						onOpenGuideline={readGuideline}
 					/>
-				</HomeSectionLayoutComponent>
-				<HomeSectionLayoutComponent title="My requests">
-					<HomeListComponent
-						items={myRequests}
-						emptyMessage="You have not asked for anything."
-					/>
-				</HomeSectionLayoutComponent>
-				<HomeSectionLayoutComponent title="Continue learning" to="/courses">
-					<HomeListComponent
-						items={myCourses}
-						emptyMessage="No courses in progress."
-					/>
-				</HomeSectionLayoutComponent>
+					<SuggestedCoursesComponent />
+					<HomeSectionLayoutComponent title="Latest posts">
+						<ul className="flex flex-col divide-y divide-rule">
+							{dummyPosts.map((post) => (
+								<li key={post.id}>
+									<button
+										type="button"
+										onClick={() => readPost(post)}
+										className="flex w-full cursor-pointer flex-col py-3 text-left hover:text-link"
+									>
+										<span className="text-[17px]">{post.title}</span>
+										<span className="text-[13px] text-mute">
+											{post.author} · {formatDate(post.date)}
+										</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					</HomeSectionLayoutComponent>
+					<HomeSectionLayoutComponent title="Coming up">
+						<HomeListComponent
+							emptyMessage="Nothing scheduled."
+							items={[
+								...dummyEvents.map((event) => ({
+									key: event.title,
+									title: event.title,
+									detail: `${formatDate(event.date)} · ${event.detail}`,
+								})),
+								...dummyOutToday.map((person) => ({
+									key: person.name,
+									title: person.name,
+									detail: `Out today · ${person.reason}`,
+								})),
+							]}
+						/>
+					</HomeSectionLayoutComponent>
+				</div>
 
-				<HomeSectionLayoutComponent title="Announcements">
-					<HomeListComponent
-						emptyMessage="No announcements."
-						items={dummyAnnouncements.map((announcement) => ({
-							key: announcement.title,
-							...announcement,
-						}))}
-					/>
-				</HomeSectionLayoutComponent>
-				<HomeSectionLayoutComponent title="Coming up">
-					<HomeListComponent
-						emptyMessage="Nothing scheduled."
-						items={[
-							...dummyEvents.map((event) => ({
-								key: event.title,
-								title: event.title,
-								detail: `${formatDate(event.date)} · ${event.detail}`,
-							})),
-							...dummyOutToday.map((person) => ({
+				<div className="flex min-w-0 flex-col gap-5">
+					<ActiveItemsComponent />
+					<HomeSectionLayoutComponent title="My manager">
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							<span className="flex flex-col">
+								<span className="text-lg">{dummyManager.name}</span>
+								<span className="text-[13px] text-mute">
+									{dummyManager.role}
+								</span>
+							</span>
+							<ButtonComponent onClick={() => notifyNotConnected('Messaging')}>
+								Message
+							</ButtonComponent>
+						</div>
+						<h3 className="text-sm text-mute">My team</h3>
+						<HomeListComponent
+							emptyMessage="No one reports to you."
+							items={dummyTeam.map((person) => ({
 								key: person.name,
 								title: person.name,
-								detail: `Out today · ${person.reason}`,
-							})),
-						]}
-					/>
-				</HomeSectionLayoutComponent>
-				<HomeSectionLayoutComponent title="My equipment" to="/assets">
-					<HomeListComponent
-						items={myEquipment}
-						emptyMessage="Nothing is assigned to you."
-					/>
-				</HomeSectionLayoutComponent>
+								detail: person.role,
+							}))}
+						/>
+					</HomeSectionLayoutComponent>
+					<HomeSectionLayoutComponent title="My equipment" to="/assets">
+						<HomeListComponent
+							emptyMessage="Nothing is assigned to you."
+							items={assets
+								.filter((asset) => asset.holder === currentUser.fullName)
+								.map((asset) => ({
+									key: asset.tag,
+									title: asset.name,
+									detail: asset.tag,
+								}))}
+						/>
+					</HomeSectionLayoutComponent>
+				</div>
 			</div>
+
+			<DialogLayoutComponent
+				title={reading?.title ?? ''}
+				isOpen={reading !== null}
+				onClose={() => setReading(null)}
+			>
+				<p className="mb-3 text-sm text-mute">{reading?.byline}</p>
+				<p className="leading-relaxed">{reading?.body}</p>
+			</DialogLayoutComponent>
 		</>
 	);
 }

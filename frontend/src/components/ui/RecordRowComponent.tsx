@@ -26,9 +26,9 @@ export function RecordRowComponent({
 }: IRecordRowComponentProps) {
 	return (
 		<li
-			className={parseClassnames('flex items-center rounded-[40px]', {
-				'bg-invert text-on-invert': isSelected,
-				'bg-panel': !isSelected,
+			className={parseClassnames('flex items-center rounded-[40px] border', {
+				'border-invert bg-invert text-on-invert': isSelected,
+				'border-rule bg-panel': !isSelected,
 			})}
 		>
 			{leading && <span className="flex pl-6">{leading}</span>}

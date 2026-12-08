@@ -63,7 +63,7 @@ export function UsersPageComponent() {
 					{visible.map((user) => (
 						<li
 							key={user.email}
-							className="flex flex-wrap items-center gap-4 rounded-[40px] bg-panel py-3 pr-4 pl-3"
+							className="flex flex-wrap items-center gap-4 rounded-[40px] border border-rule bg-panel py-3 pr-4 pl-3"
 						>
 							<span className="grid size-13 shrink-0 place-items-center rounded-full bg-invert font-medium text-on-invert">
 								{initialsOf(user.name)}
