@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 
 import { DashboardLayoutComponent } from '@/components/layout/DashboardLayoutComponent';
+import { LoadingScreenComponent } from '@/components/layout/LoadingScreenComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { AssetsPageComponent } from '@/pages/AssetsPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
@@ -30,6 +31,7 @@ export const appRouter = createBrowserRouter([
 	{
 		path: '/',
 		loader: requireAuthLoader,
+		HydrateFallback: LoadingScreenComponent,
 		Component: DashboardLayoutComponent,
 		children: [
 			{ index: true, Component: HomePageComponent },
