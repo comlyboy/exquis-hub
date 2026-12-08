@@ -6,7 +6,7 @@ import { initTheme } from '@/store/theme.store';
 
 import './index.css';
 
-initTheme();
+await initTheme();
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>
