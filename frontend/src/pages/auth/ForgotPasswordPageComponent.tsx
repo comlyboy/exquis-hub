@@ -19,9 +19,8 @@ export function ForgotPasswordPageComponent() {
 
 	return (
 		<AuthLayoutComponent
-			eyebrow="Account recovery"
 			title="Reset password"
-			subtitle="We will email you a link to choose a new one."
+			subtitle="We will email you a link."
 		>
 			<form
 				noValidate
@@ -30,7 +29,7 @@ export function ForgotPasswordPageComponent() {
 				<FormTextInputComponent
 					control={control}
 					name="email"
-					label="Email"
+					label="Work email"
 					type="email"
 					autoComplete="username"
 				/>
@@ -39,8 +38,8 @@ export function ForgotPasswordPageComponent() {
 					isDisabled={!formState.isValid}
 				/>
 			</form>
-			<p className="mt-5 text-sm font-semibold">
-				<Link to="/login" className="text-brand">
+			<p className="mt-5 text-center font-semibold">
+				<Link to="/login" className="text-brand-text hover:underline">
 					Back to sign in
 				</Link>
 			</p>

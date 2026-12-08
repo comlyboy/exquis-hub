@@ -1,50 +1,29 @@
 import { type ReactElement } from 'react';
 
 import {
+	AssetIcon,
+	CourseIcon,
+	ExpenseIcon,
+	HelpDeskIcon,
 	HomeIcon,
 	PeopleIcon,
-	SettingsIcon,
-	TaskIcon,
-	TicketIcon,
+	ShieldIcon,
 	type IIconProps,
 } from '@/components/ui/icons';
 
 export interface INavigationItem {
 	label: string;
 	to: string;
-	description: string;
 	icon: (props: IIconProps) => ReactElement;
 }
 
-/** The pages of the workspace. A new module is one entry here and one route. */
-export const moduleNavigation: INavigationItem[] = [
-	{
-		label: 'Directory',
-		to: '/directory',
-		description: 'People and departments',
-		icon: PeopleIcon,
-	},
-	{
-		label: 'Tasks',
-		to: '/tasks',
-		description: 'Work, owners and due dates',
-		icon: TaskIcon,
-	},
-	{
-		label: 'Help desk',
-		to: '/help-desk',
-		description: 'Raise and follow IT tickets',
-		icon: TicketIcon,
-	},
-];
-
-export const sidebarNavigation: INavigationItem[] = [
-	{ label: 'Home', to: '/', description: 'Your workspace', icon: HomeIcon },
-	...moduleNavigation,
-	{
-		label: 'Settings',
-		to: '/settings',
-		description: 'Appearance and account',
-		icon: SettingsIcon,
-	},
+/** The app's modules. A new one is an entry here and a route. */
+export const navigation: INavigationItem[] = [
+	{ label: 'Home', to: '/', icon: HomeIcon },
+	{ label: 'Help desk', to: '/help-desk', icon: HelpDeskIcon },
+	{ label: 'Courses', to: '/courses', icon: CourseIcon },
+	{ label: 'HR', to: '/hr', icon: PeopleIcon },
+	{ label: 'Expenses', to: '/expenses', icon: ExpenseIcon },
+	{ label: 'Assets', to: '/assets', icon: AssetIcon },
+	{ label: 'Users and roles', to: '/users', icon: ShieldIcon },
 ];

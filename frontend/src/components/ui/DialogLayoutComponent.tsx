@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
+import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
 import { CloseIcon } from '@/components/ui/icons';
 
 interface IDialogLayoutComponentProps {
@@ -36,29 +37,23 @@ export function DialogLayoutComponent({
 			ref={dialogRef}
 			aria-labelledby={titleId}
 			onClose={onClose}
-			className={parseClassnames(
-				'border-rule bg-paper text-ink backdrop:bg-overlay',
-				{
-					'm-auto w-[min(32rem,calc(100vw-2rem))] rounded-[20px] border':
-						variant === 'modal',
-					'm-0 h-dvh max-h-dvh w-64 border-r': variant === 'drawer',
-				},
-			)}
+			className={parseClassnames('bg-panel text-ink backdrop:bg-overlay', {
+				'm-auto w-[min(29rem,calc(100vw-2rem))] rounded-md':
+					variant === 'modal',
+				'm-0 h-dvh max-h-dvh w-64 border-r border-rule': variant === 'drawer',
+			})}
 		>
 			{isOpen && (
-				<div className="p-5">
+				<div className="p-6">
 					<div className="mb-4 flex items-center justify-between gap-4">
-						<h2 id={titleId} className="text-xl font-bold tracking-[-0.03em]">
+						<h2 id={titleId} className="text-xl font-semibold">
 							{title}
 						</h2>
-						<button
-							type="button"
-							aria-label="Close"
+						<IconButtonComponent
+							label="Close"
+							icon={CloseIcon}
 							onClick={onClose}
-							className="grid size-9 cursor-pointer place-items-center rounded-xl hover:bg-brand-soft"
-						>
-							<CloseIcon className="size-5" />
-						</button>
+						/>
 					</div>
 					{children}
 				</div>

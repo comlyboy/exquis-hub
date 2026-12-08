@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- every export is a component made by createIcon */
 import { type ReactNode } from 'react';
 
 export interface IIconProps {
@@ -14,7 +15,7 @@ function IconLayoutComponent({
 			viewBox="0 0 24 24"
 			fill="none"
 			stroke="currentColor"
-			strokeWidth="1.8"
+			strokeWidth="1.7"
 			strokeLinecap="round"
 			strokeLinejoin="round"
 			className={className}
@@ -24,53 +25,63 @@ function IconLayoutComponent({
 	);
 }
 
-export const HomeIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5" />
-	</IconLayoutComponent>
+function createIcon(paths: ReactNode) {
+	return function IconComponent(props: IIconProps) {
+		return <IconLayoutComponent {...props}>{paths}</IconLayoutComponent>;
+	};
+}
+
+export const HomeIcon = createIcon(
+	<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
 );
-export const PeopleIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
+export const HelpDeskIcon = createIcon(
+	<>
+		<circle cx="12" cy="12" r="9" />
+		<circle cx="12" cy="12" r="3.5" />
+		<path d="m5.6 5.6 4 4M14.4 14.4l4 4M18.4 5.6l-4 4M9.6 14.4l-4 4" />
+	</>,
+);
+export const CourseIcon = createIcon(
+	<path d="m12 4 10 5-10 5L2 9zM6 12v5c3 3 9 3 12 0v-5" />,
+);
+export const PeopleIcon = createIcon(
+	<>
 		<circle cx="9" cy="8" r="3.5" />
-		<path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c1.9.7 3 2.4 3 5.1" />
-	</IconLayoutComponent>
+		<path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.5M18 15c2 .8 3 2.5 3 5" />
+	</>,
 );
-export const TaskIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<rect x="4" y="4" width="16" height="16" rx="3" />
-		<path d="m8.5 12 2.5 2.5 4.5-5" />
-	</IconLayoutComponent>
+export const ExpenseIcon = createIcon(
+	<>
+		<rect x="3" y="6" width="18" height="12" rx="2" />
+		<circle cx="12" cy="12" r="2.5" />
+	</>,
 );
-export const TicketIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10" />
-	</IconLayoutComponent>
+export const AssetIcon = createIcon(
+	<path d="m4 8 8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" />,
 );
-export const SettingsIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<path d="M4 7h9M19 7h1M4 17h3M13 17h7" />
-		<circle cx="16" cy="7" r="2.5" />
-		<circle cx="10" cy="17" r="2.5" />
-	</IconLayoutComponent>
+export const ShieldIcon = createIcon(
+	<path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6z" />,
 );
-export const MenuIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<path d="M4 7h16M4 12h16M4 17h16" />
-	</IconLayoutComponent>
+export const FileIcon = createIcon(<path d="M6 3h8l5 5v13H6zM14 3v5h5" />);
+export const MailIcon = createIcon(
+	<>
+		<rect x="3" y="5" width="18" height="14" rx="3" />
+		<path d="m4 8 8 6 8-6" />
+	</>,
 );
-export const CloseIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<path d="M6 6l12 12M18 6 6 18" />
-	</IconLayoutComponent>
+export const EditIcon = createIcon(<path d="M4 20h16M6 16l1-4 9-9 3 3-9 9z" />);
+export const BellIcon = createIcon(
+	<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />,
 );
-export const SunIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
+export const PlusIcon = createIcon(<path d="M12 5v14M5 12h14" />);
+export const MenuIcon = createIcon(<path d="M4 7h16M4 12h16M4 17h16" />);
+export const CloseIcon = createIcon(<path d="M6 6l12 12M18 6 6 18" />);
+export const SunIcon = createIcon(
+	<>
 		<circle cx="12" cy="12" r="4" />
 		<path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
-	</IconLayoutComponent>
+	</>,
 );
-export const MoonIcon = (props: IIconProps) => (
-	<IconLayoutComponent {...props}>
-		<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-	</IconLayoutComponent>
+export const MoonIcon = createIcon(
+	<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
 );

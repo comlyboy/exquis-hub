@@ -1,0 +1,57 @@
+import { toast } from 'sonner';
+
+import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
+import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
+import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
+import { currentUser } from '@/data/current-user';
+import { expenseCategories } from '@/data/expenses';
+import { initUseForm } from '@/hooks/initUseForm';
+import { toOptions } from '@/lib/options';
+import { claimSchema, type ClaimValues } from '@/schemas/modules.schema';
+import { useExpensesStore } from '@/store/expenses.store';
+
+export function ClaimFormComponent({ onDone }: { onDone: () => void }) {
+	const submitClaim = useExpensesStore((state) => state.submitClaim);
+	const { control, handleSubmit, formState } = initUseForm<ClaimValues>({
+		formSchema: claimSchema,
+		defaultValues: { purpose: '', category: '', amount: '', date: '' },
+	});
+
+	return (
+		<form
+			noValidate
+			onSubmit={handleSubmit((values) => {
+				submitClaim({
+					...values,
+					amount: Number(values.amount),
+					submittedBy: currentUser.fullName,
+				});
+				toast.success('Claim submitted');
+				onDone();
+			})}
+		>
+			<FormTextInputComponent
+				control={control}
+				name="purpose"
+				label="What was it for?"
+			/>
+			<FormSelectInputComponent
+				control={control}
+				name="category"
+				label="Category"
+				options={toOptions(expenseCategories)}
+			/>
+			<FormTextInputComponent control={control} name="amount" label="Amount" />
+			<FormTextInputComponent
+				control={control}
+				name="date"
+				label="Date"
+				type="date"
+			/>
+			<SubmitButtonComponent
+				textContent="Submit claim"
+				isDisabled={!formState.isValid}
+			/>
+		</form>
+	);
+}

@@ -9,8 +9,12 @@ npm run build
 npm run lint
 ```
 
-The pages are UI only: no data is loaded or saved until the server has endpoints, and every action says so.
+## Dummy data
 
-- Colours: `src/styles/design-tokens.css`. Product name: `src/config/branding.ts`.
-- A new page: add it to `src/components/layout/navigation.ts` and `src/routes/app.routes.tsx`.
-- Hosting needs CloudFront to return `index.html` for unknown paths, or refreshing `/tasks` will fail.
+There is no backend yet. `src/data` holds sample records and the stores in `src/store` change them in
+memory, so everything resets on reload. Any valid email and password signs in. Only the theme is saved
+(IndexedDB). Actions that need a server say so.
+
+- Colours: `src/styles/design-tokens.css`.
+- A new module: add it to `src/components/layout/navigation.ts` and `src/routes/app.routes.tsx`.
+- Hosting needs CloudFront to return `index.html` for unknown paths, or refreshing `/hr` will fail.

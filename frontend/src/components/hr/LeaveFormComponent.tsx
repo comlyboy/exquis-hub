@@ -1,0 +1,53 @@
+import { toast } from 'sonner';
+
+import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
+import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
+import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
+import { currentUser } from '@/data/current-user';
+import { leaveTypes } from '@/data/hr';
+import { initUseForm } from '@/hooks/initUseForm';
+import { toOptions } from '@/lib/options';
+import { leaveSchema, type LeaveValues } from '@/schemas/modules.schema';
+import { useLeaveStore } from '@/store/leave.store';
+
+export function LeaveFormComponent({ onDone }: { onDone: () => void }) {
+	const requestLeave = useLeaveStore((state) => state.requestLeave);
+	const { control, handleSubmit, formState } = initUseForm<LeaveValues>({
+		formSchema: leaveSchema,
+		defaultValues: { type: '', from: '', to: '' },
+	});
+
+	return (
+		<form
+			noValidate
+			onSubmit={handleSubmit((values) => {
+				requestLeave({ ...values, employee: currentUser.fullName });
+				toast.success('Leave request sent');
+				onDone();
+			})}
+		>
+			<FormSelectInputComponent
+				control={control}
+				name="type"
+				label="Type"
+				options={toOptions(leaveTypes)}
+			/>
+			<FormTextInputComponent
+				control={control}
+				name="from"
+				label="First day"
+				type="date"
+			/>
+			<FormTextInputComponent
+				control={control}
+				name="to"
+				label="Last day"
+				type="date"
+			/>
+			<SubmitButtonComponent
+				textContent="Send request"
+				isDisabled={!formState.isValid}
+			/>
+		</form>
+	);
+}

@@ -1,13 +1,13 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { AuthLayoutComponent } from '@/components/layout/AuthLayoutComponent';
 import { initUseForm } from '@/hooks/initUseForm';
-import { notifyNotConnected } from '@/lib/not-connected';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
 
 export function LoginPageComponent() {
+	const navigate = useNavigate();
 	const { control, handleSubmit, formState } = initUseForm<LoginValues>({
 		formSchema: loginSchema,
 		defaultValues: { email: '', password: '' },
@@ -15,18 +15,15 @@ export function LoginPageComponent() {
 
 	return (
 		<AuthLayoutComponent
-			eyebrow="Welcome back"
-			title="Sign in"
-			subtitle="Use your company email."
+			title="Good to see you"
+			subtitle="Sign in with your work email."
 		>
-			<form
-				noValidate
-				onSubmit={handleSubmit(() => notifyNotConnected('Sign in'))}
-			>
+			{/* No server yet: any valid email and password opens the app. */}
+			<form noValidate onSubmit={handleSubmit(() => navigate('/'))}>
 				<FormTextInputComponent
 					control={control}
 					name="email"
-					label="Email"
+					label="Work email"
 					type="email"
 					autoComplete="username"
 				/>
@@ -42,14 +39,11 @@ export function LoginPageComponent() {
 					isDisabled={!formState.isValid}
 				/>
 			</form>
-			<div className="mt-5 flex justify-between text-sm font-semibold">
-				<Link to="/forgot-password" className="text-brand">
-					Forgot your password?
+			<p className="mt-5 text-center font-semibold">
+				<Link to="/forgot-password" className="text-brand-text hover:underline">
+					I forgot my password
 				</Link>
-				<Link to="/" className="text-mute">
-					Preview the workspace
-				</Link>
-			</div>
+			</p>
 		</AuthLayoutComponent>
 	);
 }
