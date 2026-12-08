@@ -1,15 +1,34 @@
-export type ShimmerVariant = 'home' | 'list' | 'cards' | 'detail';
+export type ShimmerVariant =
+	| 'home'
+	| 'help-desk'
+	| 'courses'
+	| 'lesson'
+	| 'hr'
+	| 'expenses'
+	| 'assets'
+	| 'users'
+	| 'roles'
+	| 'role-detail'
+	| 'role-add'
+	| 'none';
 
-/** Which shape a page has, so its loading placeholder matches. */
+const exactPaths: Record<string, ShimmerVariant> = {
+	'/': 'home',
+	'/help-desk': 'help-desk',
+	'/courses': 'courses',
+	'/hr': 'hr',
+	'/expenses': 'expenses',
+	'/assets': 'assets',
+	'/users': 'users',
+	'/users/roles': 'roles',
+	'/users/roles/add': 'role-add',
+};
+
+/** Which placeholder a page gets while it loads. A new page adds its path here. */
 export function shimmerFor(pathname: string): ShimmerVariant {
-	if (pathname === '/') return 'home';
-	if (['/courses', '/assets', '/users/roles'].includes(pathname))
-		return 'cards';
-	if (
-		pathname === '/hr' ||
-		pathname.startsWith('/courses/') ||
-		pathname.startsWith('/users/roles/')
-	)
-		return 'detail';
-	return 'list';
+	const exact = exactPaths[pathname];
+	if (exact) return exact;
+	if (pathname.startsWith('/courses/')) return 'lesson';
+	if (pathname.startsWith('/users/roles/')) return 'role-detail';
+	return 'none';
 }
