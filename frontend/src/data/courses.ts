@@ -3,6 +3,7 @@ export interface ICourse {
 	title: string;
 	type: 'Required' | 'Skills' | 'Technical';
 	length: string;
+	dueDate?: string;
 	lessons: string[];
 	completedLessons: number[];
 }
@@ -22,6 +23,7 @@ export const dummyCourses: ICourse[] = [
 		title: 'Security basics for everyone',
 		type: 'Required',
 		length: '48 min',
+		dueDate: '2026-12-11',
 		lessons: [
 			'Why security matters',
 			'Strong passwords',

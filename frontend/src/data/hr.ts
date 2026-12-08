@@ -49,6 +49,14 @@ export const dummyLeaveRequests: ILeaveRequest[] = [
 		type: 'Sick',
 		status: 'Pending',
 	},
+	{
+		id: 'LV-029',
+		employee: 'Ada Okafor',
+		from: '2026-12-29',
+		to: '2026-12-31',
+		type: 'Annual',
+		status: 'Approved',
+	},
 ];
 
 const onboardingSteps = (doneCount: number): IOnboardingStep[] =>

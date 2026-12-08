@@ -1,78 +1,133 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 
+import {
+	HomeListComponent,
+	type IHomeListItem,
+} from '@/components/home/HomeListComponent';
+import { HomeSectionLayoutComponent } from '@/components/home/HomeSectionLayoutComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
-import { ArrowIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
+import {
+	StatusDotComponent,
+	type StatusTone,
+} from '@/components/ui/StatusDotComponent';
 import { currentUser } from '@/data/current-user';
-import { dummyAgenda, dummyNotice } from '@/data/home';
+import {
+	dummyAgenda,
+	dummyAnnouncements,
+	dummyEvents,
+	dummyOutToday,
+} from '@/data/home';
+import { formatDate } from '@/lib/format';
+import { useAssetsStore } from '@/store/assets.store';
+import { useCoursesStore } from '@/store/courses.store';
 import { useExpensesStore } from '@/store/expenses.store';
 import { useLeaveStore } from '@/store/leave.store';
 import { useTicketsStore } from '@/store/tickets.store';
 
-type HomeTab = 'Needs you' | 'My tickets' | 'My claims';
+const statusTones: Record<string, StatusTone> = {
+	Pending: 'warn',
+	Assigned: 'info',
+	Approved: 'info',
+	Resolved: 'success',
+	Paid: 'success',
+	Rejected: 'danger',
+};
 
-interface IHomeItem {
-	reference: string;
-	title: string;
-	detail: string;
-	to: string;
-}
+const statusDot = (status: string) => (
+	<StatusDotComponent label={status} tone={statusTones[status] ?? 'info'} />
+);
 
 export function HomePageComponent() {
 	const navigate = useNavigate();
-	const [tab, setTab] = useState<HomeTab>('Needs you');
 	const leaveRequests = useLeaveStore((state) => state.requests);
 	const claims = useExpensesStore((state) => state.claims);
 	const tickets = useTicketsStore((state) => state.tickets);
+	const courses = useCoursesStore((state) => state.courses);
+	const assets = useAssetsStore((state) => state.assets);
 
-	const myTickets = tickets.filter(
-		(ticket) => ticket.requester === currentUser.fullName,
+	const isMine = (name: string | null) => name === currentUser.fullName;
+	const unfinishedCourses = courses.filter(
+		(course) => course.completedLessons.length < course.lessons.length,
 	);
-	const items: Record<HomeTab, IHomeItem[]> = {
-		'Needs you': [
-			...leaveRequests
-				.filter(
-					(request) =>
-						request.status === 'Pending' &&
-						request.employee !== currentUser.fullName,
-				)
-				.map((request) => ({
-					reference: request.id,
-					title: `${request.type} leave to approve`,
-					detail: request.employee,
-					to: '/hr',
-				})),
-			...claims
-				.filter(
-					(claim) =>
-						claim.status === 'Pending' &&
-						claim.submittedBy !== currentUser.fullName,
-				)
-				.map((claim) => ({
-					reference: claim.id,
-					title: claim.purpose,
-					detail: `${claim.submittedBy}, ${claim.amount.toLocaleString()}`,
-					to: '/expenses',
-				})),
-		],
-		'My tickets': myTickets.map((ticket) => ({
-			reference: `TKT-${ticket.id}`,
-			title: ticket.subject,
-			detail: ticket.status,
-			to: '/help-desk',
-		})),
-		'My claims': claims
-			.filter((claim) => claim.submittedBy === currentUser.fullName)
+
+	// Things only you can move forward: approvals from others, then your own required training.
+	const needsYou: IHomeListItem[] = [
+		...leaveRequests
+			.filter(
+				(request) => request.status === 'Pending' && !isMine(request.employee),
+			)
+			.map((request) => ({
+				key: request.id,
+				title: `${request.type} leave to approve`,
+				detail: `HR · ${request.employee}, from ${formatDate(request.from)}`,
+				to: '/hr',
+			})),
+		...claims
+			.filter(
+				(claim) => claim.status === 'Pending' && !isMine(claim.submittedBy),
+			)
 			.map((claim) => ({
-				reference: claim.id,
+				key: claim.id,
 				title: claim.purpose,
-				detail: claim.status,
+				detail: `Expenses · ${claim.submittedBy}, ${claim.amount.toLocaleString()}`,
 				to: '/expenses',
 			})),
-	};
+		...unfinishedCourses
+			.filter((course) => course.type === 'Required')
+			.map((course) => ({
+				key: course.id,
+				title: `Finish ${course.title}`,
+				detail: course.dueDate
+					? `Courses · required, due ${formatDate(course.dueDate)}`
+					: 'Courses · required',
+				to: `/courses/${course.id}`,
+			})),
+	];
+
+	const myTickets = tickets
+		.filter((ticket) => isMine(ticket.requester))
+		.map((ticket) => ({
+			key: String(ticket.id),
+			title: ticket.subject,
+			detail: `TKT-${ticket.id} · ${ticket.assignee}`,
+			aside: statusDot(ticket.status),
+		}));
+
+	const myRequests = [
+		...leaveRequests
+			.filter((request) => isMine(request.employee))
+			.map((request) => ({
+				key: request.id,
+				title: `${request.type} leave`,
+				detail: `${formatDate(request.from)} to ${formatDate(request.to)}`,
+				aside: statusDot(request.status),
+			})),
+		...claims
+			.filter((claim) => isMine(claim.submittedBy))
+			.map((claim) => ({
+				key: claim.id,
+				title: claim.purpose,
+				detail: `Expense claim, ${claim.amount.toLocaleString()}`,
+				aside: statusDot(claim.status),
+			})),
+	];
+
+	const myCourses = unfinishedCourses
+		.filter(
+			(course) =>
+				course.type !== 'Required' && course.completedLessons.length > 0,
+		)
+		.map((course) => ({
+			key: course.id,
+			title: course.title,
+			detail: `${course.completedLessons.length} of ${course.lessons.length} lessons done`,
+			to: `/courses/${course.id}`,
+		}));
+
+	const myEquipment = assets
+		.filter((asset) => isMine(asset.holder))
+		.map((asset) => ({ key: asset.tag, title: asset.name, detail: asset.tag }));
 
 	return (
 		<>
@@ -84,58 +139,80 @@ export function HomePageComponent() {
 				<ButtonComponent onClick={() => navigate('/hr')}>
 					Request leave
 				</ButtonComponent>
+				<ButtonComponent onClick={() => navigate('/expenses')}>
+					Claim an expense
+				</ButtonComponent>
 			</PageHeaderComponent>
-			<CardLayoutComponent>
-				<FilterTabsComponent
-					label="Your items"
-					value={tab}
-					onChange={setTab}
-					tabs={(Object.keys(items) as HomeTab[]).map((value) => ({
-						value,
-						count: items[value].length,
-					}))}
-				/>
-				<ul className="flex flex-col gap-3">
-					{items[tab].map((item) => (
-						<li key={item.reference}>
-							<Link
-								to={item.to}
-								className="flex items-center gap-4 rounded-[40px] border border-rule py-3 pr-3 pl-6 hover:border-ink"
-							>
-								<span className="flex min-w-0 flex-1 flex-col">
-									<span className="truncate text-lg">{item.title}</span>
-									<span className="text-[13px] text-mute">
-										{item.reference} · {item.detail}
-									</span>
-								</span>
-								<span className="grid size-12 shrink-0 place-items-center rounded-full bg-invert text-on-invert">
-									<ArrowIcon className="size-5" />
-								</span>
-							</Link>
-						</li>
-					))}
-					{items[tab].length === 0 && (
-						<li className="text-mute">You are all caught up.</li>
-					)}
-				</ul>
-			</CardLayoutComponent>
-			<div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-				<CardLayoutComponent>
-					<h2 className="text-2xl font-light">Today</h2>
-					<dl className="grid grid-cols-[70px_minmax(0,1fr)] gap-3">
-						{dummyAgenda.map((entry) => (
-							<div key={entry.time} className="contents">
-								<dt className="text-mute">{entry.time}</dt>
-								<dd>{entry.title}</dd>
-							</div>
-						))}
-					</dl>
-				</CardLayoutComponent>
-				<CardLayoutComponent>
-					<h2 className="text-2xl font-light">Noticeboard</h2>
-					<p className="text-xl">{dummyNotice.headline}</p>
-					<p className="text-mute">{dummyNotice.detail}</p>
-				</CardLayoutComponent>
+
+			<div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
+				<HomeSectionLayoutComponent title="Needs you" className="xl:col-span-2">
+					<HomeListComponent
+						items={needsYou}
+						emptyMessage="You are all caught up."
+					/>
+				</HomeSectionLayoutComponent>
+				<HomeSectionLayoutComponent title="Today">
+					<HomeListComponent
+						emptyMessage="Nothing in your diary."
+						items={dummyAgenda.map((entry) => ({
+							key: entry.time,
+							title: entry.title,
+							detail: entry.time,
+						}))}
+					/>
+				</HomeSectionLayoutComponent>
+
+				<HomeSectionLayoutComponent title="My tickets" to="/help-desk">
+					<HomeListComponent
+						items={myTickets}
+						emptyMessage="You have no tickets."
+					/>
+				</HomeSectionLayoutComponent>
+				<HomeSectionLayoutComponent title="My requests">
+					<HomeListComponent
+						items={myRequests}
+						emptyMessage="You have not asked for anything."
+					/>
+				</HomeSectionLayoutComponent>
+				<HomeSectionLayoutComponent title="Continue learning" to="/courses">
+					<HomeListComponent
+						items={myCourses}
+						emptyMessage="No courses in progress."
+					/>
+				</HomeSectionLayoutComponent>
+
+				<HomeSectionLayoutComponent title="Announcements">
+					<HomeListComponent
+						emptyMessage="No announcements."
+						items={dummyAnnouncements.map((announcement) => ({
+							key: announcement.title,
+							...announcement,
+						}))}
+					/>
+				</HomeSectionLayoutComponent>
+				<HomeSectionLayoutComponent title="Coming up">
+					<HomeListComponent
+						emptyMessage="Nothing scheduled."
+						items={[
+							...dummyEvents.map((event) => ({
+								key: event.title,
+								title: event.title,
+								detail: `${formatDate(event.date)} · ${event.detail}`,
+							})),
+							...dummyOutToday.map((person) => ({
+								key: person.name,
+								title: person.name,
+								detail: `Out today · ${person.reason}`,
+							})),
+						]}
+					/>
+				</HomeSectionLayoutComponent>
+				<HomeSectionLayoutComponent title="My equipment" to="/assets">
+					<HomeListComponent
+						items={myEquipment}
+						emptyMessage="Nothing is assigned to you."
+					/>
+				</HomeSectionLayoutComponent>
 			</div>
 		</>
 	);

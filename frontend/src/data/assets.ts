@@ -13,6 +13,14 @@ export const assetTypes = ['Laptop', 'Monitor', 'Phone', 'Furniture'];
 
 export const dummyAssets: IAsset[] = [
 	{
+		tag: 'EXQ-LT-047',
+		name: 'MacBook Pro 16',
+		serialNumber: 'SN-0047',
+		type: 'Laptop',
+		holder: 'Ada Okafor',
+		status: 'Assigned',
+	},
+	{
 		tag: 'EXQ-LT-042',
 		name: 'MacBook Pro 14',
 		serialNumber: 'SN-0042',
