@@ -1,8 +1,8 @@
 import { Link, useNavigate } from 'react-router';
 
+import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { AuthLayoutComponent } from '@/components/layout/AuthLayoutComponent';
 import { initUseForm } from '@/hooks/initUseForm';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
 import { useAuthStore } from '@/store/auth.store';

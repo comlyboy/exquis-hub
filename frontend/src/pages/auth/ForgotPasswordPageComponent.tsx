@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 
+import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { AuthLayoutComponent } from '@/components/layout/AuthLayoutComponent';
 import { initUseForm } from '@/hooks/initUseForm';
 import { notifyNotConnected } from '@/lib/not-connected';
 import {

@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
-import { navigation } from '@/components/layout/navigation';
+import { navigation } from '@/components/dashboard/navigation';
 import { BrandWordmarkComponent } from '@/components/ui/BrandWordmarkComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';

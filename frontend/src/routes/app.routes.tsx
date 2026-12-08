@@ -1,22 +1,22 @@
 import { createBrowserRouter } from 'react-router';
 
-import { DashboardLayoutComponent } from '@/components/layout/DashboardLayoutComponent';
-import { LoadingScreenComponent } from '@/components/layout/LoadingScreenComponent';
+import { DashboardLayoutComponent } from '@/components/dashboard/DashboardLayoutComponent';
+import { LoadingScreenComponent } from '@/components/LoadingScreenComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { AssetsPageComponent } from '@/pages/AssetsPageComponent';
+import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
-import { CourseLessonPageComponent } from '@/pages/CourseLessonPageComponent';
-import { CoursesPageComponent } from '@/pages/CoursesPageComponent';
-import { ExpensesPageComponent } from '@/pages/ExpensesPageComponent';
-import { HelpDeskPageComponent } from '@/pages/HelpDeskPageComponent';
+import { CourseLessonPageComponent } from '@/pages/courses/CourseLessonPageComponent';
+import { CoursesPageComponent } from '@/pages/courses/CoursesPageComponent';
+import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
+import { HelpDeskPageComponent } from '@/pages/help-desk/HelpDeskPageComponent';
 import { HomePageComponent } from '@/pages/HomePageComponent';
-import { HrPageComponent } from '@/pages/HrPageComponent';
+import { HrPageComponent } from '@/pages/hr/HrPageComponent';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
 import { RolesPageComponent } from '@/pages/roles/RolesPageComponent';
-import { UsersPageComponent } from '@/pages/UsersPageComponent';
+import { UsersPageComponent } from '@/pages/users/UsersPageComponent';
 import {
 	requireAuthLoader,
 	requirePermissionLoader,

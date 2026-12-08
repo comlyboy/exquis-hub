@@ -26,5 +26,11 @@ may hold several. Check them with `useCanView` in components, `requiredPermissio
 `requirePermissionLoader` on routes. The server must repeat every check: hiding a button protects nothing.
 
 - Look: dark by default, with a light alternative behind the toggle. Colours are in `src/styles/design-tokens.css`.
-- A new module: add it to `src/components/layout/navigation.ts` and `src/routes/app.routes.tsx`.
+- A new module: add it to `src/components/dashboard/navigation.ts` and `src/routes/app.routes.tsx`.
 - Hosting needs CloudFront to return `index.html` for unknown paths, or refreshing `/hr` will fail.
+
+## Where files go
+
+Sorted like the Workinance dashboard: pages are grouped by module under `src/pages/<module>/` (home and
+not-found stay at the top), the dashboard frame and navigation are in `src/components/dashboard/`, and a
+module's own pieces are in `src/components/<module>/`.
