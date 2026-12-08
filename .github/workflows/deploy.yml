@@ -1,0 +1,66 @@
+name: Deploy Applications
+
+# Manual only. Needs the repository variable AWS_ROLE_ARN (a GitHub OIDC role), and for the frontend the
+# S3 bucket and CloudFront id as variables, once those exist.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_layer:
+        description: Publish lambda layer (API dependencies)
+        type: boolean
+        default: false
+      deploy_api:
+        description: Deploy API (AWS Lambda via CDK)
+        type: boolean
+        default: false
+      deploy_frontend:
+        description: Deploy frontend (S3 + CloudFront)
+        type: boolean
+        default: false
+      environment:
+        description: Environment to deploy to
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  layer:
+    if: inputs.deploy_layer
+    uses: comlyboy/ci-cd-workflow-templates/.github/workflows/publish-lambda-layer-aws-cdk.yml@main
+    with:
+      working_directory: server
+      cdk_stack: exquis-hub-api-layer
+      cdk_toolkit_stack_name: exquis-hub-toolkit
+      iam_role_to_assume: ${{ vars.AWS_ROLE_ARN }}
+    secrets: inherit
+
+  api:
+    needs: layer
+    if: ${{ !cancelled() && !failure() && inputs.deploy_api }}
+    uses: comlyboy/ci-cd-workflow-templates/.github/workflows/deploy-lambda-aws-cdk.yml@main
+    with:
+      working_directory: server
+      node_environment: ${{ inputs.environment }}
+      cdk_stack: exquis-hub-api-${{ inputs.environment }}
+      cdk_toolkit_stack_name: exquis-hub-toolkit
+      iam_role_to_assume: ${{ vars.AWS_ROLE_ARN }}
+    secrets: inherit
+
+  frontend:
+    if: inputs.deploy_frontend
+    uses: comlyboy/ci-cd-workflow-templates/.github/workflows/deploy-frontend-aws-s3.yml@main
+    with:
+      stage: ${{ inputs.environment }}
+      working_directory: frontend
+      build_output_path: dist
+      build_command: npm run build
+      s3_bucket_name: ${{ inputs.environment == 'production' && vars.PRODUCTION_S3_BUCKET || vars.STAGING_S3_BUCKET }}
+      cloudfront_id: ${{ inputs.environment == 'production' && vars.PRODUCTION_CLOUDFRONT_ID || vars.STAGING_CLOUDFRONT_ID }}
+      iam_role_to_assume: ${{ vars.AWS_ROLE_ARN }}
+    secrets: inherit
