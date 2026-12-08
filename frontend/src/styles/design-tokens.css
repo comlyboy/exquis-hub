@@ -46,6 +46,13 @@
 /* The same in both themes: the primary, what sits on it, and the status dots. */
 @theme {
 	--font-sans: 'Outfit Variable', system-ui, sans-serif;
+	--animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+	@keyframes shimmer {
+		100% {
+			transform: translateX(100%);
+		}
+	}
 	--color-accent: #c65e2f;
 	--color-on-accent: #ffffff;
 	/* Dark fills inside accent panels: selected rows and solid round buttons. */
