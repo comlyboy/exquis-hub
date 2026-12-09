@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
@@ -11,10 +12,15 @@ interface IHelpDeskHeaderComponentProps {
 	title: string;
 	actionLabel?: string;
 	onAction?: () => void;
+	/** Extra buttons in the title row, such as Back on a detail page. */
+	children?: ReactNode;
 }
 
 /** The title and the sections of the help desk. Each shows only to those who may use it. */
-export function HelpDeskHeaderComponent(props: IHelpDeskHeaderComponentProps) {
+export function HelpDeskHeaderComponent({
+	children,
+	...props
+}: IHelpDeskHeaderComponentProps) {
 	const { chat, directory, access } = DefinedUserPermissions;
 	const currentUser = useCurrentUser();
 	const chats = useChatStore((state) => state.chats);
@@ -44,7 +50,7 @@ export function HelpDeskHeaderComponent(props: IHelpDeskHeaderComponentProps) {
 
 	return (
 		<>
-			<PageHeaderComponent {...props} />
+			<PageHeaderComponent {...props}>{children}</PageHeaderComponent>
 			<nav aria-label="Help desk" className="flex flex-wrap gap-2.5">
 				{sections.map((section) => (
 					<NavLink

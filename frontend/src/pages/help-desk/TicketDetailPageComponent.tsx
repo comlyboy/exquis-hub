@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -58,6 +58,7 @@ function CommentFormComponent({ ticketId }: { ticketId: string }) {
 
 export function TicketDetailPageComponent() {
 	const { ticketId } = useParams();
+	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const canGrant = useCanView([DefinedUserPermissions.access.grant]);
 	const users = useUsersStore((state) => state.users);
@@ -93,7 +94,11 @@ export function TicketDetailPageComponent() {
 
 	return (
 		<>
-			<HelpDeskHeaderComponent title={ticket.title} />
+			<HelpDeskHeaderComponent title={ticket.title}>
+				<ButtonComponent onClick={() => navigate('/help-desk')}>
+					Back
+				</ButtonComponent>
+			</HelpDeskHeaderComponent>
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
 				<div className="flex min-w-0 flex-col gap-5">
 					<CardLayoutComponent>

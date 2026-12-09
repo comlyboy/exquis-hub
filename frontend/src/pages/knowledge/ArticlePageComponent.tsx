@@ -59,6 +59,9 @@ export function ArticlePageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title={article.title}>
+				<ButtonComponent onClick={() => navigate('/knowledge')}>
+					Back
+				</ButtonComponent>
 				{canEditArticle(article, session) && (
 					<ButtonComponent
 						onClick={() => navigate(`/knowledge/articles/${article.id}/edit`)}
