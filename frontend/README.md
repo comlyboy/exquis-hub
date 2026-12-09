@@ -29,6 +29,12 @@ may hold several. Check them with `useCanView` in components, `requiredPermissio
 - A new module: add it to `src/components/dashboard/navigation.ts` and `src/routes/app.routes.tsx`.
 - Hosting needs CloudFront to return `index.html` for unknown paths, or refreshing `/hr` will fail.
 
+## Upskill
+
+The learning module follows the "Upskill App Overview" document: skill interview, learning plans with
+manager approval, check-ins, courses assigned by HR, team view and notifications. Plans come from the
+built-in builder in `src/lib/upskill.ts`; AI suggestions and email notifications need the server.
+
 ## Where files go
 
 Sorted like the Workinance dashboard: pages are grouped by module under `src/pages/<module>/` (home and

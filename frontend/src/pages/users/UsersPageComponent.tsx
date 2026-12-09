@@ -9,8 +9,8 @@ import {
 	StatusDotComponent,
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
-import { AssignRolesComponent } from '@/components/users/AssignRolesComponent';
 import { InviteFormComponent } from '@/components/users/InviteFormComponent';
+import { ManageUserComponent } from '@/components/users/ManageUserComponent';
 import { UsersTabsComponent } from '@/components/users/UsersTabsComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { type UserStatus } from '@/data/users';
@@ -22,14 +22,18 @@ import { useUsersStore } from '@/store/users.store';
 const tones: Record<UserStatus, StatusTone> = {
 	Active: 'success',
 	Invited: 'info',
-	Suspended: 'danger',
+	Deactivated: 'danger',
 };
 
 export function UsersPageComponent() {
 	const users = useUsersStore((state) => state.users);
 	const roles = useRolesStore((state) => state.roles);
 	const canInvite = useCanView([DefinedUserPermissions.user.add]);
-	const canAssignRole = useCanView([DefinedUserPermissions.user.assignRole]);
+	const canManage = useCanView([
+		DefinedUserPermissions.user.assignRole,
+		DefinedUserPermissions.user.setManager,
+		DefinedUserPermissions.user.deactivate,
+	]);
 	const [searchTerm, setSearchTerm] = useState('');
 	const [isFormOpen, setIsFormOpen] = useState(false);
 	const [editingEmail, setEditingEmail] = useState<string | null>(null);
@@ -93,9 +97,9 @@ export function UsersPageComponent() {
 								tone={tones[user.status]}
 							/>
 						</span>
-						{canAssignRole && (
+						{canManage && (
 							<IconButtonComponent
-								label={`Change roles of ${user.name}`}
+								label={`Manage ${user.name}`}
 								icon={EditIcon}
 								onClick={() => setEditingEmail(user.email)}
 							/>
@@ -112,12 +116,13 @@ export function UsersPageComponent() {
 				<InviteFormComponent onDone={() => setIsFormOpen(false)} />
 			</DialogLayoutComponent>
 			<DialogLayoutComponent
-				title={editing ? `Roles of ${editing.name}` : ''}
+				title={editing ? editing.name : ''}
 				isOpen={!!editing}
 				onClose={() => setEditingEmail(null)}
 			>
 				{editing && (
-					<AssignRolesComponent
+					<ManageUserComponent
+						key={editing.email}
 						user={editing}
 						onDone={() => setEditingEmail(null)}
 					/>

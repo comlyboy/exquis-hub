@@ -13,7 +13,13 @@ export interface IUser {
 	status: UserStatus;
 }
 
-export const departments = ['Design', 'Engineering', 'Operations', 'Product', 'Finance'];
+export const departments = [
+	'Design',
+	'Engineering',
+	'Operations',
+	'Product',
+	'Finance',
+];
 
 /** Only company addresses can hold an account. */
 export const companyEmailDomain = '@exquisappfactory.com';
@@ -21,11 +27,65 @@ export const companyEmailDomain = '@exquisappfactory.com';
 const email = (name: string) => `${name}${companyEmailDomain}`;
 
 export const dummyUsers: IUser[] = [
-	{ name: 'Ada Okafor', email: email('ada'), department: 'Design', jobTitle: 'Design lead', managerEmail: email('david'), roleIds: ['company-admin', 'manager'], status: 'Active' },
-	{ name: 'Grace Ibe', email: email('grace'), department: 'Operations', jobTitle: 'People partner', managerEmail: email('david'), roleIds: ['hr'], status: 'Active' },
-	{ name: 'Mary Eze', email: email('mary'), department: 'Operations', jobTitle: 'IT support', managerEmail: email('grace'), roleIds: ['it-support'], status: 'Active' },
-	{ name: 'David Kalu', email: email('david'), department: 'Finance', jobTitle: 'Chief executive', roleIds: ['accountant'], status: 'Active' },
-	{ name: 'Femi Ade', email: email('femi'), department: 'Design', jobTitle: 'Product designer', managerEmail: email('ada'), roleIds: ['employee'], status: 'Active' },
-	{ name: 'Ngozi Ali', email: email('ngozi'), department: 'Design', jobTitle: 'Designer', managerEmail: email('ada'), roleIds: ['employee'], status: 'Invited' },
-	{ name: 'Peter Ekpo', email: email('peter'), department: 'Product', jobTitle: 'Analyst', roleIds: ['employee'], status: 'Deactivated' },
+	{
+		name: 'Ada Okafor',
+		email: email('ada'),
+		department: 'Design',
+		jobTitle: 'Design lead',
+		managerEmail: email('david'),
+		roleIds: ['company-admin', 'manager'],
+		status: 'Active',
+	},
+	{
+		name: 'Grace Ibe',
+		email: email('grace'),
+		department: 'Operations',
+		jobTitle: 'People partner',
+		managerEmail: email('david'),
+		roleIds: ['hr'],
+		status: 'Active',
+	},
+	{
+		name: 'Mary Eze',
+		email: email('mary'),
+		department: 'Operations',
+		jobTitle: 'IT support',
+		managerEmail: email('grace'),
+		roleIds: ['it-support'],
+		status: 'Active',
+	},
+	{
+		name: 'David Kalu',
+		email: email('david'),
+		department: 'Finance',
+		jobTitle: 'Chief executive',
+		roleIds: ['accountant'],
+		status: 'Active',
+	},
+	{
+		name: 'Femi Ade',
+		email: email('femi'),
+		department: 'Design',
+		jobTitle: 'Product designer',
+		managerEmail: email('ada'),
+		roleIds: ['employee'],
+		status: 'Active',
+	},
+	{
+		name: 'Ngozi Ali',
+		email: email('ngozi'),
+		department: 'Design',
+		jobTitle: 'Designer',
+		managerEmail: email('ada'),
+		roleIds: ['employee'],
+		status: 'Invited',
+	},
+	{
+		name: 'Peter Ekpo',
+		email: email('peter'),
+		department: 'Product',
+		jobTitle: 'Analyst',
+		roleIds: ['employee'],
+		status: 'Deactivated',
+	},
 ];

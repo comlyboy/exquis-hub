@@ -1,6 +1,7 @@
 import { daysFromNow } from '@/lib/dates';
 
-export type PlanStage = 'Draft' | 'Waiting for approval' | 'Sent back' | 'Active' | 'History';
+export type PlanStage =
+	'Draft' | 'Waiting for approval' | 'Sent back' | 'Active' | 'History';
 export type CheckInRhythm = 'Daily' | 'Weekly' | 'Every two weeks';
 export type AssignmentStatus = 'Not started' | 'In progress' | 'Completed';
 
@@ -52,7 +53,11 @@ export interface IAssignment {
 
 const email = (name: string) => `${name}@exquisappfactory.com`;
 const milestones = (titles: string[], doneCount: number): IMilestone[] =>
-	titles.map((title, index) => ({ week: index + 1, title, isDone: index < doneCount }));
+	titles.map((title, index) => ({
+		week: index + 1,
+		title,
+		isDone: index < doneCount,
+	}));
 
 export const dummyPlans: IPlan[] = [
 	{
@@ -62,10 +67,18 @@ export const dummyPlans: IPlan[] = [
 		rhythm: 'Weekly',
 		stage: 'Active',
 		milestones: milestones(
-			['Run better one to ones', 'Give useful feedback', 'Plan the team roadmap', 'Coach a designer'],
+			[
+				'Run better one to ones',
+				'Give useful feedback',
+				'Plan the team roadmap',
+				'Coach a designer',
+			],
 			2,
 		),
-		resources: ['Giving useful feedback (course)', 'Reading list for new leads'],
+		resources: [
+			'Giving useful feedback (course)',
+			'Reading list for new leads',
+		],
 		approvedAt: daysFromNow(-20),
 	},
 	{
@@ -84,7 +97,10 @@ export const dummyPlans: IPlan[] = [
 		title: 'Become a stronger product designer',
 		rhythm: 'Weekly',
 		stage: 'Active',
-		milestones: milestones(['Research basics', 'Prototype and test', 'Present findings'], 1),
+		milestones: milestones(
+			['Research basics', 'Prototype and test', 'Present findings'],
+			1,
+		),
 		resources: ['User research primer'],
 		approvedAt: daysFromNow(-30),
 	},
@@ -94,7 +110,10 @@ export const dummyPlans: IPlan[] = [
 		title: 'Learn design systems',
 		rhythm: 'Every two weeks',
 		stage: 'Waiting for approval',
-		milestones: milestones(['Study our components', 'Document one pattern', 'Contribute a fix'], 0),
+		milestones: milestones(
+			['Study our components', 'Document one pattern', 'Contribute a fix'],
+			0,
+		),
 		resources: ['Design system handbook'],
 	},
 ];
@@ -123,8 +142,40 @@ export const dummyCheckIns: ICheckIn[] = [
 ];
 
 export const dummyAssignments: IAssignment[] = [
-	{ id: 'as-1', assigneeEmail: email('ada'), title: 'Information security basics', description: 'Required for everyone. Passwords, phishing and reporting.', link: 'https://example.com/security-basics', deadline: daysFromNow(3), status: 'In progress' },
-	{ id: 'as-2', assigneeEmail: email('ada'), title: 'Code of conduct', description: 'How we work with each other.', link: 'https://example.com/code-of-conduct', deadline: daysFromNow(-10), status: 'Completed' },
-	{ id: 'as-3', assigneeEmail: email('femi'), title: 'Information security basics', description: 'Required for everyone. Passwords, phishing and reporting.', link: 'https://example.com/security-basics', deadline: daysFromNow(-2), status: 'Not started' },
-	{ id: 'as-4', assigneeEmail: email('ngozi'), title: 'Code of conduct', description: 'How we work with each other.', link: 'https://example.com/code-of-conduct', deadline: daysFromNow(12), status: 'Not started' },
+	{
+		id: 'as-1',
+		assigneeEmail: email('ada'),
+		title: 'Information security basics',
+		description: 'Required for everyone. Passwords, phishing and reporting.',
+		link: 'https://example.com/security-basics',
+		deadline: daysFromNow(3),
+		status: 'In progress',
+	},
+	{
+		id: 'as-2',
+		assigneeEmail: email('ada'),
+		title: 'Code of conduct',
+		description: 'How we work with each other.',
+		link: 'https://example.com/code-of-conduct',
+		deadline: daysFromNow(-10),
+		status: 'Completed',
+	},
+	{
+		id: 'as-3',
+		assigneeEmail: email('femi'),
+		title: 'Information security basics',
+		description: 'Required for everyone. Passwords, phishing and reporting.',
+		link: 'https://example.com/security-basics',
+		deadline: daysFromNow(-2),
+		status: 'Not started',
+	},
+	{
+		id: 'as-4',
+		assigneeEmail: email('ngozi'),
+		title: 'Code of conduct',
+		description: 'How we work with each other.',
+		link: 'https://example.com/code-of-conduct',
+		deadline: daysFromNow(12),
+		status: 'Not started',
+	},
 ];

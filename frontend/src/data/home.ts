@@ -81,14 +81,6 @@ export const dummyGuidelines: IGuideline[] = [
 	},
 ];
 
-export const dummyManager = { name: 'David Kalu', role: 'Chief executive' };
-
-export const dummyTeam = [
-	{ name: 'Femi Ade', role: 'Product designer' },
-	{ name: 'Ngozi Ali', role: 'Designer' },
-	{ name: 'Kemi Obi', role: 'Researcher' },
-];
-
 export const dummyEvents = [
 	{
 		date: '2026-12-11',

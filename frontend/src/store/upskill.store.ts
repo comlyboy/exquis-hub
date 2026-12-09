@@ -32,9 +32,14 @@ interface IUpskillStore {
 }
 
 export const useUpskillStore = create<IUpskillStore>((set) => {
-	const changePlan = (planId: string, change: (plan: IPlan) => Partial<IPlan>) =>
+	const changePlan = (
+		planId: string,
+		change: (plan: IPlan) => Partial<IPlan>,
+	) =>
 		set(({ plans }) => ({
-			plans: plans.map((plan) => (plan.id === planId ? { ...plan, ...change(plan) } : plan)),
+			plans: plans.map((plan) =>
+				plan.id === planId ? { ...plan, ...change(plan) } : plan,
+			),
 		}));
 
 	return {
@@ -43,20 +48,28 @@ export const useUpskillStore = create<IUpskillStore>((set) => {
 		assignments: dummyAssignments,
 		createDraft: (ownerEmail, details) => {
 			const id = crypto.randomUUID();
-			set(({ plans }) => ({ plans: [{ ...details, id, ownerEmail, stage: 'Draft' }, ...plans] }));
+			set(({ plans }) => ({
+				plans: [{ ...details, id, ownerEmail, stage: 'Draft' }, ...plans],
+			}));
 			return id;
 		},
 		updatePlan: (planId, details) => changePlan(planId, () => details),
 		submitPlan: (planId) =>
-			changePlan(planId, () => ({ stage: 'Waiting for approval', comment: undefined })),
+			changePlan(planId, () => ({
+				stage: 'Waiting for approval',
+				comment: undefined,
+			})),
 		// Only one active plan per person: the one it replaces moves to history.
 		approvePlan: (planId) =>
 			set(({ plans }) => {
 				const approved = plans.find((plan) => plan.id === planId);
 				return {
 					plans: plans.map((plan) => {
-						if (plan.id === planId) return { ...plan, stage: 'Active', approvedAt: todayIso() };
-						const isReplaced = plan.ownerEmail === approved?.ownerEmail && plan.stage === 'Active';
+						if (plan.id === planId)
+							return { ...plan, stage: 'Active', approvedAt: todayIso() };
+						const isReplaced =
+							plan.ownerEmail === approved?.ownerEmail &&
+							plan.stage === 'Active';
 						return isReplaced ? { ...plan, stage: 'History' } : plan;
 					}),
 				};
@@ -66,15 +79,21 @@ export const useUpskillStore = create<IUpskillStore>((set) => {
 		toggleMilestone: (planId, index) =>
 			changePlan(planId, (plan) => ({
 				milestones: plan.milestones.map((milestone, position) =>
-					position === index ? { ...milestone, isDone: !milestone.isDone } : milestone,
+					position === index
+						? { ...milestone, isDone: !milestone.isDone }
+						: milestone,
 				),
 			})),
 		addCheckIn: (checkIn) =>
 			set(({ checkIns, assignments }) => ({
-				checkIns: [{ ...checkIn, id: crypto.randomUUID(), createdAt: todayIso() }, ...checkIns],
+				checkIns: [
+					{ ...checkIn, id: crypto.randomUUID(), createdAt: todayIso() },
+					...checkIns,
+				],
 				// A first update on a course starts it; only "mark complete" closes it.
 				assignments: assignments.map((assignment) =>
-					assignment.id === checkIn.targetId && assignment.status === 'Not started'
+					assignment.id === checkIn.targetId &&
+					assignment.status === 'Not started'
 						? { ...assignment, status: 'In progress' }
 						: assignment,
 				),
@@ -82,7 +101,9 @@ export const useUpskillStore = create<IUpskillStore>((set) => {
 		completeAssignment: (assignmentId) =>
 			set(({ assignments }) => ({
 				assignments: assignments.map((assignment) =>
-					assignment.id === assignmentId ? { ...assignment, status: 'Completed' } : assignment,
+					assignment.id === assignmentId
+						? { ...assignment, status: 'Completed' }
+						: assignment,
 				),
 			})),
 		assignCourse: (assigneeEmails, course) =>

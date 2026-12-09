@@ -48,7 +48,9 @@ export const inviteSchema = z.object({
 			(value) => value.toLowerCase().endsWith(companyEmailDomain),
 			`Use a company address ending in ${companyEmailDomain}`,
 		),
+	jobTitle: requiredText('Enter their job title'),
 	department: choice('Choose a department'),
+	managerEmail: z.string(),
 	roleId: choice('Choose a role'),
 });
 

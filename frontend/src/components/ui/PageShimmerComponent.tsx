@@ -151,16 +151,53 @@ const layouts: Record<ShimmerVariant, () => ReactNode> = {
 			<RowsShimmerComponent count={6} />
 		</>
 	),
-	courses: () => (
+	upskill: () => (
 		<>
-			<HeadingShimmerComponent actions={2} />
-			<TabsShimmerComponent count={4} />
-			<div className={cardGrid}>
-				{range(6).map((card) => (
-					<CardShimmerComponent key={card} lines={1}>
-						<ShimmerComponent className="h-8 rounded-md" />
-					</CardShimmerComponent>
+			<HeadingShimmerComponent actions={1} />
+			<TabsShimmerComponent count={7} />
+			<div className={mainWithSide}>
+				<CardShimmerComponent>
+					<ShimmerComponent className="h-8 rounded-md" />
+				</CardShimmerComponent>
+				<CardShimmerComponent />
+			</div>
+		</>
+	),
+	'upskill-list': () => (
+		<>
+			<HeadingShimmerComponent actions={1} />
+			<TabsShimmerComponent count={7} />
+			<RowsShimmerComponent count={5} />
+		</>
+	),
+	'upskill-cards': () => (
+		<>
+			<HeadingShimmerComponent actions={1} />
+			<TabsShimmerComponent count={7} />
+			<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+				{range(3).map((card) => (
+					<CardShimmerComponent key={card} />
 				))}
+			</div>
+		</>
+	),
+	'upskill-form': () => (
+		<>
+			<HeadingShimmerComponent actions={0} />
+			<TabsShimmerComponent count={7} />
+			<CardLayoutComponent className="w-full max-w-3xl">
+				{range(4).map((field) => (
+					<ShimmerComponent key={field} className="h-13" />
+				))}
+			</CardLayoutComponent>
+		</>
+	),
+	profile: () => (
+		<>
+			<HeadingShimmerComponent actions={1} />
+			<div className={mainWithSide}>
+				<CardShimmerComponent lines={5} />
+				<CardShimmerComponent lines={2} />
 			</div>
 		</>
 	),
@@ -212,25 +249,6 @@ const layouts: Record<ShimmerVariant, () => ReactNode> = {
 						<ChipsShimmerComponent count={5} />
 					</CardShimmerComponent>
 				))}
-			</div>
-		</>
-	),
-	lesson: () => (
-		<>
-			<HeadingShimmerComponent actions={1} />
-			<div className={mainWithSide}>
-				<CardLayoutComponent>
-					<ShimmerComponent className="h-72 rounded-3xl" />
-					<ShimmerComponent className="h-8 w-2/5" />
-					{range(3).map((answer) => (
-						<ShimmerComponent key={answer} className="h-13" />
-					))}
-				</CardLayoutComponent>
-				<CardShimmerComponent lines={0}>
-					{range(6).map((lesson) => (
-						<ShimmerComponent key={lesson} className="h-14" />
-					))}
-				</CardShimmerComponent>
 			</div>
 		</>
 	),

@@ -20,7 +20,11 @@ const actions = [
 		keywords: 'receipt refund travel money',
 		to: '/expenses',
 	},
-	{ label: 'Browse courses', keywords: 'training learn', to: '/courses' },
+	{
+		label: 'Open Upskill',
+		keywords: 'training learn course plan check-in',
+		to: '/upskill',
+	},
 ];
 
 const resultClasses =

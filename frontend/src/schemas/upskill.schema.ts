@@ -1,11 +1,18 @@
 import { z } from 'zod';
 
 const requiredText = (message: string, maximum = 150) =>
-	z.string().trim().min(1, message).max(maximum, `Keep it under ${maximum} characters`);
+	z
+		.string()
+		.trim()
+		.min(1, message)
+		.max(maximum, `Keep it under ${maximum} characters`);
 
 const optionalLink = z
 	.string()
-	.refine((value) => !value || /^https?:\/\/\S+$/.test(value), 'Start the link with http');
+	.refine(
+		(value) => !value || /^https?:\/\/\S+$/.test(value),
+		'Start the link with http',
+	);
 
 export const interviewSchema = z.object({
 	currentRole: requiredText('What do you do now?'),
@@ -14,7 +21,10 @@ export const interviewSchema = z.object({
 	goal: requiredText('What are you aiming for?'),
 	hoursPerWeek: z
 		.string()
-		.refine((value) => Number(value) >= 1 && Number(value) <= 40, 'Between 1 and 40 hours'),
+		.refine(
+			(value) => Number(value) >= 1 && Number(value) <= 40,
+			'Between 1 and 40 hours',
+		),
 	rhythm: z.string().min(1, 'Choose how often to check in'),
 });
 
@@ -29,7 +39,12 @@ export const checkInSchema = z.object({
 export const assignCourseSchema = z.object({
 	title: requiredText('Name the course'),
 	description: requiredText('Describe it', 500),
-	link: z.string().refine((value) => /^https?:\/\/\S+$/.test(value), 'Add a link starting with http'),
+	link: z
+		.string()
+		.refine(
+			(value) => /^https?:\/\/\S+$/.test(value),
+			'Add a link starting with http',
+		),
 	deadline: z.string().min(1, 'Choose a deadline'),
 	assigneeEmails: z.array(z.string()).min(1, 'Choose at least one person'),
 });

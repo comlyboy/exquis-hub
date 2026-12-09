@@ -10,9 +10,12 @@ interface IUsersStore {
 
 export const useUsersStore = create<IUsersStore>((set) => ({
 	users: dummyUsers,
-	invite: (user) => set(({ users }) => ({ users: [...users, { ...user, status: 'Invited' }] })),
+	invite: (user) =>
+		set(({ users }) => ({ users: [...users, { ...user, status: 'Invited' }] })),
 	updateUser: (email, changes) =>
 		set(({ users }) => ({
-			users: users.map((user) => (user.email === email ? { ...user, ...changes } : user)),
+			users: users.map((user) =>
+				user.email === email ? { ...user, ...changes } : user,
+			),
 		})),
 }));

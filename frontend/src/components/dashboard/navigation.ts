@@ -33,10 +33,10 @@ export const navigation: INavigationItem[] = [
 		requiredPermissions: [DefinedUserPermissions.ticket.view],
 	},
 	{
-		label: 'Courses',
-		to: '/courses',
+		label: 'Upskill',
+		to: '/upskill',
 		icon: CourseIcon,
-		requiredPermissions: [DefinedUserPermissions.course.view],
+		requiredPermissions: [DefinedUserPermissions.learning.view],
 	},
 	{
 		label: 'HR',

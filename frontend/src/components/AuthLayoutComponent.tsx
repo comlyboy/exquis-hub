@@ -11,7 +11,7 @@ interface IAuthLayoutComponentProps {
 
 const highlights = [
 	{ title: 'IT help desk', detail: 'Raise and follow tickets' },
-	{ title: 'Courses', detail: 'Learn at your pace' },
+	{ title: 'Upskill', detail: 'Plan what you learn' },
 	{ title: 'HR', detail: 'Leave and onboarding' },
 	{ title: 'Expenses', detail: 'Claim and get paid' },
 	{ title: 'Assets', detail: 'Know what you hold' },

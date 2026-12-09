@@ -11,12 +11,13 @@ import {
 	type StatusTone,
 } from '@/components/ui/StatusDotComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
+import { useNotifications } from '@/hooks/useNotifications';
 import { formatDate } from '@/lib/format';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
-import { useCoursesStore } from '@/store/courses.store';
 import { useExpensesStore } from '@/store/expenses.store';
 import { useLeaveStore } from '@/store/leave.store';
 import { useTicketsStore } from '@/store/tickets.store';
+import { useUpskillStore } from '@/store/upskill.store';
 
 type ActiveTab = 'To do' | 'Tickets' | 'Requests';
 
@@ -44,7 +45,8 @@ export function ActiveItemsComponent() {
 	const leaveRequests = useLeaveStore((state) => state.requests);
 	const claims = useExpensesStore((state) => state.claims);
 	const tickets = useTicketsStore((state) => state.tickets);
-	const courses = useCoursesStore((state) => state.courses);
+	const assignments = useUpskillStore((state) => state.assignments);
+	const learningNotices = useNotifications();
 	const isMine = (name: string) => name === currentUser.name;
 
 	const items: Record<ActiveTab, IHomeListItem[]> = {
@@ -76,19 +78,25 @@ export function ActiveItemsComponent() {
 					detail: `${claim.submittedBy}, ${claim.amount.toLocaleString()}`,
 					to: '/expenses',
 				})),
-			...courses
+			// Overdue check-ins and plans waiting for you.
+			...learningNotices
 				.filter(
-					(course) =>
-						course.type === 'Required' &&
-						course.completedLessons.length < course.lessons.length,
+					(notice) =>
+						notice.key.startsWith('check-in-') ||
+						notice.key.startsWith('approve-'),
 				)
-				.map((course) => ({
-					key: course.id,
-					title: `Finish ${course.title}`,
-					detail: course.dueDate
-						? `Required, due ${formatDate(course.dueDate)}`
-						: 'Required',
-					to: `/courses/${course.id}`,
+				.map(({ key, title, detail, to }) => ({ key, title, detail, to })),
+			...assignments
+				.filter(
+					(item) =>
+						item.assigneeEmail === currentUser.email &&
+						item.status !== 'Completed',
+				)
+				.map((item) => ({
+					key: item.id,
+					title: `Finish ${item.title}`,
+					detail: `Assigned course, due ${formatDate(item.deadline)}`,
+					to: '/upskill/assignments',
 				})),
 		],
 		Tickets: tickets

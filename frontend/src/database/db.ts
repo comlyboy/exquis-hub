@@ -55,4 +55,5 @@ function initIndexDatabase<TStoreName extends string>(
 export const database = initIndexDatabase('exquis-hub', [
 	'preferences',
 	'auth',
+	'drafts',
 ]);

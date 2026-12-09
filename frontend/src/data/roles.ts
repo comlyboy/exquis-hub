@@ -84,7 +84,7 @@ export const dummyRoles: IRole[] = [
 	{
 		id: 'manager',
 		name: 'Manager',
-		description: 'Leave, expenses and their team\'s learning plans.',
+		description: "Leave, expenses and their team's learning plans.",
 		permissions: [
 			...everyday,
 			leave.viewAll,

@@ -1,28 +1,26 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
 import { navigation } from '@/components/dashboard/navigation';
+import { NotificationsComponent } from '@/components/dashboard/NotificationsComponent';
 import { BrandWordmarkComponent } from '@/components/ui/BrandWordmarkComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { BellIcon, MenuIcon } from '@/components/ui/icons';
+import { MenuIcon } from '@/components/ui/icons';
 import { PageShimmerComponent } from '@/components/ui/PageShimmerComponent';
 import { ThemeToggleComponent } from '@/components/ui/ThemeToggleComponent';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
-import { notifyNotConnected } from '@/lib/not-connected';
 import { shimmerFor } from '@/lib/shimmer';
-import { hasPermission, useAuthStore, useSession } from '@/store/auth.store';
+import { hasPermission, useSession } from '@/store/auth.store';
 
 /** Pill navigation on wide screens, a drawer on smaller ones. */
 export function DashboardLayoutComponent() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const isLoading = useSimulatedLoading(pathname);
 	const session = useSession();
-	const signOut = useAuthStore((state) => state.signOut);
 	const visibleNavigation = navigation.filter((item) =>
 		hasPermission(session, item.requiredPermissions),
 	);
@@ -71,24 +69,16 @@ export function DashboardLayoutComponent() {
 				<div className="flex items-center gap-2">
 					<ThemeToggleComponent />
 					<span className="hidden sm:block">
-						<IconButtonComponent
-							label="Notifications"
-							icon={BellIcon}
-							onClick={() => notifyNotConnected('Notifications')}
-						/>
+						<NotificationsComponent />
 					</span>
-					<button
-						type="button"
-						aria-label={`${session?.name ?? ''}, switch account`}
-						title="Switch account"
-						onClick={() => {
-							signOut();
-							navigate('/login');
-						}}
-						className="grid size-12 cursor-pointer place-items-center rounded-full bg-accent font-medium text-on-accent"
+					<Link
+						to="/profile"
+						aria-label={`${session?.name ?? ''}, your profile`}
+						title="Your profile"
+						className="grid size-12 place-items-center rounded-full bg-accent font-medium text-on-accent"
 					>
 						{session?.initials}
-					</button>
+					</Link>
 				</div>
 			</header>
 

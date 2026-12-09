@@ -16,7 +16,15 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 	const { control, handleSubmit, formState, setError } =
 		initUseForm<InviteValues>({
 			formSchema: inviteSchema,
-			defaultValues: { name: '', email: '', department: '', roleId: '' },
+			// Everyone starts as an Employee; an Admin gives more roles where they are needed.
+			defaultValues: {
+				name: '',
+				email: '',
+				jobTitle: '',
+				department: '',
+				managerEmail: '',
+				roleId: 'employee',
+			},
 		});
 
 	return (
@@ -31,7 +39,9 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 				invite({
 					name: values.name,
 					email,
+					jobTitle: values.jobTitle,
 					department: values.department,
+					managerEmail: values.managerEmail || undefined,
 					roleIds: [values.roleId],
 				});
 				toast.success('Added as invited. No email is sent yet.');
@@ -44,6 +54,19 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 				name="email"
 				label="Work email"
 				type="email"
+			/>
+			<FormTextInputComponent
+				control={control}
+				name="jobTitle"
+				label="Job title"
+			/>
+			<FormSelectInputComponent
+				control={control}
+				name="managerEmail"
+				label="Reports to (optional)"
+				options={users
+					.filter((user) => user.status !== 'Deactivated')
+					.map((user) => ({ value: user.email, label: user.name }))}
 			/>
 			<FormSelectInputComponent
 				control={control}

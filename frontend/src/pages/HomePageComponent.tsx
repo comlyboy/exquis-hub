@@ -6,24 +6,23 @@ import { GuidelineTileComponent } from '@/components/home/GuidelineTileComponent
 import { HelpSearchComponent } from '@/components/home/HelpSearchComponent';
 import { HomeListComponent } from '@/components/home/HomeListComponent';
 import { HomeSectionLayoutComponent } from '@/components/home/HomeSectionLayoutComponent';
+import { MyLearningComponent } from '@/components/home/MyLearningComponent';
 import { PostCarouselComponent } from '@/components/home/PostCarouselComponent';
-import { SuggestedCoursesComponent } from '@/components/home/SuggestedCoursesComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import {
 	dummyEvents,
 	dummyGuidelines,
-	dummyManager,
 	dummyOutToday,
 	dummyPosts,
-	dummyTeam,
 } from '@/data/home';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { formatDate } from '@/lib/format';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { useAssetsStore } from '@/store/assets.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
+import { useUsersStore } from '@/store/users.store';
 
 /** What the reading dialog shows: a post or a guideline. */
 interface IReading {
@@ -39,6 +38,13 @@ export function HomePageComponent() {
 	const canRequestLeave = useCanView([DefinedUserPermissions.leave.add]);
 	const canClaim = useCanView([DefinedUserPermissions.expense.add]);
 	const assets = useAssetsStore((state) => state.assets);
+	const users = useUsersStore((state) => state.users);
+	const manager = users.find(
+		(user) =>
+			user.email ===
+			users.find((item) => item.email === currentUser.email)?.managerEmail,
+	);
+	const team = users.filter((user) => user.managerEmail === currentUser.email);
 	const [reading, setReading] = useState<IReading | null>(null);
 
 	const readPost = (post: (typeof dummyPosts)[number]) =>
@@ -92,7 +98,7 @@ export function HomePageComponent() {
 						guidelines={dummyGuidelines}
 						onOpenGuideline={readGuideline}
 					/>
-					<SuggestedCoursesComponent />
+					<MyLearningComponent />
 					<HomeSectionLayoutComponent title="Latest posts">
 						<ul className="flex flex-col divide-y divide-rule">
 							{dummyPosts.map((post) => (
@@ -133,24 +139,30 @@ export function HomePageComponent() {
 				<div className="flex min-w-0 flex-col gap-5">
 					<ActiveItemsComponent />
 					<HomeSectionLayoutComponent title="My manager">
-						<div className="flex flex-wrap items-center justify-between gap-3">
-							<span className="flex flex-col">
-								<span className="text-lg">{dummyManager.name}</span>
-								<span className="text-[13px] text-mute">
-									{dummyManager.role}
+						{manager ? (
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<span className="flex flex-col">
+									<span className="text-lg">{manager.name}</span>
+									<span className="text-[13px] text-mute">
+										{manager.jobTitle}
+									</span>
 								</span>
-							</span>
-							<ButtonComponent onClick={() => notifyNotConnected('Messaging')}>
-								Message
-							</ButtonComponent>
-						</div>
+								<ButtonComponent
+									onClick={() => notifyNotConnected('Messaging')}
+								>
+									Message
+								</ButtonComponent>
+							</div>
+						) : (
+							<p className="text-mute">No reporting manager set.</p>
+						)}
 						<h3 className="text-sm text-mute">My team</h3>
 						<HomeListComponent
 							emptyMessage="No one reports to you."
-							items={dummyTeam.map((person) => ({
-								key: person.name,
+							items={team.map((person) => ({
+								key: person.email,
 								title: person.name,
-								detail: person.role,
+								detail: person.jobTitle,
 							}))}
 						/>
 					</HomeSectionLayoutComponent>

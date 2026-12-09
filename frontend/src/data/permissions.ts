@@ -196,8 +196,16 @@ export const permissionCatalog: IPermissionGroup[] = [
 				'Give out roles',
 				'Change which roles a person holds.',
 			),
-			item(user.setManager, 'Set reporting managers', 'Choose who each person reports to.'),
-			item(user.deactivate, 'Deactivate accounts', 'Switch an account off and on again.'),
+			item(
+				user.setManager,
+				'Set reporting managers',
+				'Choose who each person reports to.',
+			),
+			item(
+				user.deactivate,
+				'Deactivate accounts',
+				'Switch an account off and on again.',
+			),
 		],
 	},
 	{

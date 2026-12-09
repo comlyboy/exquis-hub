@@ -3,11 +3,10 @@ import { createBrowserRouter } from 'react-router';
 import { DashboardLayoutComponent } from '@/components/dashboard/DashboardLayoutComponent';
 import { LoadingScreenComponent } from '@/components/LoadingScreenComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
+import { ProfilePageComponent } from '@/pages/account/ProfilePageComponent';
 import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
-import { CourseLessonPageComponent } from '@/pages/courses/CourseLessonPageComponent';
-import { CoursesPageComponent } from '@/pages/courses/CoursesPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
 import { HelpDeskPageComponent } from '@/pages/help-desk/HelpDeskPageComponent';
 import { HomePageComponent } from '@/pages/HomePageComponent';
@@ -16,13 +15,22 @@ import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
 import { RolesPageComponent } from '@/pages/roles/RolesPageComponent';
+import { AssignCoursesPageComponent } from '@/pages/upskill/AssignCoursesPageComponent';
+import { AssignmentsPageComponent } from '@/pages/upskill/AssignmentsPageComponent';
+import { CheckInPageComponent } from '@/pages/upskill/CheckInPageComponent';
+import { PlanDetailPageComponent } from '@/pages/upskill/PlanDetailPageComponent';
+import { PlansPageComponent } from '@/pages/upskill/PlansPageComponent';
+import { SkillInterviewPageComponent } from '@/pages/upskill/SkillInterviewPageComponent';
+import { TeamPageComponent } from '@/pages/upskill/TeamPageComponent';
+import { UpskillDashboardPageComponent } from '@/pages/upskill/UpskillDashboardPageComponent';
+import { UpskillHelpPageComponent } from '@/pages/upskill/UpskillHelpPageComponent';
 import { UsersPageComponent } from '@/pages/users/UsersPageComponent';
 import {
 	requireAuthLoader,
 	requirePermissionLoader,
 } from '@/routes/route-guards';
 
-const { ticket, course, leave, expense, asset, user, role } =
+const { ticket, learning, leave, expense, asset, user, role } =
 	DefinedUserPermissions;
 
 export const appRouter = createBrowserRouter([
@@ -41,15 +49,51 @@ export const appRouter = createBrowserRouter([
 				Component: HelpDeskPageComponent,
 			},
 			{
-				path: 'courses',
-				loader: requirePermissionLoader([course.view]),
-				Component: CoursesPageComponent,
+				path: 'upskill',
+				loader: requirePermissionLoader([learning.view]),
+				Component: UpskillDashboardPageComponent,
 			},
 			{
-				path: 'courses/:courseId',
-				loader: requirePermissionLoader([course.view]),
-				Component: CourseLessonPageComponent,
+				path: 'upskill/interview',
+				loader: requirePermissionLoader([learning.view]),
+				Component: SkillInterviewPageComponent,
 			},
+			{
+				path: 'upskill/plans',
+				loader: requirePermissionLoader([learning.view]),
+				Component: PlansPageComponent,
+			},
+			{
+				path: 'upskill/plans/:planId',
+				loader: requirePermissionLoader([learning.view]),
+				Component: PlanDetailPageComponent,
+			},
+			{
+				path: 'upskill/check-in',
+				loader: requirePermissionLoader([learning.view]),
+				Component: CheckInPageComponent,
+			},
+			{
+				path: 'upskill/assignments',
+				loader: requirePermissionLoader([learning.view]),
+				Component: AssignmentsPageComponent,
+			},
+			{
+				path: 'upskill/team',
+				loader: requirePermissionLoader([learning.approvePlan]),
+				Component: TeamPageComponent,
+			},
+			{
+				path: 'upskill/assign',
+				loader: requirePermissionLoader([learning.assign]),
+				Component: AssignCoursesPageComponent,
+			},
+			{
+				path: 'upskill/help',
+				loader: requirePermissionLoader([learning.view]),
+				Component: UpskillHelpPageComponent,
+			},
+			{ path: 'profile', Component: ProfilePageComponent },
 			{
 				path: 'hr',
 				loader: requirePermissionLoader([leave.view]),
