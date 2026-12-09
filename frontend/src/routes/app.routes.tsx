@@ -57,11 +57,14 @@ export const appRouter = createBrowserRouter([
 	{
 		path: '/login',
 		loader: redirectIfSignedInLoader,
+		// Blank while the saved sign-in is checked, so a signed-in person never sees the form flash.
+		HydrateFallback: () => null,
 		Component: LoginPageComponent,
 	},
 	{
 		path: '/forgot-password',
 		loader: redirectIfSignedInLoader,
+		HydrateFallback: () => null,
 		Component: ForgotPasswordPageComponent,
 	},
 	{

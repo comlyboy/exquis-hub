@@ -27,7 +27,7 @@ export function AuthLayoutComponent({
 		<div className="grid min-h-dvh gap-5 p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
 			<main className="flex flex-col lg:order-2 px-[clamp(4px,3vw,40px)] py-4">
 				<BrandWordmarkComponent />
-				<div className="mx-auto my-auto w-full max-w-[400px] py-12">
+				<div className="mx-auto my-auto w-full max-w-100 py-12">
 					<h1 className="text-[56px] leading-[1.05] font-extralight tracking-[-0.02em]">
 						{title}
 					</h1>
@@ -39,7 +39,7 @@ export function AuthLayoutComponent({
 				</p>
 			</main>
 			<aside className="hidden lg:order-1 flex-col justify-between gap-8 rounded-[48px] bg-accent p-14 text-on-accent lg:flex">
-				<p className="max-w-[520px] text-[56px] leading-[1.08] font-light tracking-[-0.02em]">
+				<p className="max-w-130 text-[56px] leading-[1.08] font-light tracking-[-0.02em]">
 					Your whole company, beautifully in order.
 				</p>
 				<div className="flex flex-wrap gap-3">

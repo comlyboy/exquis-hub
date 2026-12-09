@@ -1,12 +1,12 @@
 # Exquis Hub server
 
-NestJS 12 (ESM) on AWS Lambda behind API Gateway HTTP API. No feature endpoints yet.
+NestJS 12 (ESM) on AWS Lambda behind API Gateway HTTP API. Endpoints so far: authentication and the signed-in person.
 
 ## Local
 
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env     # then set SERVER_SECRET_KEY (openssl rand -hex 32)
 npm run start:dev        # http://localhost:3200/v1
 ```
 
@@ -41,5 +41,48 @@ publish the layer before the API.
 
 Set up once, outside CDK, before the API can use them:
 
-- DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production` (key design comes with the first module).
+- DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production`: `npm run create-table -- development` (or `production`, which also gets deletion protection and point-in-time recovery). Both exist already.
+- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity).
 - Custom domain, certificate and DNS for `hub.exquisappfactory.com`, and the frontend bucket and CloudFront distribution.
+
+## Data
+
+One DynamoDB table per stage (`exquis-hub-db-<development|production>`), key `id`, pay per request. Staging shares
+the development table. Two indexes, both used by queries only (the table is never scanned):
+
+| Index | Key | Used for |
+| --- | --- | --- |
+| `entityName_createdAtDate_gsi` | `entityName`, `createdAtDate` | every list of one entity (all users, all roles) |
+| `userByEmail_gsi` | `email` | sign in and forgot password |
+
+Entities: `user` (`src/core/users`) and `role` (`src/core/roles`, keyed by a readable slug such as `it-support`).
+
+```bash
+SEED_PASSWORD='Choose-A-Password-1' npm run seed        # default roles and the demo people (development)
+npm run seed -- --admin you@exquisappfactory.com "Your Name"   # first admin: set a password with "Forgot password"
+```
+
+Never seed the demo people into production.
+
+## Authentication
+
+Invite only, so there is no register endpoint. All routes are under `/v1`.
+
+| Route | Who | What |
+| --- | --- | --- |
+| `POST /auth/login` | anyone | email and password, returns `token` (15 min), `refreshToken` (7 days) and the person with their permissions |
+| `POST /auth/refresh` | refresh token | a new access token and the person as they are now, so role changes arrive without signing in again |
+| `POST /auth/logout` | refresh token | retires that device's refresh token |
+| `POST /auth/forgot-password` | anyone | emails a 6 digit code (15 min). Answers the same whether or not the email has an account |
+| `POST /auth/reset-password` | the code | sets the password and signs every device out. Also how an invited person sets a first password and becomes Active |
+| `PATCH /auth/password` | signed in | needs the current password; signs other devices out |
+| `GET /users/me` | signed in | the person and their permissions |
+| `POST /users` | `user:add` | invites a person (company address only) and emails them a code |
+
+Passwords need 10 or more characters with a letter and a number. Login is rate limited per IP and per email. A person
+who is deactivated is turned away on their next request, not when their token ends. Permissions come from roles
+(`src/constant/roles.ts`, seeded into the table) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
+The permission list in `src/constant/permissions.ts` is the one the frontend imports.
+
+Without `MAIL_SENDER`, codes are printed in the server log instead of emailed (development only). Set
+`DISABLE_RATE_LIMIT=true` in `.env` to switch rate limits off locally; it is ignored once deployed.

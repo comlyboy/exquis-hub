@@ -14,14 +14,20 @@ npm run lint
 There is no backend yet. `src/data` holds sample records and the stores in `src/store` change them in
 memory, so they reset on reload. The theme and who is signed in are kept in IndexedDB.
 
-Authentication is relaxed until the server has it: `isAuthenticated` in `src/store/auth.store.ts` is
-`true` and you start as `ada@` (company admin). To try another role, click your initials and sign in with
-any password as `grace@` (HR), `mary@` (IT support and grantor), `david@` (accountant) or `femi@` (member), all at
-`exquisappfactory.com`.
+Signing in is real. Start the server (`cd ../server && npm run start:dev`, which needs its `.env`) and sign in as one
+of the seeded demo people, all at `exquisappfactory.com` with the password you gave `npm run seed`: `ada@` (company
+admin), `grace@` (HR), `mary@` (IT support and grantor), `david@` (accountant) or `femi@` (member). `ngozi@` is invited
+and sets a first password through "I forgot my password"; `peter@` is deactivated. The server address is
+`VITE_API_URL` (default `http://localhost:3200/v1`).
+
+The access token lives in memory and is renewed with the refresh token, which is kept in IndexedDB so a reload stays
+signed in. A request that gets 401 is retried once after a refresh. Permissions arrive from the server with each
+sign in and refresh. Everything except signing in, the person themself and the password flows still uses the dummy data
+above until those endpoints exist.
 
 ## Roles and permissions
 
-Permissions are `module:action` strings in `src/data/permissions.ts`. Roles are sets of them, and a person
+Permissions are `module:action` strings. The list lives in the server (`server/src/constant/permissions.ts`) and `src/data/permissions.ts` re-exports it, adding the labels the role screens show, so the two can never disagree. The default roles come from the server the same way. Roles are sets of them, and a person
 may hold several. Check them with `useCanView` in components, `requiredPermissions` in the navigation and
 `requirePermissionLoader` on routes. The server must repeat every check: hiding a button protects nothing.
 
