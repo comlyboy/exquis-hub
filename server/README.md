@@ -26,7 +26,18 @@ npm run typecheck && npm run lint && npm test && npm run test:e2e
 
 ## AWS
 
-Region `us-east-1`, CDK toolkit stack `exquis-hub-toolkit`, qualifier `exquishub`.
+Region `us-east-1`, CDK toolkit stack `exquis-hub-toolkit`, qualifier `exquishub`. Plain `aws-cdk-lib`, in the standard layout:
+
+```
+cdk/
+  bin/app.ts          entry point: builds only the stack named by -c cdk_stack=<name>
+  lib/api-stack.ts    ApiStack: Lambda, HTTP API (API Gateway v2), log group, DynamoDB and SES permissions
+  lib/layer-stack.ts  LayerStack: the runtime dependencies layer
+  lib/constants.ts    names, CORS origins, table names, timeouts
+  lib/parameters.ts   reads /exquis-hub/<stage>/* from Parameter Store at synth time
+  test/               assertion tests for both stacks (run with npm test)
+```
+
 Stacks: `exquis-hub-api-layer`, `exquis-hub-api-staging`, `exquis-hub-api-production`.
 
 Synth needs AWS credentials (it reads `/exquis-hub/<stage>/*` from Parameter Store) and the matching build:
@@ -37,7 +48,7 @@ npm run build:dist && npm run synth:staging
 ```
 
 Deploy by hand with `npx cdk deploy <stack> -c cdk_stack=<stack> --toolkit-stack-name exquis-hub-toolkit`, or run the "Deploy Applications" GitHub workflow. The first time,
-publish the layer before the API.
+publish the layer before the API, and raise `LAMBDA_LAYER_VERSION` in `cdk/lib/constants.ts` after each new layer.
 
 Set up once, outside CDK, before the API can use them:
 
