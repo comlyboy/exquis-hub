@@ -2,6 +2,7 @@ import { type ReactElement } from 'react';
 
 import {
 	AssetIcon,
+	BookIcon,
 	CourseIcon,
 	ExpenseIcon,
 	FileIcon,
@@ -32,6 +33,12 @@ export const navigation: INavigationItem[] = [
 		to: '/help-desk',
 		icon: HelpDeskIcon,
 		requiredPermissions: [DefinedUserPermissions.ticket.view],
+	},
+	{
+		label: 'Knowledge',
+		to: '/knowledge',
+		icon: BookIcon,
+		requiredPermissions: [DefinedUserPermissions.knowledge.view],
 	},
 	{
 		label: 'EOH',

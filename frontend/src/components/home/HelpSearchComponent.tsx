@@ -6,7 +6,10 @@ import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { SearchIcon } from '@/components/ui/icons';
 import { type IGuideline } from '@/data/home';
+import { canReadArticle, searchArticles } from '@/lib/knowledge';
 import { matchesSearch } from '@/lib/search';
+import { useSession } from '@/store/auth.store';
+import { useKnowledgeStore } from '@/store/knowledge.store';
 
 const actions = [
 	{
@@ -39,6 +42,18 @@ export function HelpSearchComponent({
 	onOpenGuideline: (guideline: IGuideline) => void;
 }) {
 	const [searchTerm, setSearchTerm] = useState('');
+	const session = useSession();
+	const articles = useKnowledgeStore((state) => state.articles);
+	// Articles only once something is typed, so the home page is not a list of everything.
+	const matchingArticles = searchTerm.trim()
+		? searchArticles(
+				articles.filter(
+					(article) =>
+						article.status === 'Published' && canReadArticle(article, session),
+				),
+				searchTerm,
+			).slice(0, 4)
+		: [];
 	const matchingActions = actions.filter((action) =>
 		matchesSearch(searchTerm, action.label, action.keywords),
 	);
@@ -82,11 +97,23 @@ export function HelpSearchComponent({
 						</button>
 					</li>
 				))}
-				{!matchingActions.length && !matchingGuidelines.length && (
-					<li className="text-mute">
-						Nothing matches. Raise a ticket and IT will point you there.
+				{matchingArticles.map((article) => (
+					<li key={article.id}>
+						<Link
+							to={`/knowledge/articles/${article.id}`}
+							className={parseClassnames('block', resultClasses)}
+						>
+							{article.title}
+						</Link>
 					</li>
-				)}
+				))}
+				{!matchingActions.length &&
+					!matchingGuidelines.length &&
+					!matchingArticles.length && (
+						<li className="text-mute">
+							Nothing matches. Raise a ticket and IT will point you there.
+						</li>
+					)}
 			</ul>
 		</CardLayoutComponent>
 	);

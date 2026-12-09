@@ -25,6 +25,8 @@ const exactPaths: Record<string, ShimmerVariant> = {
 	'/help-desk/audit': 'upskill-list',
 	'/help-desk/people': 'upskill-cards',
 	'/eoh': 'upskill-form',
+	'/knowledge': 'upskill-cards',
+	'/knowledge/new': 'upskill-form',
 	'/upskill': 'upskill',
 	'/upskill/interview': 'upskill-form',
 	'/upskill/plans': 'upskill-cards',
@@ -47,6 +49,7 @@ export function shimmerFor(pathname: string): ShimmerVariant {
 	const exact = exactPaths[pathname];
 	if (exact) return exact;
 	if (pathname.startsWith('/upskill/plans/')) return 'profile';
+	if (pathname.startsWith('/knowledge/articles/')) return 'profile';
 	if (pathname.startsWith('/help-desk/tickets/')) return 'profile';
 	if (pathname.startsWith('/users/roles/')) return 'role-detail';
 	return 'none';

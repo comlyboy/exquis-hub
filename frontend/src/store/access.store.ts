@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import {
 	dummyAudit,
 	dummyGrants,
+	dummyOwnServices,
 	dummyTools,
 	dummyUsernames,
 	type IAccessGrant,
@@ -80,7 +81,7 @@ export const useAccessStore = create<IAccessStore>((set, get) => {
 		tools: dummyTools,
 		grants: dummyGrants,
 		usernames: dummyUsernames,
-		ownServices: {},
+		ownServices: dummyOwnServices,
 		audit: dummyAudit,
 		grant: (request, byEmail, canChangeOwn) => {
 			const tool = get().tools.find((item) => item.id === request.toolId);

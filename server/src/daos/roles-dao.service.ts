@@ -25,6 +25,14 @@ export class RolesDaoService {
 		return this.dynamoDbInstance.put({ data: role });
 	}
 
+	/** Patches the given fields of one role. */
+	async updateOne(id: string, data: Partial<IStoredRole>) {
+		return this.dynamoDbInstance.updateOne({
+			key: { id },
+			data: { ...data, lastModifiedAtDate: new Date().toISOString() },
+		});
+	}
+
 	async getManyByIds(ids: string[]) {
 		if (!ids.length) return [];
 		const { data } = await this.dynamoDbInstance.getMany({

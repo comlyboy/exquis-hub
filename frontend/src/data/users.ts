@@ -14,6 +14,7 @@ export interface IUser {
 }
 
 export const departments = [
+	'Management',
 	'Design',
 	'Engineering',
 	'Operations',
@@ -27,6 +28,14 @@ export const companyEmailDomain = '@exquisappfactory.com';
 const email = (name: string) => `${name}${companyEmailDomain}`;
 
 export const dummyUsers: IUser[] = [
+	{
+		name: 'Cornelius Okeke',
+		email: email('cornelius.okeke'),
+		department: 'Management',
+		jobTitle: 'Administrator',
+		roleIds: ['super-admin'],
+		status: 'Active',
+	},
 	{
 		name: 'Ada Okafor',
 		email: email('ada'),

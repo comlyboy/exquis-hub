@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { dummyChats, maxChatMembers, type IChat } from '@/data/help-desk';
+import { dummyChatList, maxChatMembers, type IChat } from '@/data/help-desk';
 import { useNoticesStore } from '@/store/notices.store';
 import { useUsersStore } from '@/store/users.store';
 
@@ -32,7 +32,7 @@ const nameOf = (email: string) =>
 	email;
 
 export const useChatStore = create<IChatStore>((set, get) => ({
-	chats: dummyChats,
+	chats: dummyChatList,
 	startDirect: (myEmail, otherEmail) => {
 		const existing = get().chats.find(
 			(chat) =>

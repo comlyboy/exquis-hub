@@ -63,6 +63,17 @@ Live chat, real presence, Discord delivery, calling GitHub and AWS, and keeping 
 server. Until then they work on the dummy data above. The Iris document's self sign up and email
 verification are not built: accounts are invited by an admin.
 
+## Knowledge
+
+Staff-only articles and instructions, like ServiceNow's knowledge base. Articles are Markdown (raw HTML is never
+rendered) in categories with tags, as drafts or published, and each names the roles that may read it (none means
+everyone). Search ranks title, tags, summary, then body. Writers (`knowledge:add`) edit their own articles;
+publishers (`knowledge:publish`, HR and IT support by default) publish, unpublish and see every draft. A person
+never learns that an article they cannot read exists: lists, search and direct links all hide it. The help desk
+ticket form suggests articles while the title is typed, and the Home search finds them too. Articles are dummy
+data in `src/data/knowledge.ts` until the server has article endpoints; the permissions already live on the server.
+Image uploads, version history, review dates and "was this helpful" are not built yet.
+
 ## Alerts and form fields
 
 Both follow Workinance. Tell the person something happened with `useAlertStore` (`showSuccess`, `showInfo`,

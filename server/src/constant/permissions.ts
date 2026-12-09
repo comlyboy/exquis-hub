@@ -6,6 +6,11 @@ export const DefinedUserPermissions = {
 	ticket: { view: 'ticket:view', add: 'ticket:add' },
 	chat: { use: 'chat:use' },
 	eoh: { use: 'eoh:use' },
+	knowledge: {
+		view: 'knowledge:view',
+		add: 'knowledge:add',
+		publish: 'knowledge:publish',
+	},
 	directory: { view: 'directory:view' },
 	access: {
 		view: 'access:view',

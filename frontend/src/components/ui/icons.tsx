@@ -63,6 +63,13 @@ export const ShieldIcon = createIcon(
 	<path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6z" />,
 );
 export const FileIcon = createIcon(<path d="M6 3h8l5 5v13H6zM14 3v5h5" />);
+export const BookIcon = createIcon(
+	<>
+		<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+		<path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" />
+		<path d="M9 7.5h6" />
+	</>,
+);
 export const MailIcon = createIcon(
 	<>
 		<rect x="3" y="5" width="18" height="14" rx="3" />

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import {
+	dummyNotices,
 	type DiscordMode,
 	type IDiscordLink,
 	type INotice,
@@ -21,7 +22,7 @@ interface INoticesStore {
 }
 
 export const useNoticesStore = create<INoticesStore>((set) => ({
-	notices: [],
+	notices: dummyNotices,
 	discordLinks: {},
 	push: (recipientEmail, notice) =>
 		set(({ notices }) => ({

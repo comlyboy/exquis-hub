@@ -19,6 +19,7 @@ const {
 	ticket,
 	chat,
 	eoh,
+	knowledge,
 	directory,
 	access,
 	learning,
@@ -80,6 +81,26 @@ export const permissionCatalog: IPermissionGroup[] = [
 				access.readAudit,
 				'Read the access log',
 				'See who changed whose access, when and whether it worked.',
+			),
+		],
+	},
+	{
+		label: 'Knowledge',
+		permissions: [
+			item(
+				knowledge.view,
+				'Read the knowledge base',
+				'Read guides and instructions meant for their roles.',
+			),
+			item(
+				knowledge.add,
+				'Write articles',
+				'Write and edit articles as drafts.',
+			),
+			item(
+				knowledge.publish,
+				'Publish articles',
+				'Publish and unpublish articles, and see every draft.',
 			),
 		],
 	},

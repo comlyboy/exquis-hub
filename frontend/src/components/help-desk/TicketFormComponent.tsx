@@ -1,3 +1,5 @@
+import { useWatch } from 'react-hook-form';
+
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
@@ -8,10 +10,12 @@ import {
 	type TicketType,
 } from '@/data/help-desk';
 import { initUseForm } from '@/hooks/initUseForm';
+import { canReadArticle, searchArticles } from '@/lib/knowledge';
 import { toOptions } from '@/lib/options';
 import { ticketSchema, type TicketValues } from '@/schemas/help-desk.schema';
 import { useAlertStore } from '@/store/alert.store';
-import { useCurrentUser } from '@/store/auth.store';
+import { useCurrentUser, useSession } from '@/store/auth.store';
+import { useKnowledgeStore } from '@/store/knowledge.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
 
@@ -27,6 +31,8 @@ export function TicketFormComponent({
 	const currentUser = useCurrentUser();
 	const createTicket = useTicketsStore((state) => state.createTicket);
 	const users = useUsersStore((state) => state.users);
+	const session = useSession();
+	const articles = useKnowledgeStore((state) => state.articles);
 	const { control, handleSubmit, formState } = initUseForm<TicketValues>({
 		formSchema: ticketSchema,
 		defaultValues: {
@@ -39,6 +45,21 @@ export function TicketFormComponent({
 		},
 	});
 
+	// While the title is typed, point to articles that may already answer it.
+	const title = useWatch({ control, name: 'title' });
+	const suggestions =
+		title.trim().length >= 3
+			? searchArticles(
+					articles.filter(
+						(article) =>
+							article.status === 'Published' &&
+							canReadArticle(article, session),
+					),
+					title,
+					'any',
+				).slice(0, 3)
+			: [];
+
 	return (
 		<form
 			noValidate
@@ -49,6 +70,27 @@ export function TicketFormComponent({
 			})}
 		>
 			<FormTextInputComponent control={control} name="title" label="Title" />
+			{suggestions.length > 0 && (
+				<div className="-mt-1 mb-4 rounded-[24px] border border-rule bg-paper px-5 py-3">
+					<p className="mb-1 text-sm text-mute">
+						These articles may already help
+					</p>
+					<ul className="flex flex-col">
+						{suggestions.map((article) => (
+							<li key={article.id}>
+								<a
+									href={`/knowledge/articles/${article.id}`}
+									target="_blank"
+									rel="noreferrer"
+									className="block py-1 text-link hover:underline"
+								>
+									{article.title}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
 			<FormTextareaInputComponent
 				control={control}
 				name="details"

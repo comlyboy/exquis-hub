@@ -69,8 +69,8 @@ export async function initSession() {
 			id: 'bypass',
 			email: 'cornelius.okeke@exquisappfactory.com',
 			name: 'Cornelius Okeke',
-			department: 'Design',
-			jobTitle: 'Design lead',
+			department: 'Management',
+			jobTitle: 'Administrator',
 			roleIds: ['super-admin'],
 			isOwner: true,
 			permissions: DefinedUserPermissionsArray(),
@@ -87,6 +87,7 @@ export interface ISession {
 	initials: string;
 	email: string;
 	isOwner: boolean;
+	roleIds: string[];
 	permissions: UserPermission[];
 }
 
@@ -102,6 +103,7 @@ function buildSession(user: IApiUser): ISession {
 			.toUpperCase(),
 		email: user.email,
 		isOwner: user.isOwner,
+		roleIds: user.roleIds,
 		permissions: user.permissions as UserPermission[],
 	};
 }
@@ -136,6 +138,7 @@ export function useCurrentUser(): ISession {
 			initials: '',
 			email: '',
 			isOwner: false,
+			roleIds: [],
 			permissions: [],
 		}
 	);

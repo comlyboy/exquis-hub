@@ -19,6 +19,9 @@ import { TicketDetailPageComponent } from '@/pages/help-desk/TicketDetailPageCom
 import { ToolsPageComponent } from '@/pages/help-desk/ToolsPageComponent';
 import { HomePageComponent } from '@/pages/HomePageComponent';
 import { HrPageComponent } from '@/pages/hr/HrPageComponent';
+import { ArticleEditorPageComponent } from '@/pages/knowledge/ArticleEditorPageComponent';
+import { ArticlePageComponent } from '@/pages/knowledge/ArticlePageComponent';
+import { KnowledgePageComponent } from '@/pages/knowledge/KnowledgePageComponent';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
@@ -43,6 +46,7 @@ const {
 	ticket,
 	chat,
 	eoh,
+	knowledge,
 	directory,
 	access,
 	learning,
@@ -113,6 +117,26 @@ export const appRouter = createBrowserRouter([
 				path: 'help-desk/people',
 				loader: requirePermissionLoader([directory.view]),
 				Component: PeoplePageComponent,
+			},
+			{
+				path: 'knowledge',
+				loader: requirePermissionLoader([knowledge.view]),
+				Component: KnowledgePageComponent,
+			},
+			{
+				path: 'knowledge/new',
+				loader: requirePermissionLoader([knowledge.add]),
+				Component: ArticleEditorPageComponent,
+			},
+			{
+				path: 'knowledge/articles/:articleId',
+				loader: requirePermissionLoader([knowledge.view]),
+				Component: ArticlePageComponent,
+			},
+			{
+				path: 'knowledge/articles/:articleId/edit',
+				loader: requirePermissionLoader([knowledge.add]),
+				Component: ArticleEditorPageComponent,
 			},
 			{
 				path: 'eoh',
