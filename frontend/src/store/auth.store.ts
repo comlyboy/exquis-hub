@@ -8,7 +8,10 @@ import {
 	type IApiUser,
 } from '@/api/api-client';
 import { authApi } from '@/api/auth.api';
-import { type UserPermission } from '@/data/permissions';
+import {
+	DefinedUserPermissionsArray,
+	type UserPermission,
+} from '@/data/permissions';
 
 interface IAuthStore {
 	/** True while someone is signed in. Set from the server's answer, never assumed. */
@@ -51,8 +54,29 @@ listenToSession({
 		useAuthStore.setState({ isAuthenticated: false, session: null }),
 });
 
+/**
+ * Development only: `VITE_BYPASS_AUTH=true` in `.env.local` signs in a pretend admin with every permission, so pages
+ * can be opened without the server. It is compiled out of production builds (`import.meta.env.DEV`), and calls to
+ * the server still fail, since there is no real token.
+ */
+const isAuthBypassed =
+	import.meta.env.DEV && import.meta.env.VITE_BYPASS_AUTH === 'true';
+
 /** Await this before the app renders, so route guards know whether someone is signed in. */
 export async function initSession() {
+	if (isAuthBypassed) {
+		useAuthStore.getState().setSessionFromUser({
+			id: 'bypass',
+			email: 'cornelius.okeke@exquisappfactory.com',
+			name: 'Cornelius Okeke',
+			department: 'Design',
+			jobTitle: 'Design lead',
+			roleIds: ['super-admin'],
+			isOwner: true,
+			permissions: DefinedUserPermissionsArray(),
+		});
+		return;
+	}
 	const savedTokens = await loadSavedTokens();
 	if (savedTokens) await refreshTokens();
 }
