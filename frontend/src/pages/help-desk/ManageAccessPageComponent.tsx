@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { GrantAccessFormComponent } from '@/components/help-desk/GrantAccessFormComponent';
 import { GrantListComponent } from '@/components/help-desk/GrantListComponent';
@@ -10,6 +9,7 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { type IAccessGrant } from '@/data/help-desk';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useAccessStore } from '@/store/access.store';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 
 export function ManageAccessPageComponent() {
@@ -69,8 +69,9 @@ export function ManageAccessPageComponent() {
 										currentUser.email,
 										canChangeOwn,
 									);
-									if (outcome.ok) toast.success(outcome.message);
-									else toast.error(outcome.message);
+									if (outcome.ok)
+										useAlertStore.getState().showSuccess(outcome.message);
+									else useAlertStore.getState().showError(outcome.message);
 									setRemoving(null);
 								}}
 							>

@@ -1,5 +1,3 @@
-import { toast } from 'sonner';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -7,6 +5,7 @@ import { expenseCategories } from '@/data/expenses';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { claimSchema, type ClaimValues } from '@/schemas/modules.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useExpensesStore } from '@/store/expenses.store';
 
@@ -27,7 +26,7 @@ export function ClaimFormComponent({ onDone }: { onDone: () => void }) {
 					amount: Number(values.amount),
 					submittedBy: currentUser.name,
 				});
-				toast.success('Claim submitted');
+				useAlertStore.getState().showSuccess('Claim submitted');
 				onDone();
 			})}
 		>

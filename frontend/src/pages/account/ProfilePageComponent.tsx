@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 import { ChangePasswordComponent } from '@/components/account/ChangePasswordComponent';
 import { DiscordSettingsComponent } from '@/components/account/DiscordSettingsComponent';
@@ -11,14 +10,18 @@ import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent'
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import { departments, type IUser } from '@/data/users';
+import { type IUser } from '@/data/users';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { profileSchema, type ProfileValues } from '@/schemas/upskill.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useAuthStore, useCurrentUser } from '@/store/auth.store';
+import { useDepartmentsStore } from '@/store/departments.store';
 import { useUsersStore } from '@/store/users.store';
 
 function ProfileFormComponent({ user }: { user: IUser }) {
+	const departments = useDepartmentsStore((state) => state.departments);
+	const addDepartment = useDepartmentsStore((state) => state.addDepartment);
 	const updateUser = useUsersStore((state) => state.updateUser);
 	const [photoUrl, setPhotoUrl] = useState('');
 	const { control, handleSubmit, formState } = initUseForm<ProfileValues>({
@@ -36,7 +39,7 @@ function ProfileFormComponent({ user }: { user: IUser }) {
 			noValidate
 			onSubmit={handleSubmit((values) => {
 				updateUser(user.email, values);
-				toast.success('Profile saved');
+				useAlertStore.getState().showSuccess('Profile saved');
 			})}
 		>
 			<label className="mb-5 flex flex-wrap items-center gap-4 text-sm text-mute">
@@ -82,6 +85,11 @@ function ProfileFormComponent({ user }: { user: IUser }) {
 				name="department"
 				label="Department"
 				options={toOptions(departments)}
+				onCreate={async (name) => {
+					const created = addDepartment(name);
+					return { value: created, label: created };
+				}}
+				createLabel={(name) => `Add department "${name}"`}
 			/>
 			<FormTextareaInputComponent
 				control={control}

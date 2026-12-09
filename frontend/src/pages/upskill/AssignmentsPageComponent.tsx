@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { toast } from 'sonner';
 
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -7,6 +6,7 @@ import { AssignmentStatusComponent } from '@/components/upskill/PlanStageCompone
 import { UpskillHeaderComponent } from '@/components/upskill/UpskillHeaderComponent';
 import { formatDate } from '@/lib/format';
 import { isAssignmentOverdue } from '@/lib/upskill';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
 
@@ -53,7 +53,7 @@ export function AssignmentsPageComponent() {
 									variant="primary"
 									onClick={() => {
 										completeAssignment(assignment.id);
-										toast.success('Marked complete');
+										useAlertStore.getState().showSuccess('Marked complete');
 									}}
 								>
 									Mark complete

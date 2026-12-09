@@ -63,6 +63,14 @@ Live chat, real presence, Discord delivery, calling GitHub and AWS, and keeping 
 server. Until then they work on the dummy data above. The Iris document's self sign up and email
 verification are not built: accounts are invited by an admin.
 
+## Alerts and form fields
+
+Both follow Workinance. Tell the person something happened with `useAlertStore` (`showSuccess`, `showInfo`,
+`showError`), never `toast` directly; `AlertComponent` is mounted once in `AppComponent` (bottom left, up to four,
+with a close button). Selects are searchable comboboxes: `FormSelectInputComponent` takes `onCreate` to make it
+creatable (see the department field on Profile and Invite), and `FormMultiSelectInputComponent` holds an array as
+chips (the people pickers). Neither uses the `react-select` package, as in Workinance.
+
 ## Where files go
 
 Sorted like the Workinance dashboard: pages are grouped by module under `src/pages/<module>/` (home and

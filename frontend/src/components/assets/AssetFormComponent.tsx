@@ -1,5 +1,3 @@
-import { toast } from 'sonner';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -7,6 +5,7 @@ import { assetTypes } from '@/data/assets';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { assetSchema, type AssetValues } from '@/schemas/modules.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useAssetsStore } from '@/store/assets.store';
 import { useUsersStore } from '@/store/users.store';
 
@@ -28,7 +27,7 @@ export function AssetFormComponent({ onDone }: { onDone: () => void }) {
 					...values,
 					holder: values.holder === NOBODY ? null : values.holder,
 				});
-				toast.success('Asset added');
+				useAlertStore.getState().showSuccess('Asset added');
 				onDone();
 			})}
 		>

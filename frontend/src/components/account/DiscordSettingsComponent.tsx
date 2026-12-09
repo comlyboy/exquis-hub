@@ -1,5 +1,3 @@
-import { toast } from 'sonner';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -9,6 +7,7 @@ import { type DiscordMode } from '@/data/help-desk';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { discordSchema, type DiscordValues } from '@/schemas/help-desk.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useNoticesStore } from '@/store/notices.store';
 
@@ -40,9 +39,11 @@ export function DiscordSettingsComponent() {
 				noValidate
 				onSubmit={handleSubmit(({ username, mode }) => {
 					linkDiscord(currentUser.email, username, mode as DiscordMode);
-					toast.success(
-						mode === 'Off' ? 'Discord alerts are off' : 'Discord linked',
-					);
+					useAlertStore
+						.getState()
+						.showSuccess(
+							mode === 'Off' ? 'Discord alerts are off' : 'Discord linked',
+						);
 				})}
 			>
 				<FormTextInputComponent
@@ -65,7 +66,7 @@ export function DiscordSettingsComponent() {
 				<ButtonComponent
 					onClick={() => {
 						unlinkDiscord(currentUser.email);
-						toast.success('Discord unlinked');
+						useAlertStore.getState().showSuccess('Discord unlinked');
 					}}
 				>
 					Unlink Discord

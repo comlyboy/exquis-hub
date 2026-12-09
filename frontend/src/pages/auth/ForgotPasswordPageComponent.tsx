@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 import { ApiError } from '@/api/api-client';
 import { authApi } from '@/api/auth.api';
@@ -14,6 +13,7 @@ import {
 	type ForgotPasswordValues,
 	type ResetPasswordValues,
 } from '@/schemas/auth.schema';
+import { useAlertStore } from '@/store/alert.store';
 
 const messageOf = (error: unknown) =>
 	error instanceof ApiError
@@ -86,7 +86,9 @@ function NewPasswordFormComponent({ email }: { email: string }) {
 				setErrorMessage('');
 				try {
 					await authApi.resetPassword({ email, verificationCode, password });
-					toast.success('Password set. Sign in with it now.');
+					useAlertStore
+						.getState()
+						.showSuccess('Password set. Sign in with it now.');
 					navigate('/login');
 				} catch (error) {
 					setErrorMessage(messageOf(error));

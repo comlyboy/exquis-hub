@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useWatch, type FieldPath } from 'react-hook-form';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
@@ -18,6 +17,7 @@ import {
 	interviewSchema,
 	type InterviewValues,
 } from '@/schemas/upskill.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
 
@@ -51,9 +51,11 @@ export function SkillInterviewPageComponent() {
 
 	const createPlan = handleSubmit((values) => {
 		const planId = createDraft(currentUser.email, buildPlan(values));
-		toast.success(
-			'Draft plan created. Change anything, then send it to your manager.',
-		);
+		useAlertStore
+			.getState()
+			.showSuccess(
+				'Draft plan created. Change anything, then send it to your manager.',
+			);
 		navigate(`/upskill/plans/${planId}`);
 	});
 

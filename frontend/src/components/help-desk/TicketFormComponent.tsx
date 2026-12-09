@@ -1,5 +1,3 @@
-import { toast } from 'sonner';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
@@ -12,6 +10,7 @@ import {
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { ticketSchema, type TicketValues } from '@/schemas/help-desk.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
@@ -45,7 +44,7 @@ export function TicketFormComponent({
 			noValidate
 			onSubmit={handleSubmit((values) => {
 				const ticketId = createTicket(values, currentUser.email);
-				toast.success('Ticket created');
+				useAlertStore.getState().showSuccess('Ticket created');
 				onDone(ticketId);
 			})}
 		>

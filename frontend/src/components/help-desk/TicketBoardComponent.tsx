@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
@@ -10,6 +9,7 @@ import {
 	type TicketStatus,
 } from '@/data/help-desk';
 import { allowedMoves } from '@/lib/tickets';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 
@@ -24,15 +24,17 @@ export function TicketBoardComponent({ tickets }: { tickets: ITicket[] }) {
 		const ticket = tickets.find((item) => item.id === ticketId);
 		if (!ticket || ticket.status === status) return;
 		if (!allowedMoves(ticket, currentUser.email).includes(status)) {
-			toast.error(
-				status === 'Done'
-					? 'Only the person who created a ticket can mark it Done.'
-					: `You cannot move this ticket to ${status}.`,
-			);
+			useAlertStore
+				.getState()
+				.showError(
+					status === 'Done'
+						? 'Only the person who created a ticket can mark it Done.'
+						: `You cannot move this ticket to ${status}.`,
+				);
 			return;
 		}
 		moveTicket(ticketId, status, currentUser.email);
-		toast.success(`Moved to ${status}`);
+		useAlertStore.getState().showSuccess(`Moved to ${status}`);
 	};
 
 	return (

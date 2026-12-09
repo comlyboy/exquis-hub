@@ -1,16 +1,17 @@
-import { toast } from 'sonner';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { departments } from '@/data/users';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { inviteSchema, type InviteValues } from '@/schemas/modules.schema';
+import { useAlertStore } from '@/store/alert.store';
+import { useDepartmentsStore } from '@/store/departments.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
 
 export function InviteFormComponent({ onDone }: { onDone: () => void }) {
+	const departments = useDepartmentsStore((state) => state.departments);
+	const addDepartment = useDepartmentsStore((state) => state.addDepartment);
 	const { users, invite } = useUsersStore();
 	const roles = useRolesStore((state) => state.roles);
 	const { control, handleSubmit, formState, setError } =
@@ -44,7 +45,9 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 					managerEmail: values.managerEmail || undefined,
 					roleIds: [values.roleId],
 				});
-				toast.success('Added as invited. No email is sent yet.');
+				useAlertStore
+					.getState()
+					.showSuccess('Added as invited. No email is sent yet.');
 				onDone();
 			})}
 		>
@@ -73,6 +76,11 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 				name="department"
 				label="Department"
 				options={toOptions(departments)}
+				onCreate={async (name) => {
+					const created = addDepartment(name);
+					return { value: created, label: created };
+				}}
+				createLabel={(name) => `Add department "${name}"`}
 			/>
 			<FormSelectInputComponent
 				control={control}

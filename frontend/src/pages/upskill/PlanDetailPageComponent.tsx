@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { toast } from 'sonner';
 
 import { controlClassNames } from '@/components/forms/control-class-names';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
@@ -12,6 +11,7 @@ import { PlanStageComponent } from '@/components/upskill/PlanStageComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { rhythms, type CheckInRhythm, type IPlan } from '@/data/upskill';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
 import { useUsersStore } from '@/store/users.store';
@@ -66,7 +66,7 @@ function PlanViewComponent({ plan }: { plan: IPlan }) {
 						disabled={!manager || !isReady}
 						onClick={() => {
 							submitPlan(plan.id);
-							toast.success(`Sent to ${manager?.name}`);
+							useAlertStore.getState().showSuccess(`Sent to ${manager?.name}`);
 						}}
 					>
 						Send for approval
@@ -81,7 +81,7 @@ function PlanViewComponent({ plan }: { plan: IPlan }) {
 							variant="primary"
 							onClick={() => {
 								approvePlan(plan.id);
-								toast.success('Plan approved');
+								useAlertStore.getState().showSuccess('Plan approved');
 							}}
 						>
 							Approve plan
@@ -257,7 +257,7 @@ function PlanViewComponent({ plan }: { plan: IPlan }) {
 					onClick={() => {
 						sendPlanBack(plan.id, comment.trim());
 						setIsSendBackOpen(false);
-						toast.success('Sent back with your comment');
+						useAlertStore.getState().showSuccess('Sent back with your comment');
 					}}
 				>
 					Send back

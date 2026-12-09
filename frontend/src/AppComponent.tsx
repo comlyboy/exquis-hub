@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { RouterProvider } from 'react-router/dom';
-import { Toaster } from 'sonner';
 
+import { AlertComponent } from '@/components/ui/AlertComponent';
 import { appRouter } from '@/routes/app.routes';
 import { useAuthStore } from '@/store/auth.store';
 import { useThemeStore } from '@/store/theme.store';
@@ -23,7 +23,7 @@ export function AppComponent() {
 	return (
 		<>
 			<RouterProvider router={appRouter} />
-			<Toaster theme={theme} position="bottom-right" />
+			<AlertComponent theme={theme} />
 		</>
 	);
 }

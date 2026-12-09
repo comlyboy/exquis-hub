@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -17,6 +16,7 @@ import {
 	type UsernameValues,
 } from '@/schemas/help-desk.schema';
 import { useAccessStore } from '@/store/access.store';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 
 function UsernameFormComponent({ tool }: { tool: ITool }) {
@@ -35,7 +35,7 @@ function UsernameFormComponent({ tool }: { tool: ITool }) {
 			noValidate
 			onSubmit={handleSubmit(({ username }) => {
 				setUsername(currentUser.email, tool.id, username);
-				toast.success(`${tool.name} username saved`);
+				useAlertStore.getState().showSuccess(`${tool.name} username saved`);
 			})}
 		>
 			<FormTextInputComponent

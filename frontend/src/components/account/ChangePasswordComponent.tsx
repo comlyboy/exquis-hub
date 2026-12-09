@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { ApiError, setTokens } from '@/api/api-client';
 import { authApi } from '@/api/auth.api';
@@ -11,6 +10,7 @@ import {
 	changePasswordSchema,
 	type ChangePasswordValues,
 } from '@/schemas/auth.schema';
+import { useAlertStore } from '@/store/alert.store';
 
 /** Needs the current password. Every other device is signed out; this one carries on with fresh tokens. */
 export function ChangePasswordComponent() {
@@ -41,7 +41,9 @@ export function ChangePasswordComponent() {
 							token: data!.token,
 							refreshToken: data!.refreshToken,
 						});
-						toast.success('Password changed. Other devices are signed out.');
+						useAlertStore
+							.getState()
+							.showSuccess('Password changed. Other devices are signed out.');
 						reset();
 					} catch (error) {
 						setErrorMessage(

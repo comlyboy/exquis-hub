@@ -1,5 +1,4 @@
-import { useController } from 'react-hook-form';
-
+import { FormMultiSelectInputComponent } from '@/components/forms/FormMultiSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { maxChatMembers } from '@/data/help-desk';
@@ -23,7 +22,6 @@ export function NewChatFormComponent({
 		formSchema: newChatSchema,
 		defaultValues: { name: '', memberEmails: [] },
 	});
-	const { field } = useController({ control, name: 'memberEmails' });
 	const people = users.filter(
 		(user) => user.status === 'Active' && user.email !== currentUser.email,
 	);
@@ -45,34 +43,15 @@ export function NewChatFormComponent({
 				onDone(createGroup(currentUser.email, groupName, memberEmails));
 			})}
 		>
-			<fieldset className="mb-5">
-				<legend className="mb-1.5 px-2 text-sm text-mute">
-					People (up to {maxChatMembers - 1})
-				</legend>
-				<div className="flex max-h-44 flex-col gap-2 overflow-y-auto">
-					{people.map((person) => (
-						<label
-							key={person.email}
-							className="flex items-center gap-3 rounded-full border border-rule px-5 py-2.5"
-						>
-							<input
-								type="checkbox"
-								checked={field.value.includes(person.email)}
-								onChange={(event) => {
-									field.onChange(
-										event.target.checked
-											? [...field.value, person.email]
-											: field.value.filter((email) => email !== person.email),
-									);
-									field.onBlur();
-								}}
-								className="size-5 accent-accent"
-							/>
-							{person.name}
-						</label>
-					))}
-				</div>
-			</fieldset>
+			<FormMultiSelectInputComponent
+				control={control}
+				name="memberEmails"
+				label={`People (up to ${maxChatMembers - 1})`}
+				options={people.map((person) => ({
+					value: person.email,
+					label: person.name,
+				}))}
+			/>
 			<FormTextInputComponent
 				control={control}
 				name="name"

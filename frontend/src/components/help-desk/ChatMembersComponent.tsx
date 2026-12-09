@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
@@ -8,6 +7,7 @@ import {
 	maxChatMembers,
 	type IChat,
 } from '@/data/help-desk';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useChatStore } from '@/store/chat.store';
 import { useUsersStore } from '@/store/users.store';
@@ -58,7 +58,9 @@ export function ChatMembersComponent({
 								aria-label={`Remove ${nameOf(email)}`}
 								onClick={() => {
 									if (removeMember(chat.id, currentUser.email, email))
-										toast.success(`${nameOf(email)} removed`);
+										useAlertStore
+											.getState()
+											.showSuccess(`${nameOf(email)} removed`);
 								}}
 							>
 								Remove
@@ -97,10 +99,12 @@ export function ChatMembersComponent({
 						disabled={toAdd.length === 0}
 						onClick={() => {
 							if (addMembers(chat.id, toAdd)) {
-								toast.success('People added');
+								useAlertStore.getState().showSuccess('People added');
 								setToAdd([]);
 							} else
-								toast.error(`A chat holds up to ${maxChatMembers} people.`);
+								useAlertStore
+									.getState()
+									.showError(`A chat holds up to ${maxChatMembers} people.`);
 						}}
 					>
 						Add selected

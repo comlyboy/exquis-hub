@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
 
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
@@ -16,6 +15,7 @@ import {
 } from '@/database/drafts.db';
 import { initUseForm } from '@/hooks/initUseForm';
 import { checkInSchema, type CheckInValues } from '@/schemas/upskill.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
 
@@ -105,7 +105,7 @@ export function CheckInPageComponent() {
 							// Stop saving first, so the cleared draft is not written back.
 							setIsDraftRead(false);
 							clearCheckInDraft(currentUser.email).catch(() => {});
-							toast.success('Check-in shared');
+							useAlertStore.getState().showSuccess('Check-in shared');
 							navigate('/upskill');
 						})}
 					>

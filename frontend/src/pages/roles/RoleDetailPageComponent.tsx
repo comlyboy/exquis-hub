@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { toast } from 'sonner';
 
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -9,6 +8,7 @@ import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RoleFormComponent } from '@/components/users/RoleFormComponent';
 import { DefinedUserPermissions, permissionCatalog } from '@/data/permissions';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView } from '@/store/auth.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
@@ -111,7 +111,7 @@ export function RoleDetailPageComponent() {
 					submitLabel="Save changes"
 					onSave={(details) => {
 						updateRole(role.id, details);
-						toast.success('Role updated');
+						useAlertStore.getState().showSuccess('Role updated');
 						setIsEditOpen(false);
 					}}
 				/>
@@ -133,7 +133,7 @@ export function RoleDetailPageComponent() {
 						disabled={holders.length > 0}
 						onClick={() => {
 							deleteRole(role.id);
-							toast.success('Role deleted');
+							useAlertStore.getState().showSuccess('Role deleted');
 							navigate('/users/roles', { replace: true });
 						}}
 					>

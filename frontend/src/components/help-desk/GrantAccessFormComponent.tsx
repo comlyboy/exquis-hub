@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -10,6 +9,7 @@ import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { grantSchema, type GrantValues } from '@/schemas/help-desk.schema';
 import { useAccessStore } from '@/store/access.store';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
@@ -77,8 +77,9 @@ export function GrantAccessFormComponent({
 						variant="primary"
 						onClick={() => {
 							const outcome = grant(pending, currentUser.email, canChangeOwn);
-							if (outcome.ok) toast.success(outcome.message);
-							else toast.error(outcome.message);
+							if (outcome.ok)
+								useAlertStore.getState().showSuccess(outcome.message);
+							else useAlertStore.getState().showError(outcome.message);
 							if (ticketId)
 								recordAccess(
 									ticketId,

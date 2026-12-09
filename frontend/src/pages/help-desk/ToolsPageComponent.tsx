@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -12,6 +11,7 @@ import { type ITool } from '@/data/help-desk';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toolKeySchema, type ToolKeyValues } from '@/schemas/help-desk.schema';
 import { useAccessStore } from '@/store/access.store';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 
 function ToolKeyFormComponent({
@@ -35,7 +35,9 @@ function ToolKeyFormComponent({
 			onSubmit={handleSubmit(() => {
 				// The key is deliberately not passed on: it is never kept in the browser. The server will keep it.
 				connectTool(tool.id, currentUser.email);
-				toast.success(`${tool.name} connected. The key is never shown again.`);
+				useAlertStore
+					.getState()
+					.showSuccess(`${tool.name} connected. The key is never shown again.`);
 				onDone();
 			})}
 		>

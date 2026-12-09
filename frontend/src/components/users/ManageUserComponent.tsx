@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { controlClassNames } from '@/components/forms/control-class-names';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { type IUser } from '@/data/users';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
@@ -87,7 +87,7 @@ export function ManageUserComponent({
 							roleIds,
 							managerEmail: managerEmail || undefined,
 						});
-						toast.success('Account updated');
+						useAlertStore.getState().showSuccess('Account updated');
 						onDone();
 					}}
 				>
@@ -100,9 +100,11 @@ export function ManageUserComponent({
 							updateUser(user.email, {
 								status: isDeactivated ? 'Active' : 'Deactivated',
 							});
-							toast.success(
-								isDeactivated ? 'Account reactivated' : 'Account deactivated',
-							);
+							useAlertStore
+								.getState()
+								.showSuccess(
+									isDeactivated ? 'Account reactivated' : 'Account deactivated',
+								);
 							onDone();
 						}}
 					>

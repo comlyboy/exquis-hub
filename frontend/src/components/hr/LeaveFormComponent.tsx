@@ -1,5 +1,3 @@
-import { toast } from 'sonner';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -7,6 +5,7 @@ import { leaveTypes } from '@/data/hr';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { leaveSchema, type LeaveValues } from '@/schemas/modules.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useLeaveStore } from '@/store/leave.store';
 
@@ -23,7 +22,7 @@ export function LeaveFormComponent({ onDone }: { onDone: () => void }) {
 			noValidate
 			onSubmit={handleSubmit((values) => {
 				requestLeave({ ...values, employee: currentUser.name });
-				toast.success('Leave request sent');
+				useAlertStore.getState().showSuccess('Leave request sent');
 				onDone();
 			})}
 		>

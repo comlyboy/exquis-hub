@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { toast } from 'sonner';
 
 import { StatusDotComponent } from '@/components/ui/StatusDotComponent';
 import {
@@ -9,6 +8,7 @@ import {
 } from '@/data/help-desk';
 import { formatDate } from '@/lib/format';
 import { allowedMoves, isOverdue, priorityTones } from '@/lib/tickets';
+import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
@@ -71,7 +71,7 @@ export function TicketCardComponent({ ticket }: { ticket: ITicket }) {
 						const target = event.target.value as TicketStatus;
 						if (!ticketStatuses.includes(target)) return;
 						if (moveTicket(ticket.id, target, currentUser.email))
-							toast.success(`Moved to ${target}`);
+							useAlertStore.getState().showSuccess(`Moved to ${target}`);
 					}}
 					className="w-full rounded-full border border-rule bg-paper px-4 py-2 text-sm"
 				>

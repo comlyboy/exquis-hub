@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { toast } from 'sonner';
 
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -22,6 +21,7 @@ import {
 	timeAgo,
 } from '@/lib/tickets';
 import { commentSchema, type CommentValues } from '@/schemas/help-desk.schema';
+import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
@@ -105,7 +105,9 @@ export function TicketDetailPageComponent() {
 									variant={status === 'Done' ? 'primary' : 'outline'}
 									onClick={() => {
 										if (moveTicket(ticket.id, status, currentUser.email))
-											toast.success(`Moved to ${status}`);
+											useAlertStore
+												.getState()
+												.showSuccess(`Moved to ${status}`);
 									}}
 								>
 									{status === 'Done' ? 'Mark as Done' : `Move to ${status}`}
