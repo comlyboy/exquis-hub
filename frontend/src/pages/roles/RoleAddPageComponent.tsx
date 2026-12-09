@@ -13,13 +13,13 @@ export function RoleAddPageComponent() {
 	const createRole = useRolesStore((state) => state.createRole);
 
 	return (
-		<>
+		<div className="mx-auto flex w-full max-w-3xl flex-col gap-7">
 			<PageHeaderComponent title="New role">
 				<ButtonComponent onClick={() => navigate('/users/roles')}>
 					Cancel
 				</ButtonComponent>
 			</PageHeaderComponent>
-			<CardLayoutComponent className="w-full max-w-3xl">
+			<CardLayoutComponent className="w-full">
 				<RoleFormComponent
 					submitLabel="Create role"
 					onSave={(details) => {
@@ -29,6 +29,6 @@ export function RoleAddPageComponent() {
 					}}
 				/>
 			</CardLayoutComponent>
-		</>
+		</div>
 	);
 }

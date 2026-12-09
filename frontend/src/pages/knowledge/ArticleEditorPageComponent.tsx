@@ -50,9 +50,9 @@ export function ArticleEditorPageComponent() {
 	};
 
 	return (
-		<>
+		<div className="mx-auto flex w-full max-w-3xl flex-col gap-7">
 			<PageHeaderComponent title={existing ? 'Edit article' : 'New article'} />
-			<CardLayoutComponent>
+			<CardLayoutComponent className="w-full">
 				<ArticleFormComponent
 					key={existing?.id ?? 'new'}
 					status={status}
@@ -67,6 +67,6 @@ export function ArticleEditorPageComponent() {
 					}}
 				/>
 			</CardLayoutComponent>
-		</>
+		</div>
 	);
 }

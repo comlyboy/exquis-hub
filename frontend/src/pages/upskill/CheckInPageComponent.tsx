@@ -85,7 +85,7 @@ export function CheckInPageComponent() {
 	return (
 		<>
 			<UpskillHeaderComponent title="New check-in" />
-			<CardLayoutComponent className="w-full max-w-3xl">
+			<CardLayoutComponent className="mx-auto w-full max-w-3xl">
 				{targets.length === 0 ? (
 					<p className="text-mute">
 						You need an active plan or an assigned course to check in on.

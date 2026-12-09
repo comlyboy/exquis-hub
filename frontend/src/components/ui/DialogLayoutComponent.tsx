@@ -24,6 +24,9 @@ export function DialogLayoutComponent({
 }: IDialogLayoutComponentProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const titleId = useId();
+	// A click counts as "outside" only when it both starts and ends on the backdrop, so selecting text in a
+	// field and releasing the mouse past the edge does not close the dialog.
+	const pressStartedOnBackdrop = useRef(false);
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
@@ -37,10 +40,21 @@ export function DialogLayoutComponent({
 			ref={dialogRef}
 			aria-labelledby={titleId}
 			onClose={onClose}
+			onMouseDown={(event) => {
+				pressStartedOnBackdrop.current = event.target === event.currentTarget;
+			}}
+			onClick={(event) => {
+				if (
+					pressStartedOnBackdrop.current &&
+					event.target === event.currentTarget
+				) {
+					onClose();
+				}
+			}}
 			className={parseClassnames('bg-panel text-ink backdrop:bg-overlay', {
 				'm-auto w-[min(30rem,calc(100vw-2rem))] rounded-[36px] border border-rule':
 					variant === 'modal',
-				'm-0 h-dvh max-h-dvh w-72 rounded-r-[32px]': variant === 'drawer',
+				'm-0 h-dvh max-h-dvh w-72 rounded-r-4xl': variant === 'drawer',
 			})}
 		>
 			{isOpen && (
