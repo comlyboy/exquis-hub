@@ -13,13 +13,27 @@ export interface IRole {
 	isOwner?: boolean;
 }
 
-const { ticket, learning, leave, onboarding, expense, asset, user, role } =
-	DefinedUserPermissions;
+const {
+	ticket,
+	chat,
+	directory,
+	access,
+	learning,
+	leave,
+	onboarding,
+	expense,
+	asset,
+	user,
+	role,
+} = DefinedUserPermissions;
 
 /** What everyone needs for their own requests. */
 const everyday: UserPermission[] = [
 	ticket.view,
 	ticket.add,
+	chat.use,
+	directory.view,
+	access.view,
 	learning.view,
 	leave.view,
 	leave.add,
@@ -70,16 +84,8 @@ export const dummyRoles: IRole[] = [
 	{
 		id: 'it-support',
 		name: 'IT support',
-		description: 'The help desk queue and company equipment.',
-		permissions: [
-			...everyday,
-			ticket.viewAll,
-			ticket.assign,
-			ticket.resolve,
-			asset.viewAll,
-			asset.add,
-			asset.return,
-		],
+		description: 'Company equipment.',
+		permissions: [...everyday, asset.viewAll, asset.add, asset.return],
 	},
 	{
 		id: 'manager',
@@ -98,9 +104,16 @@ export const dummyRoles: IRole[] = [
 		],
 	},
 	{
+		id: 'grantor',
+		name: 'Grantor',
+		description:
+			'Gives other people access to company tools and takes it away. Cannot change their own.',
+		permissions: [...everyday, access.grant],
+	},
+	{
 		id: 'employee',
-		name: 'Employee',
-		description: 'Their own requests and learning.',
+		name: 'Member',
+		description: 'Tickets, chat and their own requests and learning.',
 		permissions: everyday,
 	},
 ];

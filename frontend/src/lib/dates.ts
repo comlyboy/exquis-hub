@@ -19,3 +19,8 @@ export function addDays(isoDate: string, days: number) {
 export function daysFromNow(days: number) {
 	return addDays(todayIso(), days);
 }
+
+/** A moment relative to now, as an ISO timestamp, so sample data never goes stale. */
+export function hoursFromNow(hours: number) {
+	return new Date(Date.now() + hours * 3_600_000).toISOString();
+}

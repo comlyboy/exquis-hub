@@ -7,12 +7,6 @@ const requiredText = (message: string) =>
 
 const choice = (message: string) => z.string().min(1, message);
 
-export const ticketSchema = z.object({
-	requester: requiredText('Who is this for?'),
-	category: choice('Choose a category'),
-	subject: requiredText('Describe the problem'),
-});
-
 export const leaveSchema = z
 	.object({
 		type: choice('Choose a type'),
@@ -54,7 +48,6 @@ export const inviteSchema = z.object({
 	roleId: choice('Choose a role'),
 });
 
-export type TicketValues = z.infer<typeof ticketSchema>;
 export type LeaveValues = z.infer<typeof leaveSchema>;
 export type ClaimValues = z.infer<typeof claimSchema>;
 export type AssetValues = z.infer<typeof assetSchema>;

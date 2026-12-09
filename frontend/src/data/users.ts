@@ -51,7 +51,7 @@ export const dummyUsers: IUser[] = [
 		department: 'Operations',
 		jobTitle: 'IT support',
 		managerEmail: email('grace'),
-		roleIds: ['it-support'],
+		roleIds: ['it-support', 'grantor'],
 		status: 'Active',
 	},
 	{

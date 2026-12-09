@@ -3,12 +3,15 @@
  * endpoints, as Workinance does, with the frontend re-exporting it.
  */
 export const DefinedUserPermissions = {
-	ticket: {
-		view: 'ticket:view',
-		viewAll: 'ticket:view-all',
-		add: 'ticket:add',
-		assign: 'ticket:assign',
-		resolve: 'ticket:resolve',
+	ticket: { view: 'ticket:view', add: 'ticket:add' },
+	chat: { use: 'chat:use' },
+	directory: { view: 'directory:view' },
+	access: {
+		view: 'access:view',
+		grant: 'access:grant',
+		grantSelf: 'access:grant-self',
+		connectTool: 'access:connect-tool',
+		readAudit: 'access:read-audit',
 	},
 	learning: {
 		view: 'learning:view',
@@ -70,8 +73,19 @@ export interface IPermissionGroup {
 	permissions: { key: UserPermission; label: string; description: string }[];
 }
 
-const { ticket, learning, leave, onboarding, expense, asset, user, role } =
-	DefinedUserPermissions;
+const {
+	ticket,
+	chat,
+	directory,
+	access,
+	learning,
+	leave,
+	onboarding,
+	expense,
+	asset,
+	user,
+	role,
+} = DefinedUserPermissions;
 const item = (key: UserPermission, label: string, description: string) => ({
 	key,
 	label,
@@ -86,12 +100,44 @@ export const permissionCatalog: IPermissionGroup[] = [
 			item(
 				ticket.view,
 				'Open the help desk',
-				'See the tickets they raised themselves.',
+				'See and work on the tickets they send or receive. A ticket is only ever visible to its two people.',
 			),
-			item(ticket.viewAll, 'See every ticket', 'See tickets raised by anyone.'),
-			item(ticket.add, 'Raise tickets', 'Create a new ticket.'),
-			item(ticket.assign, 'Assign tickets', 'Give a ticket to a technician.'),
-			item(ticket.resolve, 'Resolve tickets', 'Mark a ticket resolved.'),
+			item(ticket.add, 'Raise tickets', 'Create a ticket for a colleague.'),
+			item(
+				chat.use,
+				'Chat',
+				'Message colleagues one to one or in groups of up to 50.',
+			),
+			item(
+				directory.view,
+				'See the people directory',
+				'Look up colleagues, their titles and teams.',
+			),
+			item(
+				access.view,
+				'See their own access',
+				'See the access they hold and keep their tool usernames.',
+			),
+			item(
+				access.grant,
+				'Grant and remove access',
+				'Give people access to company tools, and take it away. Everything is logged.',
+			),
+			item(
+				access.grantSelf,
+				'Change their own access',
+				'Grant or remove access for themselves. Only admins should have this.',
+			),
+			item(
+				access.connectTool,
+				'Connect tools',
+				'Add the keys that let the hub change access in GitHub and AWS.',
+			),
+			item(
+				access.readAudit,
+				'Read the access log',
+				'See who changed whose access, when and whether it worked.',
+			),
 		],
 	},
 	{

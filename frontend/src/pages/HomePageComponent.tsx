@@ -7,6 +7,7 @@ import { HelpSearchComponent } from '@/components/home/HelpSearchComponent';
 import { HomeListComponent } from '@/components/home/HomeListComponent';
 import { HomeSectionLayoutComponent } from '@/components/home/HomeSectionLayoutComponent';
 import { MyLearningComponent } from '@/components/home/MyLearningComponent';
+import { MyTicketsComponent } from '@/components/home/MyTicketsComponent';
 import { PostCarouselComponent } from '@/components/home/PostCarouselComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
@@ -35,6 +36,7 @@ export function HomePageComponent() {
 	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const canRaise = useCanView([DefinedUserPermissions.ticket.add]);
+	const canSeeTickets = useCanView([DefinedUserPermissions.ticket.view]);
 	const canRequestLeave = useCanView([DefinedUserPermissions.leave.add]);
 	const canClaim = useCanView([DefinedUserPermissions.expense.add]);
 	const assets = useAssetsStore((state) => state.assets);
@@ -64,8 +66,8 @@ export function HomePageComponent() {
 		<>
 			<PageHeaderComponent
 				title={`Good morning, ${currentUser.firstName}`}
-				actionLabel={canRaise ? 'Raise a ticket' : undefined}
-				onAction={() => navigate('/help-desk')}
+				actionLabel={canRaise ? 'New ticket' : undefined}
+				onAction={() => navigate('/help-desk?new=task')}
 			>
 				{canRequestLeave && (
 					<ButtonComponent onClick={() => navigate('/hr')}>
@@ -98,6 +100,7 @@ export function HomePageComponent() {
 						guidelines={dummyGuidelines}
 						onOpenGuideline={readGuideline}
 					/>
+					{canSeeTickets && <MyTicketsComponent />}
 					<MyLearningComponent />
 					<HomeSectionLayoutComponent title="Latest posts">
 						<ul className="flex flex-col divide-y divide-rule">

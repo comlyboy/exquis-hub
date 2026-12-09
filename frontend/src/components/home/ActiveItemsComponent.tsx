@@ -16,16 +16,13 @@ import { formatDate } from '@/lib/format';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useExpensesStore } from '@/store/expenses.store';
 import { useLeaveStore } from '@/store/leave.store';
-import { useTicketsStore } from '@/store/tickets.store';
 import { useUpskillStore } from '@/store/upskill.store';
 
-type ActiveTab = 'To do' | 'Tickets' | 'Requests';
+type ActiveTab = 'To do' | 'Requests';
 
 const statusTones: Record<string, StatusTone> = {
 	Pending: 'warn',
-	Assigned: 'info',
 	Approved: 'info',
-	Resolved: 'success',
 	Paid: 'success',
 	Rejected: 'danger',
 };
@@ -44,7 +41,6 @@ export function ActiveItemsComponent() {
 	]);
 	const leaveRequests = useLeaveStore((state) => state.requests);
 	const claims = useExpensesStore((state) => state.claims);
-	const tickets = useTicketsStore((state) => state.tickets);
 	const assignments = useUpskillStore((state) => state.assignments);
 	const learningNotices = useNotifications();
 	const isMine = (name: string) => name === currentUser.name;
@@ -99,14 +95,6 @@ export function ActiveItemsComponent() {
 					to: '/upskill/assignments',
 				})),
 		],
-		Tickets: tickets
-			.filter((ticket) => isMine(ticket.requester))
-			.map((ticket) => ({
-				key: String(ticket.id),
-				title: ticket.subject,
-				detail: `TKT-${ticket.id} · ${ticket.assignee}`,
-				aside: statusDot(ticket.status),
-			})),
 		Requests: [
 			...leaveRequests
 				.filter((request) => isMine(request.employee))

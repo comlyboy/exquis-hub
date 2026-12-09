@@ -3,6 +3,7 @@ import { todayIso } from '@/lib/dates';
 import { formatDate } from '@/lib/format';
 import { checkInStatus, isAssignmentOverdue } from '@/lib/upskill';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
+import { useNoticesStore } from '@/store/notices.store';
 import { useUpskillStore } from '@/store/upskill.store';
 import { useUsersStore } from '@/store/users.store';
 
@@ -11,6 +12,8 @@ export interface INotification {
 	title: string;
 	detail: string;
 	to: string;
+	/** Stored notices show until opened; the others stay while the work is outstanding. */
+	isNew?: boolean;
 }
 
 /** What needs your attention, worked out from the records. The server will store and email these. */
@@ -19,9 +22,19 @@ export function useNotifications(): INotification[] {
 	const { plans, checkIns, assignments } = useUpskillStore();
 	const users = useUsersStore((state) => state.users);
 	const canApprove = useCanView([DefinedUserPermissions.learning.approvePlan]);
+	const stored = useNoticesStore((state) => state.notices).filter(
+		(notice) => notice.recipientEmail === currentUser.email,
+	);
 	const myPlans = plans.filter((plan) => plan.ownerEmail === currentUser.email);
 
 	return [
+		...stored.map((notice) => ({
+			key: notice.id,
+			title: notice.title,
+			detail: notice.detail,
+			to: notice.to,
+			isNew: !notice.isRead,
+		})),
 		...myPlans
 			.filter((plan) => plan.stage === 'Sent back')
 			.map((plan) => ({

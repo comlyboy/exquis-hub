@@ -4,24 +4,39 @@ import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComp
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { DefinedUserPermissions } from '@/data/permissions';
-import { ticketCategories } from '@/data/tickets';
+import {
+	ticketPriorities,
+	ticketTypes,
+	type TicketType,
+} from '@/data/help-desk';
 import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
-import { ticketSchema, type TicketValues } from '@/schemas/modules.schema';
-import { useCanView, useCurrentUser } from '@/store/auth.store';
+import { ticketSchema, type TicketValues } from '@/schemas/help-desk.schema';
+import { useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
+import { useUsersStore } from '@/store/users.store';
 
-export function TicketFormComponent({ onDone }: { onDone: () => void }) {
+interface ITicketFormComponentProps {
+	defaultType?: TicketType;
+	onDone: (ticketId: string) => void;
+}
+
+export function TicketFormComponent({
+	defaultType = 'Task',
+	onDone,
+}: ITicketFormComponentProps) {
 	const currentUser = useCurrentUser();
-	const canRaiseForOthers = useCanView([DefinedUserPermissions.ticket.viewAll]);
 	const createTicket = useTicketsStore((state) => state.createTicket);
+	const users = useUsersStore((state) => state.users);
 	const { control, handleSubmit, formState } = initUseForm<TicketValues>({
 		formSchema: ticketSchema,
 		defaultValues: {
-			requester: currentUser.name,
-			category: '',
-			subject: '',
+			title: '',
+			details: '',
+			type: defaultType,
+			priority: 'Medium',
+			dueDate: '',
+			assigneeEmail: '',
 		},
 	});
 
@@ -29,28 +44,45 @@ export function TicketFormComponent({ onDone }: { onDone: () => void }) {
 		<form
 			noValidate
 			onSubmit={handleSubmit((values) => {
-				createTicket(values);
+				const ticketId = createTicket(values, currentUser.email);
 				toast.success('Ticket created');
-				onDone();
+				onDone(ticketId);
 			})}
 		>
-			{canRaiseForOthers && (
-				<FormTextInputComponent
-					control={control}
-					name="requester"
-					label="Requester name"
-				/>
-			)}
-			<FormSelectInputComponent
-				control={control}
-				name="category"
-				label="Category"
-				options={toOptions(ticketCategories)}
-			/>
+			<FormTextInputComponent control={control} name="title" label="Title" />
 			<FormTextareaInputComponent
 				control={control}
-				name="subject"
-				label="Description"
+				name="details"
+				label="Details"
+			/>
+			<FormSelectInputComponent
+				control={control}
+				name="assigneeEmail"
+				label="Assign to"
+				options={users
+					.filter(
+						(user) =>
+							user.status === 'Active' && user.email !== currentUser.email,
+					)
+					.map((user) => ({ value: user.email, label: user.name }))}
+			/>
+			<FormSelectInputComponent
+				control={control}
+				name="type"
+				label="Type"
+				options={toOptions(ticketTypes)}
+			/>
+			<FormSelectInputComponent
+				control={control}
+				name="priority"
+				label="Priority"
+				options={toOptions(ticketPriorities)}
+			/>
+			<FormTextInputComponent
+				control={control}
+				name="dueDate"
+				label="Due date (optional)"
+				type="date"
 			/>
 			<SubmitButtonComponent
 				textContent="Create ticket"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { DiscordSettingsComponent } from '@/components/account/DiscordSettingsComponent';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
@@ -132,6 +133,7 @@ export function ProfilePageComponent() {
 							<p className="text-mute">Not set. Ask an Admin to set one.</p>
 						)}
 					</CardLayoutComponent>
+					<DiscordSettingsComponent key={currentUser.email} />
 					<CardLayoutComponent>
 						<h2 className="text-2xl font-light">Account</h2>
 						<p className="text-mute">{currentUser.email}</p>

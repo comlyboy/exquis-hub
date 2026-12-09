@@ -8,7 +8,14 @@ import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
+import { AuditLogPageComponent } from '@/pages/help-desk/AuditLogPageComponent';
+import { ChatPageComponent } from '@/pages/help-desk/ChatPageComponent';
 import { HelpDeskPageComponent } from '@/pages/help-desk/HelpDeskPageComponent';
+import { ManageAccessPageComponent } from '@/pages/help-desk/ManageAccessPageComponent';
+import { MyAccessPageComponent } from '@/pages/help-desk/MyAccessPageComponent';
+import { PeoplePageComponent } from '@/pages/help-desk/PeoplePageComponent';
+import { TicketDetailPageComponent } from '@/pages/help-desk/TicketDetailPageComponent';
+import { ToolsPageComponent } from '@/pages/help-desk/ToolsPageComponent';
 import { HomePageComponent } from '@/pages/HomePageComponent';
 import { HrPageComponent } from '@/pages/hr/HrPageComponent';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
@@ -30,8 +37,18 @@ import {
 	requirePermissionLoader,
 } from '@/routes/route-guards';
 
-const { ticket, learning, leave, expense, asset, user, role } =
-	DefinedUserPermissions;
+const {
+	ticket,
+	chat,
+	directory,
+	access,
+	learning,
+	leave,
+	expense,
+	asset,
+	user,
+	role,
+} = DefinedUserPermissions;
 
 export const appRouter = createBrowserRouter([
 	{ path: '/login', Component: LoginPageComponent },
@@ -47,6 +64,41 @@ export const appRouter = createBrowserRouter([
 				path: 'help-desk',
 				loader: requirePermissionLoader([ticket.view]),
 				Component: HelpDeskPageComponent,
+			},
+			{
+				path: 'help-desk/tickets/:ticketId',
+				loader: requirePermissionLoader([ticket.view]),
+				Component: TicketDetailPageComponent,
+			},
+			{
+				path: 'help-desk/chat',
+				loader: requirePermissionLoader([chat.use]),
+				Component: ChatPageComponent,
+			},
+			{
+				path: 'help-desk/access',
+				loader: requirePermissionLoader([access.view]),
+				Component: MyAccessPageComponent,
+			},
+			{
+				path: 'help-desk/access/manage',
+				loader: requirePermissionLoader([access.grant]),
+				Component: ManageAccessPageComponent,
+			},
+			{
+				path: 'help-desk/tools',
+				loader: requirePermissionLoader([access.connectTool]),
+				Component: ToolsPageComponent,
+			},
+			{
+				path: 'help-desk/audit',
+				loader: requirePermissionLoader([access.readAudit]),
+				Component: AuditLogPageComponent,
+			},
+			{
+				path: 'help-desk/people',
+				loader: requirePermissionLoader([directory.view]),
+				Component: PeoplePageComponent,
 			},
 			{
 				path: 'upskill',
