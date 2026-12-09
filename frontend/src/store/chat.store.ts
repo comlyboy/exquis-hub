@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { dummyChatList, maxChatMembers, type IChat } from '@/data/help-desk';
+import { dummyChatList, maxChatMembers, type IChat } from '@/data/team';
 import { useNoticesStore } from '@/store/notices.store';
 import { useUsersStore } from '@/store/users.store';
 
@@ -108,7 +108,7 @@ export const useChatStore = create<IChatStore>((set, get) => ({
 				kind: 'chat',
 				title: `New message from ${nameOf(senderEmail)}`,
 				detail: `${title}: ${text.slice(0, 60)}`,
-				to: `/help-desk/chat?chat=${chatId}`,
+				to: `/team?chat=${chatId}`,
 			});
 		}
 	},

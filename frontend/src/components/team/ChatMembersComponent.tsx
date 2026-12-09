@@ -2,11 +2,7 @@ import { useState } from 'react';
 
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import {
-	dummyOnlineEmails,
-	maxChatMembers,
-	type IChat,
-} from '@/data/help-desk';
+import { dummyOnlineEmails, maxChatMembers, type IChat } from '@/data/team';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useChatStore } from '@/store/chat.store';

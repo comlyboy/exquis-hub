@@ -1,9 +1,9 @@
 import { FormMultiSelectInputComponent } from '@/components/forms/FormMultiSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { maxChatMembers } from '@/data/help-desk';
+import { maxChatMembers } from '@/data/team';
 import { initUseForm } from '@/hooks/initUseForm';
-import { newChatSchema, type NewChatValues } from '@/schemas/help-desk.schema';
+import { newChatSchema, type NewChatValues } from '@/schemas/team.schema';
 import { useCurrentUser } from '@/store/auth.store';
 import { useChatStore } from '@/store/chat.store';
 import { useUsersStore } from '@/store/users.store';

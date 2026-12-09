@@ -4,17 +4,17 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
 
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
-import { ChatMembersComponent } from '@/components/help-desk/ChatMembersComponent';
-import { HelpDeskHeaderComponent } from '@/components/help-desk/HelpDeskHeaderComponent';
-import { NewChatFormComponent } from '@/components/help-desk/NewChatFormComponent';
+import { ChatMembersComponent } from '@/components/team/ChatMembersComponent';
+import { NewChatFormComponent } from '@/components/team/NewChatFormComponent';
+import { TeamHeaderComponent } from '@/components/team/TeamHeaderComponent';
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
-import { dummyOnlineEmails, type IChat } from '@/data/help-desk';
+import { dummyOnlineEmails, type IChat } from '@/data/team';
 import { initUseForm } from '@/hooks/initUseForm';
 import { timeAgo } from '@/lib/tickets';
-import { messageSchema, type MessageValues } from '@/schemas/help-desk.schema';
+import { messageSchema, type MessageValues } from '@/schemas/team.schema';
 import { useCurrentUser } from '@/store/auth.store';
 import { unreadCount, useChatStore } from '@/store/chat.store';
 import { useUsersStore } from '@/store/users.store';
@@ -87,7 +87,7 @@ export function ChatPageComponent() {
 
 	return (
 		<>
-			<HelpDeskHeaderComponent
+			<TeamHeaderComponent
 				title="Chat"
 				actionLabel="New chat"
 				onAction={() => setIsStarting(true)}
@@ -156,7 +156,7 @@ export function ChatPageComponent() {
 							<div className="flex flex-wrap items-center justify-between gap-3">
 								<div className="flex items-center gap-3">
 									<Link
-										to="/help-desk/chat"
+										to="/team"
 										className="text-link hover:underline lg:hidden"
 									>
 										Back
@@ -224,7 +224,7 @@ export function ChatPageComponent() {
 						chat={selected}
 						onLeft={() => {
 							setIsShowingMembers(false);
-							navigate('/help-desk/chat');
+							navigate('/team');
 						}}
 					/>
 				)}

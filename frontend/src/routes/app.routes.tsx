@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, redirect } from 'react-router';
 
 import { DashboardLayoutComponent } from '@/components/dashboard/DashboardLayoutComponent';
 import { LoadingScreenComponent } from '@/components/LoadingScreenComponent';
@@ -10,11 +10,9 @@ import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { EohPageComponent } from '@/pages/eoh/EohPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
 import { AuditLogPageComponent } from '@/pages/help-desk/AuditLogPageComponent';
-import { ChatPageComponent } from '@/pages/help-desk/ChatPageComponent';
 import { HelpDeskPageComponent } from '@/pages/help-desk/HelpDeskPageComponent';
 import { ManageAccessPageComponent } from '@/pages/help-desk/ManageAccessPageComponent';
 import { MyAccessPageComponent } from '@/pages/help-desk/MyAccessPageComponent';
-import { PeoplePageComponent } from '@/pages/help-desk/PeoplePageComponent';
 import { TicketDetailPageComponent } from '@/pages/help-desk/TicketDetailPageComponent';
 import { ToolsPageComponent } from '@/pages/help-desk/ToolsPageComponent';
 import { HomePageComponent } from '@/pages/HomePageComponent';
@@ -26,6 +24,8 @@ import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
 import { RolesPageComponent } from '@/pages/roles/RolesPageComponent';
+import { ChatPageComponent } from '@/pages/team/ChatPageComponent';
+import { PeoplePageComponent } from '@/pages/team/PeoplePageComponent';
 import { AssignCoursesPageComponent } from '@/pages/upskill/AssignCoursesPageComponent';
 import { AssignmentsPageComponent } from '@/pages/upskill/AssignmentsPageComponent';
 import { CheckInPageComponent } from '@/pages/upskill/CheckInPageComponent';
@@ -89,11 +89,6 @@ export const appRouter = createBrowserRouter([
 				Component: TicketDetailPageComponent,
 			},
 			{
-				path: 'help-desk/chat',
-				loader: requirePermissionLoader([chat.use]),
-				Component: ChatPageComponent,
-			},
-			{
 				path: 'help-desk/access',
 				loader: requirePermissionLoader([access.view]),
 				Component: MyAccessPageComponent,
@@ -112,11 +107,6 @@ export const appRouter = createBrowserRouter([
 				path: 'help-desk/audit',
 				loader: requirePermissionLoader([access.readAudit]),
 				Component: AuditLogPageComponent,
-			},
-			{
-				path: 'help-desk/people',
-				loader: requirePermissionLoader([directory.view]),
-				Component: PeoplePageComponent,
 			},
 			{
 				path: 'knowledge',
@@ -138,6 +128,23 @@ export const appRouter = createBrowserRouter([
 				loader: requirePermissionLoader([knowledge.add]),
 				Component: ArticleEditorPageComponent,
 			},
+			{
+				path: 'team',
+				loader: requirePermissionLoader([chat.use]),
+				Component: ChatPageComponent,
+			},
+			{
+				path: 'team/people',
+				loader: requirePermissionLoader([directory.view]),
+				Component: PeoplePageComponent,
+			},
+			// Chat and People used to live under the help desk. Old links, such as a saved notification, still land.
+			{
+				path: 'help-desk/chat',
+				loader: ({ request }: { request: Request }) =>
+					redirect(`/team${new URL(request.url).search}`),
+			},
+			{ path: 'help-desk/people', loader: () => redirect('/team/people') },
 			{
 				path: 'eoh',
 				loader: requirePermissionLoader([eoh.use]),

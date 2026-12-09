@@ -50,18 +50,22 @@ The Help desk follows the "Iris Overview" document and is still named Help desk.
   can mark it Done (rules in `src/lib/tickets.ts`). Board with drag and drop, plus a menu on every card for
   phones, and a list view. Every ticket keeps comments and a full history. Home shows tickets assigned to me,
   created by me and waiting for my review.
-- **Chat**: one to one and groups of up to 50, unread counts and online dots. Any member adds people, only the
-  creator removes others, and if the creator leaves the group passes to the next member.
 - **Notifications**: the bell (new ticket, status change, comment, access change) and Discord alerts linked
   under Profile, Notifications.
 - **Access**: GitHub and AWS grants with an audit log. Roles are Member, Grantor and Admin. Only an admin can
   change their own access. Tool keys are write only and are never kept in the browser. A GitHub grant shows
   Invited until accepted. An Access request ticket lets its assignee grant access from inside the ticket.
-- **People**: a directory with titles and teams.
 
-Live chat, real presence, Discord delivery, calling GitHub and AWS, and keeping the audit log all need the
-server. Until then they work on the dummy data above. The Iris document's self sign up and email
+Discord delivery, calling GitHub and AWS, and keeping the audit log all need the server. Until then they work on the dummy data above. The Iris document's self sign up and email
 verification are not built: accounts are invited by an admin.
+
+## Team
+
+Where colleagues collaborate, apart from the work queue of the Help desk. **Chat** (`/team`): one to one and groups
+of up to 50, unread counts and online dots; any member adds people, only the creator removes others, and if the
+creator leaves the group passes to the next member. **People** (`/team/people`): a directory with titles and teams
+and a Message button. The permissions are `chat:use` and `directory:view`. Old `/help-desk/chat` and
+`/help-desk/people` links redirect here. Live chat and real presence need the server.
 
 ## Knowledge
 

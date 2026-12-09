@@ -48,16 +48,6 @@ export const permissionCatalog: IPermissionGroup[] = [
 			),
 			item(ticket.add, 'Raise tickets', 'Create a ticket for a colleague.'),
 			item(
-				chat.use,
-				'Chat',
-				'Message colleagues one to one or in groups of up to 50.',
-			),
-			item(
-				directory.view,
-				'See the people directory',
-				'Look up colleagues, their titles and teams.',
-			),
-			item(
 				access.view,
 				'See their own access',
 				'See the access they hold and keep their tool usernames.',
@@ -81,6 +71,21 @@ export const permissionCatalog: IPermissionGroup[] = [
 				access.readAudit,
 				'Read the access log',
 				'See who changed whose access, when and whether it worked.',
+			),
+		],
+	},
+	{
+		label: 'Team',
+		permissions: [
+			item(
+				chat.use,
+				'Use chat',
+				'Message colleagues one to one or in groups of up to 50.',
+			),
+			item(
+				directory.view,
+				'See the people directory',
+				'Look up colleagues, their titles and teams.',
 			),
 		],
 	},

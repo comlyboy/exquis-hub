@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { HelpDeskHeaderComponent } from '@/components/help-desk/HelpDeskHeaderComponent';
+import { TeamHeaderComponent } from '@/components/team/TeamHeaderComponent';
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import { dummyOnlineEmails } from '@/data/help-desk';
 import { DefinedUserPermissions } from '@/data/permissions';
+import { dummyOnlineEmails } from '@/data/team';
 import { matchesSearch } from '@/lib/search';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useChatStore } from '@/store/chat.store';
@@ -28,7 +28,7 @@ export function PeoplePageComponent() {
 
 	return (
 		<>
-			<HelpDeskHeaderComponent title="People" />
+			<TeamHeaderComponent title="People" />
 			<div>
 				<SearchBarComponent
 					label="Search people"
@@ -63,7 +63,7 @@ export function PeoplePageComponent() {
 								aria-label={`Message ${person.name}`}
 								onClick={() =>
 									navigate(
-										`/help-desk/chat?chat=${startDirect(currentUser.email, person.email)}`,
+										`/team?chat=${startDirect(currentUser.email, person.email)}`,
 									)
 								}
 							>
