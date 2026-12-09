@@ -61,11 +61,11 @@ export function EohPageComponent() {
 
 	return (
 		<>
-			<PageHeaderComponent title="Job match" />
+			<PageHeaderComponent title="EOH" />
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
 				<CardLayoutComponent>
 					<p className="text-mute">
-						Paste your resume and a job description to see how well they fit.
+						Exquis Opportunity Hub. Paste your resume and a job description to see how well they fit.
 					</p>
 					<form
 						noValidate

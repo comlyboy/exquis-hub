@@ -143,11 +143,11 @@ export const permissionCatalog: IPermissionGroup[] = [
 		],
 	},
 	{
-		label: 'Job match',
+		label: 'EOH',
 		permissions: [
 			item(
 				eoh.use,
-				'Use Job match',
+				'Use EOH',
 				'Compare a resume with a job description and see how well they fit.',
 			),
 		],

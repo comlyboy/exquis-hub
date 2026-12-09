@@ -34,7 +34,7 @@ export const navigation: INavigationItem[] = [
 		requiredPermissions: [DefinedUserPermissions.ticket.view],
 	},
 	{
-		label: 'Job match',
+		label: 'EOH',
 		to: '/eoh',
 		icon: FileIcon,
 		requiredPermissions: [DefinedUserPermissions.eoh.use],
