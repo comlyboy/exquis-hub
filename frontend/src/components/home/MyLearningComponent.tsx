@@ -1,13 +1,12 @@
 import { Link } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { HomeSectionLayoutComponent } from '@/components/home/HomeSectionLayoutComponent';
 import { SegmentsComponent } from '@/components/ui/SegmentsComponent';
 import { formatDate } from '@/lib/format';
 import { checkInStatus } from '@/lib/upskill';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** Your active learning plan and when to check in next. */
 export function MyLearningComponent() {

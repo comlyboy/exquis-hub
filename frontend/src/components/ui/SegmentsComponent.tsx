@@ -1,4 +1,4 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** Progress as one block per step. */
 export function SegmentsComponent({

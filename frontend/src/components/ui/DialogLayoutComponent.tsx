@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
 import { CloseIcon } from '@/components/ui/icons';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IDialogLayoutComponentProps {
 	isOpen: boolean;

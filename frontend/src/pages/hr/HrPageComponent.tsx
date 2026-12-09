@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { LeaveCalendarComponent } from '@/components/hr/LeaveCalendarComponent';
 import { LeaveFormComponent } from '@/components/hr/LeaveFormComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -18,6 +16,7 @@ import { formatDate } from '@/lib/format';
 import { matchesSearch } from '@/lib/search';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useLeaveStore } from '@/store/leave.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** Calendar days from the first to the last, counting both. */
 function dayCount(from: string, to: string) {

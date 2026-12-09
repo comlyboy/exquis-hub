@@ -13,11 +13,11 @@ import {
 	getCheckInDraft,
 	saveCheckInDraft,
 } from '@/database/drafts.db';
-import { initUseForm } from '@/hooks/initUseForm';
 import { checkInSchema, type CheckInValues } from '@/schemas/upskill.schema';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 const emptyCheckIn: CheckInValues = {
 	targetId: '',

@@ -1,9 +1,8 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IHomeSectionLayoutComponentProps {
 	title: string;

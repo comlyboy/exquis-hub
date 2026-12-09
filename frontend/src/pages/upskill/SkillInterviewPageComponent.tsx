@@ -2,15 +2,12 @@ import { useState } from 'react';
 import { useWatch, type FieldPath } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { UpskillHeaderComponent } from '@/components/upskill/UpskillHeaderComponent';
 import { rhythms, skillLevels } from '@/data/upskill';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { buildPlan } from '@/lib/upskill';
 import {
@@ -20,6 +17,8 @@ import {
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
+import { initUseForm } from '@/utils/initUseForm';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 const steps: { name: string; fields: FieldPath<InterviewValues>[] }[] = [
 	{ name: 'Role', fields: ['currentRole', 'level'] },

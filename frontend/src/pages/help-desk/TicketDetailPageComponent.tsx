@@ -10,7 +10,6 @@ import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { StatusDotComponent } from '@/components/ui/StatusDotComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { initUseForm } from '@/hooks/initUseForm';
 import { formatDate } from '@/lib/format';
 import {
 	allowedMoves,
@@ -25,6 +24,7 @@ import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 function CommentFormComponent({ ticketId }: { ticketId: string }) {
 	const currentUser = useCurrentUser();

@@ -1,7 +1,5 @@
 import { Link, useNavigate } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { SegmentsComponent } from '@/components/ui/SegmentsComponent';
 import { CheckInListComponent } from '@/components/upskill/CheckInListComponent';
@@ -10,6 +8,7 @@ import { formatDate } from '@/lib/format';
 import { checkInStatus } from '@/lib/upskill';
 import { useCurrentUser } from '@/store/auth.store';
 import { useUpskillStore } from '@/store/upskill.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 const actionClasses =
 	'rounded-full border border-rule px-6 py-3 font-medium hover:border-ink';

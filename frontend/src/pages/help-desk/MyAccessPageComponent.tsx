@@ -8,7 +8,6 @@ import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { type ITool } from '@/data/help-desk';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { initUseForm } from '@/hooks/initUseForm';
 import {
 	ownServiceSchema,
 	usernameSchema,
@@ -18,6 +17,7 @@ import {
 import { useAccessStore } from '@/store/access.store';
 import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 function UsernameFormComponent({ tool }: { tool: ITool }) {
 	const currentUser = useCurrentUser();

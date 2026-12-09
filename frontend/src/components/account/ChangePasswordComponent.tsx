@@ -5,12 +5,12 @@ import { authApi } from '@/api/auth.api';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { initUseForm } from '@/hooks/initUseForm';
 import {
 	changePasswordSchema,
 	type ChangePasswordValues,
 } from '@/schemas/auth.schema';
 import { useAlertStore } from '@/store/alert.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 /** Needs the current password. Every other device is signed out; this one carries on with fresh tokens. */
 export function ChangePasswordComponent() {

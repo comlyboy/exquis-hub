@@ -7,10 +7,10 @@ import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { StatComponent } from '@/components/ui/StatComponent';
 import { getResume, saveResume } from '@/database/drafts.db';
-import { initUseForm } from '@/hooks/initUseForm';
 import { analyseMatch, type IMatchResult } from '@/lib/eoh';
 import { eohSchema, type EohValues } from '@/schemas/help-desk.schema';
 import { useCurrentUser } from '@/store/auth.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 function WordListComponent({
 	title,

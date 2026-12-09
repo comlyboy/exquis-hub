@@ -12,9 +12,8 @@
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",
-    "@incloodsolutions/react-toolkit": "^0.0.5",
-    "class-transformer": "^0.5.1",
-    "class-validator": "^0.15.1",
+    "@hookform/resolvers": "^7.0.12",
+    "clsx": "^2.1.1",
     "localforage": "^1.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -23,6 +22,7 @@
     "react-router": "^8.5.3",
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

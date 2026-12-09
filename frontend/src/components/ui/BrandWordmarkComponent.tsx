@@ -1,4 +1,4 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** The logo: "exquis" in the text colour, "hub" in a primary pill. Sized by its font size. */
 export function BrandWordmarkComponent({ className }: { className?: string }) {

@@ -1,7 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { ArticleListComponent } from '@/components/knowledge/ArticleListComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
@@ -10,6 +8,7 @@ import { DefinedUserPermissions } from '@/data/permissions';
 import { canReadArticle, searchArticles } from '@/lib/knowledge';
 import { useCanView, useSession } from '@/store/auth.store';
 import { useKnowledgeStore } from '@/store/knowledge.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 export function KnowledgePageComponent() {
 	const navigate = useNavigate();

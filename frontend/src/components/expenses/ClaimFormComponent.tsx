@@ -2,12 +2,12 @@ import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComp
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { expenseCategories } from '@/data/expenses';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { claimSchema, type ClaimValues } from '@/schemas/modules.schema';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useExpensesStore } from '@/store/expenses.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 export function ClaimFormComponent({ onDone }: { onDone: () => void }) {
 	const currentUser = useCurrentUser();

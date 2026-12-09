@@ -1,4 +1,4 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 export function controlClassNames(hasError: boolean) {
 	return parseClassnames(

@@ -1,11 +1,10 @@
 import { useState } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { PostArtComponent } from '@/components/home/PostArtComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { ArrowIcon } from '@/components/ui/icons';
 import { type IPost } from '@/data/home';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** The featured post. It changes only when asked to, never on a timer. */
 export function PostCarouselComponent({

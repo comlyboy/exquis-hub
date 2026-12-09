@@ -5,7 +5,6 @@ import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComp
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { grantSchema, type GrantValues } from '@/schemas/help-desk.schema';
 import { useAccessStore } from '@/store/access.store';
@@ -13,6 +12,7 @@ import { useAlertStore } from '@/store/alert.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 interface IGrantAccessFormComponentProps {
 	/** Preselects the person, such as the one who raised an Access request. */

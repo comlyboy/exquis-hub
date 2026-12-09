@@ -1,4 +1,4 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** One month, Monday first, with the days from `from` to `to` joined in an accent band. */
 export function LeaveCalendarComponent({

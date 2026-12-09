@@ -3,9 +3,9 @@ import { FormTextInputComponent } from '@/components/forms/FormTextInputComponen
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { type UserPermission } from '@/data/permissions';
 import { type IRole } from '@/data/roles';
-import { initUseForm } from '@/hooks/initUseForm';
 import { roleSchema, type RoleValues } from '@/schemas/modules.schema';
 import { useRolesStore } from '@/store/roles.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 interface IRoleFormComponentProps {
 	/** The role being edited; omit to create one. */

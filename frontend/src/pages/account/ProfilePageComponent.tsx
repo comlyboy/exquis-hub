@@ -11,13 +11,13 @@ import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { type IUser } from '@/data/users';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { profileSchema, type ProfileValues } from '@/schemas/upskill.schema';
 import { useAlertStore } from '@/store/alert.store';
 import { useAuthStore, useCurrentUser } from '@/store/auth.store';
 import { useDepartmentsStore } from '@/store/departments.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 function ProfileFormComponent({ user }: { user: IUser }) {
 	const departments = useDepartmentsStore((state) => state.departments);

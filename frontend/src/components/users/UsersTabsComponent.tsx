@@ -1,9 +1,8 @@
 import { NavLink } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useCanView } from '@/store/auth.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** Switches between the people and the roles they can hold. */
 export function UsersTabsComponent() {

@@ -5,9 +5,9 @@ import { ApiError } from '@/api/api-client';
 import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { initUseForm } from '@/hooks/initUseForm';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
 import { useAuthStore } from '@/store/auth.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 export function LoginPageComponent() {
 	const navigate = useNavigate();

@@ -2,11 +2,11 @@ import { FormMultiSelectInputComponent } from '@/components/forms/FormMultiSelec
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { maxChatMembers } from '@/data/team';
-import { initUseForm } from '@/hooks/initUseForm';
 import { newChatSchema, type NewChatValues } from '@/schemas/team.schema';
 import { useCurrentUser } from '@/store/auth.store';
 import { useChatStore } from '@/store/chat.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 /** One person opens a direct chat; two or more make a group. */
 export function NewChatFormComponent({

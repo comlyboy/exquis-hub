@@ -1,13 +1,13 @@
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { inviteSchema, type InviteValues } from '@/schemas/modules.schema';
 import { useAlertStore } from '@/store/alert.store';
 import { useDepartmentsStore } from '@/store/departments.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 	const departments = useDepartmentsStore((state) => state.departments);

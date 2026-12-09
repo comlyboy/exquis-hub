@@ -1,4 +1,4 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 export type StatusTone = 'info' | 'success' | 'warn' | 'danger';
 

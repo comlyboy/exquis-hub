@@ -12,8 +12,6 @@ import {
 	type FieldValues,
 } from 'react-hook-form';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import {
 	ComboboxOptionsComponent,
 	type IComboboxChoice,
@@ -21,6 +19,7 @@ import {
 import { controlClassNames } from '@/components/forms/control-class-names';
 import { FormFieldLayoutComponent } from '@/components/forms/FormFieldLayoutComponent';
 import { ChevronDownIcon } from '@/components/ui/icons';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IFormSelectInputComponentProps<TFieldValues extends FieldValues> {
 	name: FieldPath<TFieldValues>;

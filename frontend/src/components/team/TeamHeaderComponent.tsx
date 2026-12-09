@@ -1,11 +1,10 @@
 import { NavLink } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { unreadCount, useChatStore } from '@/store/chat.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface ITeamHeaderComponentProps {
 	title: string;

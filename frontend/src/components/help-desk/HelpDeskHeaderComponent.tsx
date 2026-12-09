@@ -1,11 +1,10 @@
 import { type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useCanView } from '@/store/auth.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IHelpDeskHeaderComponentProps {
 	title: string;

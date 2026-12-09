@@ -1,10 +1,9 @@
 import { type ReactNode } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { ShimmerComponent } from '@/components/ui/ShimmerComponent';
 import { type ShimmerVariant } from '@/lib/shimmer';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 const range = (count: number) =>
 	Array.from({ length: count }, (_, index) => index);

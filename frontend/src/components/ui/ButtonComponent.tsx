@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IButtonComponentProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	/** `onAccent` is for buttons sitting on an accent panel. */

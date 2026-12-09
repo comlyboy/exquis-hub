@@ -1,4 +1,4 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /**
  * One placeholder block with a soft highlight sweeping across it. Arrange several in the shape of what

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { ChatMembersComponent } from '@/components/team/ChatMembersComponent';
 import { NewChatFormComponent } from '@/components/team/NewChatFormComponent';
@@ -12,12 +10,13 @@ import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { dummyOnlineEmails, type IChat } from '@/data/team';
-import { initUseForm } from '@/hooks/initUseForm';
 import { timeAgo } from '@/lib/tickets';
 import { messageSchema, type MessageValues } from '@/schemas/team.schema';
 import { useCurrentUser } from '@/store/auth.store';
 import { unreadCount, useChatStore } from '@/store/chat.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 function MessageFormComponent({ chatId }: { chatId: string }) {
 	const currentUser = useCurrentUser();

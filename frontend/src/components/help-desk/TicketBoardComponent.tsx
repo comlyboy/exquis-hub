@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { TicketCardComponent } from '@/components/help-desk/TicketCardComponent';
 import {
 	ticketStatuses,
@@ -12,6 +10,7 @@ import { allowedMoves } from '@/lib/tickets';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** Four columns, one per status. A drop is checked against the same rules as the menu. */
 export function TicketBoardComponent({ tickets }: { tickets: ITicket[] }) {

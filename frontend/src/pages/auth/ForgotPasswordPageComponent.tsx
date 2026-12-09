@@ -6,7 +6,6 @@ import { authApi } from '@/api/auth.api';
 import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { initUseForm } from '@/hooks/initUseForm';
 import {
 	forgotPasswordSchema,
 	resetPasswordSchema,
@@ -14,6 +13,7 @@ import {
 	type ResetPasswordValues,
 } from '@/schemas/auth.schema';
 import { useAlertStore } from '@/store/alert.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 const messageOf = (error: unknown) =>
 	error instanceof ApiError

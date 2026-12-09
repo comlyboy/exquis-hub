@@ -4,12 +4,12 @@ import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent'
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { type DiscordMode } from '@/data/help-desk';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toOptions } from '@/lib/options';
 import { discordSchema, type DiscordValues } from '@/schemas/help-desk.schema';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
 import { useNoticesStore } from '@/store/notices.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 const modes: DiscordMode[] = ['Tickets', 'Chat', 'Tickets and chat', 'Off'];
 

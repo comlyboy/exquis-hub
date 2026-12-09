@@ -9,7 +9,6 @@ import {
 	ticketTypes,
 	type TicketType,
 } from '@/data/help-desk';
-import { initUseForm } from '@/hooks/initUseForm';
 import { canReadArticle, searchArticles } from '@/lib/knowledge';
 import { toOptions } from '@/lib/options';
 import { ticketSchema, type TicketValues } from '@/schemas/help-desk.schema';
@@ -18,6 +17,7 @@ import { useCurrentUser, useSession } from '@/store/auth.store';
 import { useKnowledgeStore } from '@/store/knowledge.store';
 import { useTicketsStore } from '@/store/tickets.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 interface ITicketFormComponentProps {
 	defaultType?: TicketType;

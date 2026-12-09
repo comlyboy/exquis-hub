@@ -1,8 +1,7 @@
 import { type ReactElement } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { type IIconProps } from '@/components/ui/icons';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IIconButtonComponentProps {
 	label: string;

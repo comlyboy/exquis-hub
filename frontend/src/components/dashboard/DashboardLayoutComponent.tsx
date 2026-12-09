@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { navigation } from '@/components/dashboard/navigation';
 import { NotificationsComponent } from '@/components/dashboard/NotificationsComponent';
 import { BrandWordmarkComponent } from '@/components/ui/BrandWordmarkComponent';
@@ -14,6 +12,7 @@ import { ThemeToggleComponent } from '@/components/ui/ThemeToggleComponent';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { shimmerFor } from '@/lib/shimmer';
 import { hasPermission, useSession } from '@/store/auth.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** Pill navigation on wide screens, a drawer on smaller ones. */
 export function DashboardLayoutComponent() {

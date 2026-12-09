@@ -2,7 +2,6 @@ import { FormMultiSelectInputComponent } from '@/components/forms/FormMultiSelec
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
-import { initUseForm } from '@/hooks/initUseForm';
 import {
 	assignCourseSchema,
 	type AssignCourseValues,
@@ -10,6 +9,7 @@ import {
 import { useAlertStore } from '@/store/alert.store';
 import { useUpskillStore } from '@/store/upskill.store';
 import { useUsersStore } from '@/store/users.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 export function AssignCourseFormComponent({ onDone }: { onDone: () => void }) {
 	const assignCourse = useUpskillStore((state) => state.assignCourse);

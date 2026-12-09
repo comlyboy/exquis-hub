@@ -8,11 +8,11 @@ import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { StatusDotComponent } from '@/components/ui/StatusDotComponent';
 import { type ITool } from '@/data/help-desk';
-import { initUseForm } from '@/hooks/initUseForm';
 import { toolKeySchema, type ToolKeyValues } from '@/schemas/help-desk.schema';
 import { useAccessStore } from '@/store/access.store';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
+import { initUseForm } from '@/utils/initUseForm';
 
 function ToolKeyFormComponent({
 	tool,

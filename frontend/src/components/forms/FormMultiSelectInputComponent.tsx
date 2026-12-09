@@ -12,14 +12,13 @@ import {
 	type FieldValues,
 } from 'react-hook-form';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import {
 	ComboboxOptionsComponent,
 	type IComboboxChoice,
 } from '@/components/forms/ComboboxOptionsComponent';
 import { FormFieldLayoutComponent } from '@/components/forms/FormFieldLayoutComponent';
 import { ChevronDownIcon, CloseIcon } from '@/components/ui/icons';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IFormMultiSelectInputComponentProps<
 	TFieldValues extends FieldValues,

@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IRecordRowComponentProps {
 	reference: string;

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { FormMultiSelectInputComponent } from '@/components/forms/FormMultiSelectInputComponent';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
@@ -11,11 +9,12 @@ import { MarkdownComponent } from '@/components/knowledge/MarkdownComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { type ArticleStatus } from '@/data/knowledge';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { initUseForm } from '@/hooks/initUseForm';
 import { articleSchema, type ArticleValues } from '@/schemas/knowledge.schema';
 import { useCanView } from '@/store/auth.store';
 import { useKnowledgeStore } from '@/store/knowledge.store';
 import { useRolesStore } from '@/store/roles.store';
+import { initUseForm } from '@/utils/initUseForm';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IArticleFormComponentProps {
 	defaultValues: ArticleValues;

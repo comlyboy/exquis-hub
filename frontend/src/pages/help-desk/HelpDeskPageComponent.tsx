@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { HelpDeskHeaderComponent } from '@/components/help-desk/HelpDeskHeaderComponent';
 import { TicketBoardComponent } from '@/components/help-desk/TicketBoardComponent';
 import { TicketFormComponent } from '@/components/help-desk/TicketFormComponent';
@@ -15,6 +13,7 @@ import { matchesSearch } from '@/lib/search';
 import { canSeeTicket } from '@/lib/tickets';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 type Scope = 'All mine' | 'Assigned to me' | 'Created by me';
 type ViewMode = 'Board' | 'List';

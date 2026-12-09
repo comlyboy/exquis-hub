@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { SearchIcon } from '@/components/ui/icons';
 import { type IGuideline } from '@/data/home';
@@ -10,6 +8,7 @@ import { canReadArticle, searchArticles } from '@/lib/knowledge';
 import { matchesSearch } from '@/lib/search';
 import { useSession } from '@/store/auth.store';
 import { useKnowledgeStore } from '@/store/knowledge.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 const actions = [
 	{

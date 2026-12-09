@@ -1,6 +1,5 @@
-import { parseClassnames } from '@incloodsolutions/react-toolkit/utilities';
-
 import { CheckIcon, PlusIcon } from '@/components/ui/icons';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 export interface IComboboxChoice {
 	label: string;
