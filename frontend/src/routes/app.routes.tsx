@@ -7,6 +7,7 @@ import { ProfilePageComponent } from '@/pages/account/ProfilePageComponent';
 import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
+import { EohPageComponent } from '@/pages/eoh/EohPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
 import { AuditLogPageComponent } from '@/pages/help-desk/AuditLogPageComponent';
 import { ChatPageComponent } from '@/pages/help-desk/ChatPageComponent';
@@ -40,6 +41,7 @@ import {
 const {
 	ticket,
 	chat,
+	eoh,
 	directory,
 	access,
 	learning,
@@ -99,6 +101,11 @@ export const appRouter = createBrowserRouter([
 				path: 'help-desk/people',
 				loader: requirePermissionLoader([directory.view]),
 				Component: PeoplePageComponent,
+			},
+			{
+				path: 'eoh',
+				loader: requirePermissionLoader([eoh.use]),
+				Component: EohPageComponent,
 			},
 			{
 				path: 'upskill',

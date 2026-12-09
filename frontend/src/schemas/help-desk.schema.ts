@@ -73,3 +73,13 @@ export const discordSchema = z.object({
 	mode: choice('Choose what to send'),
 });
 export type DiscordValues = z.infer<typeof discordSchema>;
+
+export const eohSchema = z.object({
+	jobTitle: z.string().trim().max(100, 'Keep it under 100 characters'),
+	resume: z.string().trim().min(50, 'Paste your resume, at least a few lines'),
+	description: z
+		.string()
+		.trim()
+		.min(50, 'Paste the job description, at least a few lines'),
+});
+export type EohValues = z.infer<typeof eohSchema>;

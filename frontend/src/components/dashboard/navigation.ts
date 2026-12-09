@@ -4,6 +4,7 @@ import {
 	AssetIcon,
 	CourseIcon,
 	ExpenseIcon,
+	FileIcon,
 	HelpDeskIcon,
 	HomeIcon,
 	PeopleIcon,
@@ -31,6 +32,12 @@ export const navigation: INavigationItem[] = [
 		to: '/help-desk',
 		icon: HelpDeskIcon,
 		requiredPermissions: [DefinedUserPermissions.ticket.view],
+	},
+	{
+		label: 'Job match',
+		to: '/eoh',
+		icon: FileIcon,
+		requiredPermissions: [DefinedUserPermissions.eoh.use],
 	},
 	{
 		label: 'Upskill',

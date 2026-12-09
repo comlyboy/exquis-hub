@@ -5,6 +5,7 @@
 export const DefinedUserPermissions = {
 	ticket: { view: 'ticket:view', add: 'ticket:add' },
 	chat: { use: 'chat:use' },
+	eoh: { use: 'eoh:use' },
 	directory: { view: 'directory:view' },
 	access: {
 		view: 'access:view',
@@ -76,6 +77,7 @@ export interface IPermissionGroup {
 const {
 	ticket,
 	chat,
+	eoh,
 	directory,
 	access,
 	learning,
@@ -137,6 +139,16 @@ export const permissionCatalog: IPermissionGroup[] = [
 				access.readAudit,
 				'Read the access log',
 				'See who changed whose access, when and whether it worked.',
+			),
+		],
+	},
+	{
+		label: 'Job match',
+		permissions: [
+			item(
+				eoh.use,
+				'Use Job match',
+				'Compare a resume with a job description and see how well they fit.',
 			),
 		],
 	},

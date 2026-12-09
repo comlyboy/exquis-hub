@@ -12,12 +12,14 @@ interface IFormTextareaInputComponentProps<TFieldValues extends FieldValues> {
 	name: FieldPath<TFieldValues>;
 	label: string;
 	control: Control<TFieldValues>;
+	rows?: number;
 }
 
 export function FormTextareaInputComponent<TFieldValues extends FieldValues>({
 	name,
 	label,
 	control,
+	rows = 4,
 }: IFormTextareaInputComponentProps<TFieldValues>) {
 	const { field, fieldState } = useController({ name, control });
 	const errorMessage = fieldState.error?.message;
@@ -32,7 +34,7 @@ export function FormTextareaInputComponent<TFieldValues extends FieldValues>({
 				{...field}
 				value={field.value ?? ''}
 				id={name}
-				rows={4}
+				rows={rows}
 				aria-invalid={fieldState.invalid}
 				aria-describedby={errorMessage ? `${name}-error` : undefined}
 				className={controlClassNames(!!errorMessage)}

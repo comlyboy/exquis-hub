@@ -16,6 +16,7 @@ export interface IRole {
 const {
 	ticket,
 	chat,
+	eoh,
 	directory,
 	access,
 	learning,
@@ -32,6 +33,7 @@ const everyday: UserPermission[] = [
 	ticket.view,
 	ticket.add,
 	chat.use,
+	eoh.use,
 	directory.view,
 	access.view,
 	learning.view,
