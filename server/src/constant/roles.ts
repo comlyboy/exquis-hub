@@ -1,0 +1,122 @@
+import {
+	DefinedUserPermissions,
+	DefinedUserPermissionsArray,
+	type UserPermission,
+} from './permissions.js';
+
+export interface IRole {
+	id: string;
+	name: string;
+	description: string;
+	permissions: UserPermission[];
+	/** Holds every permission, whatever is stored, and cannot be changed. */
+	isOwner?: boolean;
+}
+
+const {
+	ticket,
+	chat,
+	eoh,
+	directory,
+	access,
+	learning,
+	leave,
+	onboarding,
+	expense,
+	asset,
+	user,
+	role,
+} = DefinedUserPermissions;
+
+/** What everyone needs for their own requests. */
+const everyday: UserPermission[] = [
+	ticket.view,
+	ticket.add,
+	chat.use,
+	eoh.use,
+	directory.view,
+	access.view,
+	learning.view,
+	leave.view,
+	leave.add,
+	expense.view,
+	expense.add,
+	asset.view,
+];
+
+/** The roles every environment starts with. The server seeds them; admins can add more. */
+export const defaultRoles: IRole[] = [
+	{
+		id: 'super-admin',
+		name: 'Super admin',
+		description: 'Full control of the platform.',
+		permissions: DefinedUserPermissionsArray(),
+		isOwner: true,
+	},
+	{
+		id: 'company-admin',
+		name: 'Company admin',
+		description: 'Runs the company workspace.',
+		permissions: DefinedUserPermissionsArray(),
+	},
+	{
+		id: 'hr',
+		name: 'HR',
+		description: 'Leave, onboarding and assigning courses.',
+		permissions: [
+			...everyday,
+			leave.viewAll,
+			leave.approve,
+			onboarding.view,
+			learning.assign,
+			user.view,
+		],
+	},
+	{
+		id: 'accountant',
+		name: 'Accountant',
+		description: 'Expense claims and payments.',
+		permissions: [
+			...everyday,
+			expense.viewAll,
+			expense.approve,
+			expense.pay,
+			expense.export,
+		],
+	},
+	{
+		id: 'it-support',
+		name: 'IT support',
+		description: 'Company equipment.',
+		permissions: [...everyday, asset.viewAll, asset.add, asset.return],
+	},
+	{
+		id: 'manager',
+		name: 'Manager',
+		description: "Leave, expenses and their team's learning plans.",
+		permissions: [
+			...everyday,
+			leave.viewAll,
+			leave.approve,
+			onboarding.view,
+			expense.viewAll,
+			expense.approve,
+			learning.approvePlan,
+			user.view,
+			role.view,
+		],
+	},
+	{
+		id: 'grantor',
+		name: 'Grantor',
+		description:
+			'Gives other people access to company tools and takes it away. Cannot change their own.',
+		permissions: [...everyday, access.grant],
+	},
+	{
+		id: 'employee',
+		name: 'Member',
+		description: 'Tickets, chat and their own requests and learning.',
+		permissions: everyday,
+	},
+];

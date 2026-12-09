@@ -95,6 +95,14 @@ async function createApiStack(stackName: string, stage: AppEnvironmentType) {
 						resources: [tableArn, `${tableArn}/index/*`],
 					}),
 				},
+				{
+					// Reset and invite codes go out through SES. The sender's domain must be a verified identity.
+					principal: 'lambda',
+					policy: new PolicyStatement({
+						actions: ['ses:SendEmail', 'ses:SendRawEmail'],
+						resources: ['*'],
+					}),
+				},
 			],
 			lambdaOptions: {
 				code: Code.fromAsset('dist'),

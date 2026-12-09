@@ -18,6 +18,11 @@ async function restoredSession() {
 	return useAuthStore.getState().isAuthenticated ? getSession() : null;
 }
 
+/** The sign-in page sends anyone already signed in straight home. */
+export async function redirectIfSignedInLoader() {
+	return (await restoredSession()) ? redirect('/') : null;
+}
+
 /** Guards every signed-in route. */
 export async function requireAuthLoader() {
 	return (await restoredSession()) ? null : redirect('/login');

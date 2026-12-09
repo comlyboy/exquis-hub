@@ -65,7 +65,8 @@ export function EohPageComponent() {
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
 				<CardLayoutComponent>
 					<p className="text-mute">
-						Exquis Opportunity Hub. Paste your resume and a job description to see how well they fit.
+						Exquis Opportunity Hub. Paste your resume and a job description to
+						see how well they fit.
 					</p>
 					<form
 						noValidate

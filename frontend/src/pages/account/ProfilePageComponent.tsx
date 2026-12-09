@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { ChangePasswordComponent } from '@/components/account/ChangePasswordComponent';
 import { DiscordSettingsComponent } from '@/components/account/DiscordSettingsComponent';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
@@ -12,7 +13,6 @@ import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { departments, type IUser } from '@/data/users';
 import { initUseForm } from '@/hooks/initUseForm';
-import { notifyNotConnected } from '@/lib/not-connected';
 import { toOptions } from '@/lib/options';
 import { profileSchema, type ProfileValues } from '@/schemas/upskill.schema';
 import { useAuthStore, useCurrentUser } from '@/store/auth.store';
@@ -108,12 +108,12 @@ export function ProfilePageComponent() {
 		<>
 			<PageHeaderComponent title="Your profile">
 				<ButtonComponent
-					onClick={() => {
-						signOut();
+					onClick={async () => {
+						await signOut();
 						navigate('/login');
 					}}
 				>
-					Switch account
+					Sign out
 				</ButtonComponent>
 			</PageHeaderComponent>
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -137,12 +137,8 @@ export function ProfilePageComponent() {
 					<CardLayoutComponent>
 						<h2 className="text-2xl font-light">Account</h2>
 						<p className="text-mute">{currentUser.email}</p>
-						<ButtonComponent
-							onClick={() => notifyNotConnected('Changing your password')}
-						>
-							Change password
-						</ButtonComponent>
 					</CardLayoutComponent>
+					<ChangePasswordComponent />
 				</div>
 			</div>
 		</>

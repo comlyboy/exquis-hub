@@ -1,0 +1,160 @@
+import {
+	clearSession,
+	getTokens,
+	saveTokens,
+	type IStoredTokens,
+} from '@/database/auth.db';
+
+/** Where the server is. Set `VITE_API_URL` for a deployed build; locally it is the dev server. */
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3200/v1';
+
+/** A failed request, with the message the server gave, ready to show. */
+export class ApiError extends Error {
+	readonly statusCode: number;
+
+	constructor(message: string, statusCode: number) {
+		super(message);
+		this.statusCode = statusCode;
+	}
+}
+
+interface IApiEnvelope<TData> {
+	success: boolean;
+	statusCode: number;
+	message?: string | string[];
+	data?: TData;
+}
+
+/** The server's user, as the sign-in and refresh answers carry them. */
+export interface IApiUser {
+	id: string;
+	email: string;
+	name: string;
+	department: string;
+	jobTitle: string;
+	roleIds: string[];
+	isOwner: boolean;
+	permissions: string[];
+}
+
+interface ISessionListeners {
+	/** A refresh gave a new access token and the person as they are now. */
+	onRefreshed: (user: IApiUser) => void;
+	/** The refresh token no longer works: the person has to sign in again. */
+	onExpired: () => void;
+}
+
+let tokens: IStoredTokens | null = null;
+let listeners: ISessionListeners | null = null;
+let refreshInFlight: Promise<boolean> | null = null;
+
+/** The auth store registers here, so the client can tell it about refreshes without importing it. */
+export function listenToSession(sessionListeners: ISessionListeners) {
+	listeners = sessionListeners;
+}
+
+export async function setTokens(newTokens: IStoredTokens | null) {
+	tokens = newTokens;
+	if (newTokens) await saveTokens(newTokens);
+	else await clearSession();
+}
+
+/** Reads what a previous visit saved, so a reload keeps the person signed in. */
+export async function loadSavedTokens() {
+	tokens = await getTokens().catch(() => null);
+	return tokens;
+}
+
+async function send<TData>(
+	path: string,
+	method: string,
+	body: unknown,
+	accessToken: string | null,
+): Promise<IApiEnvelope<TData>> {
+	let response: Response;
+	try {
+		response = await fetch(`${API_URL}${path}`, {
+			method,
+			headers: {
+				...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+				...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+			},
+			body: body === undefined ? undefined : JSON.stringify(body),
+		});
+	} catch {
+		throw new ApiError('Cannot reach the server. Check your connection.', 0);
+	}
+	const envelope = (await response
+		.json()
+		.catch(() => null)) as IApiEnvelope<TData> | null;
+	if (!response.ok || !envelope?.success) {
+		const message = envelope?.message;
+		throw new ApiError(
+			(Array.isArray(message) ? message[0] : message) ??
+				'Something went wrong. Try again.',
+			response.status,
+		);
+	}
+	return envelope;
+}
+
+/** One refresh at a time: several requests failing together share it. Resolves false when the sign-in is over. */
+function refreshTokens() {
+	refreshInFlight ??= (async () => {
+		if (!tokens) return false;
+		try {
+			const { data } = await send<{ token: string; user: IApiUser }>(
+				'/auth/refresh',
+				'POST',
+				{ refreshToken: tokens.refreshToken },
+				null,
+			);
+			await setTokens({
+				token: data!.token,
+				refreshToken: tokens.refreshToken,
+			});
+			listeners?.onRefreshed(data!.user);
+			return true;
+		} catch (error) {
+			// Only a refused refresh token ends the sign-in. A dropped connection must not sign anyone out.
+			if (error instanceof ApiError && error.statusCode > 0) {
+				await setTokens(null);
+				listeners?.onExpired();
+			}
+			return false;
+		} finally {
+			refreshInFlight = null;
+		}
+	})();
+	return refreshInFlight;
+}
+
+/**
+ * Calls the server. A protected call that gets 401 is retried once after a refresh, so an expired access
+ * token (15 minutes) is invisible to the person using the app.
+ */
+export async function apiRequest<TData = undefined>(
+	path: string,
+	{
+		method = 'GET',
+		body,
+		isPublic = false,
+	}: { method?: string; body?: unknown; isPublic?: boolean } = {},
+): Promise<IApiEnvelope<TData>> {
+	try {
+		return await send<TData>(
+			path,
+			method,
+			body,
+			isPublic ? null : (tokens?.token ?? null),
+		);
+	} catch (error) {
+		const isExpiredToken =
+			!isPublic && error instanceof ApiError && error.statusCode === 401;
+		if (!isExpiredToken || !(await refreshTokens())) throw error;
+		return send<TData>(path, method, body, tokens?.token ?? null);
+	}
+}
+
+/** Exchanges the saved refresh token for a fresh access token. For restoring a session on page load. */
+export { refreshTokens };

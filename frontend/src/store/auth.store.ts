@@ -1,57 +1,60 @@
 import { create } from 'zustand';
 
-import { type UserPermission } from '@/data/permissions';
 import {
-	clearSession,
-	getSignedInEmail,
-	saveSignedInEmail,
-} from '@/database/auth.db';
-import { useRolesStore } from '@/store/roles.store';
-import { useUsersStore } from '@/store/users.store';
-
-/** Who you are until you pick another demo account: company admin, so every page is open. */
-const DEFAULT_EMAIL = 'ada@exquisappfactory.com';
+	listenToSession,
+	loadSavedTokens,
+	refreshTokens,
+	setTokens,
+	type IApiUser,
+} from '@/api/api-client';
+import { authApi } from '@/api/auth.api';
+import { type UserPermission } from '@/data/permissions';
 
 interface IAuthStore {
-	/** Always true for now: there is no backend authentication yet. */
+	/** True while someone is signed in. Set from the server's answer, never assumed. */
 	isAuthenticated: boolean;
-	email: string;
-	/** A demo account's email switches to that person; anything else stays on the default. */
-	signIn: (email: string) => void;
-	signOut: () => void;
+	session: ISession | null;
+	/** Throws an `ApiError` with the server's message when the sign-in is refused. */
+	signIn: (email: string, password: string) => Promise<void>;
+	signOut: () => Promise<void>;
+	/** Used when the server sends back the person afresh, such as after a refresh. */
+	setSessionFromUser: (user: IApiUser) => void;
 }
 
 export const useAuthStore = create<IAuthStore>((set) => ({
-	isAuthenticated: true,
-	email: DEFAULT_EMAIL,
-	signIn: (email) => {
-		const address = email.trim().toLowerCase();
-		const isKnown = useUsersStore
-			.getState()
-			.users.some((item) => item.email === address);
-		const signedInAs = isKnown ? address : DEFAULT_EMAIL;
-		set({ email: signedInAs });
-		saveSignedInEmail(signedInAs).catch((error) =>
-			console.warn('Session not saved', error),
-		);
+	isAuthenticated: false,
+	session: null,
+	signIn: async (email, password) => {
+		const { data } = await authApi.signIn(email, password);
+		await setTokens({ token: data!.token, refreshToken: data!.refreshToken });
+		set({ isAuthenticated: true, session: buildSession(data!.user) });
 	},
-	signOut: () => {
-		set({ email: DEFAULT_EMAIL });
-		clearSession().catch((error) => console.warn('Session not cleared', error));
+	signOut: async () => {
+		const savedTokens = await loadSavedTokens();
+		// Signed out here whatever the server says; the call only retires the refresh token over there.
+		set({ isAuthenticated: false, session: null });
+		await setTokens(null);
+		if (savedTokens) {
+			await authApi
+				.signOut(savedTokens.refreshToken)
+				.catch((error) => console.warn('Sign out not recorded', error));
+		}
 	},
+	setSessionFromUser: (user) =>
+		set({ isAuthenticated: true, session: buildSession(user) }),
 }));
 
-/** Await this before the app renders, so route guards know who is signed in. */
+// A refresh keeps the session in step with the server: a role edited elsewhere reaches this tab here.
+listenToSession({
+	onRefreshed: (user) => useAuthStore.getState().setSessionFromUser(user),
+	onExpired: () =>
+		useAuthStore.setState({ isAuthenticated: false, session: null }),
+});
+
+/** Await this before the app renders, so route guards know whether someone is signed in. */
 export async function initSession() {
-	try {
-		const email = await getSignedInEmail();
-		const isKnown = useUsersStore
-			.getState()
-			.users.some((item) => item.email === email);
-		if (email && isKnown) useAuthStore.setState({ email });
-	} catch (error) {
-		console.warn('Saved session not read', error);
-	}
+	const savedTokens = await loadSavedTokens();
+	if (savedTokens) await refreshTokens();
 }
 
 export interface ISession {
@@ -63,16 +66,8 @@ export interface ISession {
 	permissions: UserPermission[];
 }
 
-function buildSession(email: string): ISession | null {
-	const user = useUsersStore
-		.getState()
-		.users.find((item) => item.email === email);
-	if (!user) return null;
-	const held = useRolesStore
-		.getState()
-		.roles.filter((role) => user.roleIds.includes(role.id));
+function buildSession(user: IApiUser): ISession {
 	const parts = user.name.split(' ');
-
 	return {
 		name: user.name,
 		firstName: parts[0] ?? user.name,
@@ -82,8 +77,8 @@ function buildSession(email: string): ISession | null {
 			.join('')
 			.toUpperCase(),
 		email: user.email,
-		isOwner: held.some((role) => role.isOwner),
-		permissions: [...new Set(held.flatMap((role) => role.permissions))],
+		isOwner: user.isOwner,
+		permissions: user.permissions as UserPermission[],
 	};
 }
 
@@ -102,12 +97,9 @@ export function hasPermission(
 	);
 }
 
-/** The signed-in person. Re-renders when their account or roles change. */
+/** The signed-in person. Re-renders when they sign in or out, or a refresh brings new roles. */
 export function useSession() {
-	const email = useAuthStore((state) => state.email);
-	useUsersStore((state) => state.users);
-	useRolesStore((state) => state.roles);
-	return buildSession(email);
+	return useAuthStore((state) => state.session);
 }
 
 /** For pages inside the signed-in area, where there is always someone. */
@@ -132,5 +124,5 @@ export function useCanView(requiredPermissions?: UserPermission[]) {
 
 /** For route loaders, outside React. */
 export function getSession() {
-	return buildSession(useAuthStore.getState().email);
+	return useAuthStore.getState().session;
 }

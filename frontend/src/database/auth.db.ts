@@ -1,15 +1,23 @@
 import { database } from '@/database/db';
 
-/** Who is signed in on this device. Cleared when they sign out. */
+/** The sign-in on this device. Cleared when the person signs out. */
 const AUTH_STORE = 'auth';
-const EMAIL_KEY = 'email';
+const TOKENS_KEY = 'tokens';
 
-export async function saveSignedInEmail(email: string): Promise<void> {
-	await database.put({ storeName: AUTH_STORE, key: EMAIL_KEY, data: email });
+export interface IStoredTokens {
+	token: string;
+	refreshToken: string;
 }
 
-export async function getSignedInEmail(): Promise<string | null> {
-	return database.get<string>({ storeName: AUTH_STORE, key: EMAIL_KEY });
+export async function saveTokens(tokens: IStoredTokens): Promise<void> {
+	await database.put({ storeName: AUTH_STORE, key: TOKENS_KEY, data: tokens });
+}
+
+export async function getTokens(): Promise<IStoredTokens | null> {
+	return database.get<IStoredTokens>({
+		storeName: AUTH_STORE,
+		key: TOKENS_KEY,
+	});
 }
 
 export async function clearSession(): Promise<void> {

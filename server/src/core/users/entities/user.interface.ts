@@ -1,0 +1,49 @@
+import { type UserPermission } from '../../../constant/index.js';
+
+export enum UserStatusEnum {
+	ACTIVE = 'Active',
+	INVITED = 'Invited',
+	DEACTIVATED = 'Deactivated',
+}
+
+export interface IUserStatusHistoryEntry {
+	status: UserStatusEnum;
+	description: string;
+	createdAtDate: string;
+	creatorUserId?: string;
+}
+
+export interface IUser {
+	id: string;
+	entityName: 'user';
+	/** Lowercased. Company addresses only. */
+	email: string;
+	name: string;
+	department: string;
+	jobTitle: string;
+	bio?: string;
+	/** The email of the reporting manager. */
+	managerEmail?: string;
+	/** A person may hold several roles; their permissions add up. */
+	roleIds: string[];
+	status: UserStatusEnum;
+	statusHistory?: IUserStatusHistoryEntry[];
+	/** A bcrypt hash. Missing until an invited person sets a password. */
+	password?: string;
+	/** A signed, short-lived token wrapping the 6 digit reset or invite code. */
+	verificationCode?: string | null;
+	/** One id per signed-in device. Removing an id signs that device out. */
+	refreshTokenIds?: string[];
+	lastSignInAtDate?: string;
+	createdAtDate: string;
+	lastModifiedAtDate?: string;
+}
+
+/** The signed-in person as every route sees it: no password, with what their roles allow. */
+export interface ICurrentUser extends Omit<
+	IUser,
+	'password' | 'verificationCode' | 'refreshTokenIds'
+> {
+	isOwner: boolean;
+	permissions: UserPermission[];
+}

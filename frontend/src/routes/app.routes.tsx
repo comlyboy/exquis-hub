@@ -34,6 +34,7 @@ import { UpskillDashboardPageComponent } from '@/pages/upskill/UpskillDashboardP
 import { UpskillHelpPageComponent } from '@/pages/upskill/UpskillHelpPageComponent';
 import { UsersPageComponent } from '@/pages/users/UsersPageComponent';
 import {
+	redirectIfSignedInLoader,
 	requireAuthLoader,
 	requirePermissionLoader,
 } from '@/routes/route-guards';
@@ -53,8 +54,16 @@ const {
 } = DefinedUserPermissions;
 
 export const appRouter = createBrowserRouter([
-	{ path: '/login', Component: LoginPageComponent },
-	{ path: '/forgot-password', Component: ForgotPasswordPageComponent },
+	{
+		path: '/login',
+		loader: redirectIfSignedInLoader,
+		Component: LoginPageComponent,
+	},
+	{
+		path: '/forgot-password',
+		loader: redirectIfSignedInLoader,
+		Component: ForgotPasswordPageComponent,
+	},
 	{
 		path: '/',
 		loader: requireAuthLoader,

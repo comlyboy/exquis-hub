@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+
+import { initDynamoDbClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/dynamo-db';
+
+import { databaseTableName, enableDebug } from '../configuration/index.js';
+import { DatabaseGsiNameEnum } from '../constant/index.js';
+import { type IStoredRole } from '../core/roles/entities/role.interface.js';
+import { RoleSchema } from '../core/roles/entities/role.schema.js';
+import { type DatabaseGsiNameType } from '../types/index.js';
+
+@Injectable()
+export class RolesDaoService {
+	private readonly dynamoDbInstance = initDynamoDbClientWrapper<
+		IStoredRole,
+		DatabaseGsiNameType
+	>({
+		tableName: databaseTableName,
+		schema: RoleSchema,
+		// Roles are keyed by their slug, so the wrapper must not make up an id.
+		compositePrimaryKeyOptions: { primaryKeyIdType: 'none' },
+		options: { debugContext: RolesDaoService.name, enableDebug },
+	});
+
+	async create(role: Partial<IStoredRole>) {
+		return this.dynamoDbInstance.put({ data: role });
+	}
+
+	async getManyByIds(ids: string[]) {
+		if (!ids.length) return [];
+		const { data } = await this.dynamoDbInstance.getMany({
+			keys: ids.map((id) => ({ id })),
+		});
+		return data;
+	}
+
+	async getAll() {
+		const { data } = await this.dynamoDbInstance.query({
+			conditions: { entityName: 'role' },
+			filter: {},
+			indexName: DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_CREATED_DATE_GSI,
+			returnAll: true,
+		});
+		return data;
+	}
+}

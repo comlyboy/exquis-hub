@@ -24,21 +24,28 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "synth:layer": "cdk synth -c cdk_stack=exquis-hub-api-layer",
     "synth:staging": "cdk synth -c cdk_stack=exquis-hub-api-staging",
-    "synth:prod": "cdk synth -c cdk_stack=exquis-hub-api-production"
+    "synth:prod": "cdk synth -c cdk_stack=exquis-hub-api-production",
+    "seed": "tsx scripts/seed.ts",
+    "create-table": "bash scripts/create-table.sh"
   },
   "dependencies": {
     "@incloodsolutions/node-toolkit": "^0.0.20",
     "@incloodsolutions/toolkit": "^0.1.18",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
+    "@nestjs/jwt": "^12.0.5",
+    "@nestjs/passport": "^12.0.2",
     "@nestjs/platform-express": "^12.0.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "compression": "^1.8.2",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
@@ -50,6 +57,7 @@
     "@types/compression": "^1.8.1",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
     "aws-cdk": "^2.1149.0",

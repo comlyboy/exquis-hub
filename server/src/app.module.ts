@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { MailModule } from './common/mail/mail.module.js';
+import { AuthModule } from './core/auth/auth.module.js';
+import { UsersModule } from './core/users/users.module.js';
+import { DaosModule } from './daos/daos.module.js';
 
 @Module({
-	imports: [],
+	imports: [DaosModule, MailModule, AuthModule, UsersModule],
 	controllers: [AppController],
 	providers: [AppService],
 })
