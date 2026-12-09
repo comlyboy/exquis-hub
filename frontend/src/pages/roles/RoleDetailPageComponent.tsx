@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
@@ -34,9 +35,7 @@ export function RoleDetailPageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title={role.name}>
-				<ButtonComponent onClick={() => navigate('/users/roles')}>
-					All roles
-				</ButtonComponent>
+				<ButtonLinkComponent to="/users/roles">All roles</ButtonLinkComponent>
 				{canEdit && !role.isOwner && (
 					<ButtonComponent
 						variant="primary"

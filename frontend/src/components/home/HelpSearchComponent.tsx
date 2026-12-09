@@ -35,10 +35,8 @@ const resultClasses =
 /** One box for "where do I go": actions in each module and the company's guidelines. */
 export function HelpSearchComponent({
 	guidelines,
-	onOpenGuideline,
 }: {
 	guidelines: IGuideline[];
-	onOpenGuideline: (guideline: IGuideline) => void;
 }) {
 	const [searchTerm, setSearchTerm] = useState('');
 	const session = useSession();
@@ -87,13 +85,12 @@ export function HelpSearchComponent({
 				))}
 				{matchingGuidelines.map((guideline) => (
 					<li key={guideline.id}>
-						<button
-							type="button"
-							onClick={() => onOpenGuideline(guideline)}
-							className={resultClasses}
+						<Link
+							to={`/guidelines/${guideline.id}`}
+							className={parseClassnames('block', resultClasses)}
 						>
 							{guideline.title}
-						</button>
+						</Link>
 					</li>
 				))}
 				{matchingArticles.map((article) => (

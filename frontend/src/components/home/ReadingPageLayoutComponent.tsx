@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { PostArtComponent } from '@/components/home/PostArtComponent';
 import { MarkdownComponent } from '@/components/knowledge/MarkdownComponent';
-import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { type ArtName } from '@/data/home';
@@ -29,12 +29,10 @@ export function ReadingPageLayoutComponent({
 	moreTitle,
 	more,
 }: IReadingPageLayoutComponentProps) {
-	const navigate = useNavigate();
-
 	return (
 		<>
 			<PageHeaderComponent title={title}>
-				<ButtonComponent onClick={() => navigate('/')}>Back</ButtonComponent>
+				<ButtonLinkComponent to="/">Back</ButtonLinkComponent>
 			</PageHeaderComponent>
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 				<div className="flex min-w-0 flex-col gap-5">

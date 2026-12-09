@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { ArrowIcon } from '@/components/ui/icons';
@@ -14,7 +14,6 @@ import { useRolesStore } from '@/store/roles.store';
 const totalPermissionCount = DefinedUserPermissionsArray().length;
 
 export function RolesPageComponent() {
-	const navigate = useNavigate();
 	const roles = useRolesStore((state) => state.roles);
 	const canAdd = useCanView([DefinedUserPermissions.role.add]);
 
@@ -23,7 +22,7 @@ export function RolesPageComponent() {
 			<PageHeaderComponent
 				title="Users and roles"
 				actionLabel={canAdd ? 'New role' : undefined}
-				onAction={() => navigate('/users/roles/add')}
+				actionTo="/users/roles/add"
 			/>
 			<UsersTabsComponent />
 			<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">

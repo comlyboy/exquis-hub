@@ -10,6 +10,8 @@ interface ITeamHeaderComponentProps {
 	title: string;
 	actionLabel?: string;
 	onAction?: () => void;
+	/** Where the main action goes, when it only opens another page. */
+	actionTo?: string;
 }
 
 /** The title and the sections of Team, where colleagues talk and find each other. */

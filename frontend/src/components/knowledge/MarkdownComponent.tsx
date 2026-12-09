@@ -20,7 +20,7 @@ export function MarkdownComponent({ children }: { children: string }) {
 					a: (props) => (
 						<a
 							target="_blank"
-							rel="noreferrer"
+							rel="noopener noreferrer nofollow"
 							className="text-link underline"
 							{...props}
 						/>

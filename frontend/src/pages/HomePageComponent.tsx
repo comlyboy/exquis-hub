@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { ActiveItemsComponent } from '@/components/home/ActiveItemsComponent';
 import { GuidelineTileComponent } from '@/components/home/GuidelineTileComponent';
@@ -9,6 +9,7 @@ import { MyLearningComponent } from '@/components/home/MyLearningComponent';
 import { MyTicketsComponent } from '@/components/home/MyTicketsComponent';
 import { PostCarouselComponent } from '@/components/home/PostCarouselComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import {
 	dummyEvents,
@@ -24,7 +25,6 @@ import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useUsersStore } from '@/store/users.store';
 
 export function HomePageComponent() {
-	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const canRaise = useCanView([DefinedUserPermissions.ticket.add]);
 	const canSeeTickets = useCanView([DefinedUserPermissions.ticket.view]);
@@ -39,49 +39,35 @@ export function HomePageComponent() {
 	);
 	const team = users.filter((user) => user.managerEmail === currentUser.email);
 
-	const readPost = (post: (typeof dummyPosts)[number]) =>
-		navigate(`/posts/${post.id}`);
-	const readGuideline = (guideline: (typeof dummyGuidelines)[number]) =>
-		navigate(`/guidelines/${guideline.id}`);
-
 	return (
 		<>
 			<PageHeaderComponent
 				title={`Good morning, ${currentUser.firstName}`}
 				actionLabel={canRaise ? 'New ticket' : undefined}
-				onAction={() => navigate('/help-desk?new=task')}
+				actionTo="/help-desk?new=task"
 			>
 				{canRequestLeave && (
-					<ButtonComponent onClick={() => navigate('/hr')}>
-						Request leave
-					</ButtonComponent>
+					<ButtonLinkComponent to="/hr">Request leave</ButtonLinkComponent>
 				)}
 				{canClaim && (
-					<ButtonComponent onClick={() => navigate('/expenses')}>
+					<ButtonLinkComponent to="/expenses">
 						Claim an expense
-					</ButtonComponent>
+					</ButtonLinkComponent>
 				)}
 			</PageHeaderComponent>
 
 			<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-				<PostCarouselComponent posts={dummyPosts} onOpen={readPost} />
+				<PostCarouselComponent posts={dummyPosts} />
 				<div className="flex flex-col gap-5">
 					{dummyGuidelines.slice(0, 2).map((guideline) => (
-						<GuidelineTileComponent
-							key={guideline.id}
-							guideline={guideline}
-							onOpen={readGuideline}
-						/>
+						<GuidelineTileComponent key={guideline.id} guideline={guideline} />
 					))}
 				</div>
 			</div>
 
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 				<div className="flex min-w-0 flex-col gap-5">
-					<HelpSearchComponent
-						guidelines={dummyGuidelines}
-						onOpenGuideline={readGuideline}
-					/>
+					<HelpSearchComponent guidelines={dummyGuidelines} />
 					{canSeeTickets && <MyTicketsComponent />}
 					<MyLearningComponent />
 					<HomeSectionLayoutComponent title="Latest posts">

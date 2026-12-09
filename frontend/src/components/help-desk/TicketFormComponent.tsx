@@ -81,7 +81,7 @@ export function TicketFormComponent({
 								<a
 									href={`/knowledge/articles/${article.id}`}
 									target="_blank"
-									rel="noreferrer"
+									rel="noopener noreferrer nofollow"
 									className="block py-1 text-link hover:underline"
 								>
 									{article.title}

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { ArticleFormComponent } from '@/components/knowledge/ArticleFormComponent';
-import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { type ArticleStatus } from '@/data/knowledge';
@@ -53,15 +53,11 @@ export function ArticleEditorPageComponent() {
 	return (
 		<div className="mx-auto flex w-full max-w-3xl flex-col gap-7">
 			<PageHeaderComponent title={existing ? 'Edit article' : 'New article'}>
-				<ButtonComponent
-					onClick={() =>
-						navigate(
-							existing ? `/knowledge/articles/${existing.id}` : '/knowledge',
-						)
-					}
+				<ButtonLinkComponent
+					to={existing ? `/knowledge/articles/${existing.id}` : '/knowledge'}
 				>
 					Cancel
-				</ButtonComponent>
+				</ButtonLinkComponent>
 			</PageHeaderComponent>
 			<CardLayoutComponent className="w-full">
 				<ArticleFormComponent

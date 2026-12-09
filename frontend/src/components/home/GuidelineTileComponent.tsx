@@ -1,17 +1,16 @@
+import { Link } from 'react-router';
+
 import { PostArtComponent } from '@/components/home/PostArtComponent';
 import { type IGuideline } from '@/data/home';
 
 export function GuidelineTileComponent({
 	guideline,
-	onOpen,
 }: {
 	guideline: IGuideline;
-	onOpen: (guideline: IGuideline) => void;
 }) {
 	return (
-		<button
-			type="button"
-			onClick={() => onOpen(guideline)}
+		<Link
+			to={`/guidelines/${guideline.id}`}
 			className="relative flex min-h-38 flex-1 cursor-pointer flex-col justify-end overflow-hidden rounded-[32px] border border-rule p-6 text-left text-chip"
 		>
 			<PostArtComponent art={guideline.art} />
@@ -19,6 +18,6 @@ export function GuidelineTileComponent({
 				{guideline.title}
 			</span>
 			<span className="relative text-sm">Read the guide</span>
-		</button>
+		</Link>
 	);
 }

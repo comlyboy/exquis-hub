@@ -20,7 +20,7 @@ export function CheckInListComponent({ checkIns }: { checkIns: ICheckIn[] }) {
 						<a
 							href={checkIn.link}
 							target="_blank"
-							rel="noreferrer"
+							rel="noopener noreferrer nofollow"
 							className="text-link underline"
 						>
 							Evidence link

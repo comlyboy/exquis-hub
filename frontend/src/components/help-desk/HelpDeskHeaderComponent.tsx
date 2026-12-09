@@ -10,6 +10,8 @@ interface IHelpDeskHeaderComponentProps {
 	title: string;
 	actionLabel?: string;
 	onAction?: () => void;
+	/** Where the main action goes, when it only opens another page. */
+	actionTo?: string;
 	/** Extra buttons in the title row, such as Back on a detail page. */
 	children?: ReactNode;
 }

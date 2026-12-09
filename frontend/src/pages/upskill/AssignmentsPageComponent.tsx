@@ -36,7 +36,7 @@ export function AssignmentsPageComponent() {
 						<a
 							href={assignment.link}
 							target="_blank"
-							rel="noreferrer"
+							rel="noopener noreferrer nofollow"
 							className="font-medium text-link hover:underline"
 						>
 							Open the course

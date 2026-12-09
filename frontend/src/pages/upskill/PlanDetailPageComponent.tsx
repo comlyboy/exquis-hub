@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import { controlClassNames } from '@/components/forms/control-class-names';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
@@ -18,7 +19,6 @@ import { useUsersStore } from '@/store/users.store';
 
 /** The owner shapes a draft here; their reporting manager approves it or sends it back. */
 function PlanViewComponent({ plan }: { plan: IPlan }) {
-	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const {
 		checkIns,
@@ -55,11 +55,9 @@ function PlanViewComponent({ plan }: { plan: IPlan }) {
 			<PageHeaderComponent
 				title={isOwner ? 'Your plan' : `${owner?.name ?? ''}'s plan`}
 			>
-				<ButtonComponent
-					onClick={() => navigate(isOwner ? '/upskill/plans' : '/upskill/team')}
-				>
+				<ButtonLinkComponent to={isOwner ? '/upskill/plans' : '/upskill/team'}>
 					Back
-				</ButtonComponent>
+				</ButtonLinkComponent>
 				{isEditable && (
 					<ButtonComponent
 						variant="primary"

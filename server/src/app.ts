@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { type NestExpressApplication } from '@nestjs/platform-express';
 
 import compression from 'compression';
+import { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 
 import {
@@ -44,6 +45,16 @@ export async function bootstrapApplication() {
 
 	application.use(allowedOriginMiddleware);
 	application.use(helmet());
+	// Nothing here is for search engines, whatever the response.
+	application.use(
+		(_request: Request, response: Response, next: NextFunction) => {
+			response.setHeader(
+				'X-Robots-Tag',
+				'noindex, nofollow, noarchive, nosnippet, noimageindex',
+			);
+			next();
+		},
+	);
 	application.use(compression());
 	application.use(defaultRateLimiter);
 	application.use(reqResLogger({ formats: [] }));

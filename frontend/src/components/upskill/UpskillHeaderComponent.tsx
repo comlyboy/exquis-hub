@@ -9,6 +9,8 @@ interface IUpskillHeaderComponentProps {
 	title: string;
 	actionLabel?: string;
 	onAction?: () => void;
+	/** Where the main action goes, when it only opens another page. */
+	actionTo?: string;
 }
 
 /** The title and the sections of Upskill. Team and Assign courses show only to those who may use them. */

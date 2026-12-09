@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { SegmentsComponent } from '@/components/ui/SegmentsComponent';
@@ -36,7 +36,6 @@ function PlanCardComponent({ plan }: { plan: IPlan }) {
 }
 
 export function PlansPageComponent() {
-	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const plans = useUpskillStore((state) => state.plans);
 	const mine = plans.filter((plan) => plan.ownerEmail === currentUser.email);
@@ -46,7 +45,7 @@ export function PlansPageComponent() {
 			<UpskillHeaderComponent
 				title="Plans"
 				actionLabel="Start a new interview"
-				onAction={() => navigate('/upskill/interview')}
+				actionTo="/upskill/interview"
 			/>
 			{groups.map((group) => {
 				const shown = mine.filter((plan) => group.stages.includes(plan.stage));

@@ -1,5 +1,3 @@
-import { useNavigate } from 'react-router';
-
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { GrantListComponent } from '@/components/help-desk/GrantListComponent';
@@ -83,7 +81,6 @@ function OwnServiceFormComponent() {
 }
 
 export function MyAccessPageComponent() {
-	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const canRaise = useCanView([DefinedUserPermissions.ticket.add]);
 	const { tools, grants, ownServices, removeOwnService } = useAccessStore();
@@ -95,7 +92,7 @@ export function MyAccessPageComponent() {
 			<HelpDeskHeaderComponent
 				title="My access"
 				actionLabel={canRaise ? 'Request access' : undefined}
-				onAction={() => navigate('/help-desk?new=access')}
+				actionTo="/help-desk?new=access"
 			/>
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
 				<CardLayoutComponent>

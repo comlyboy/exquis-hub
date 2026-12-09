@@ -1,0 +1,3 @@
+# Private company app. Nothing here is for search engines or other crawlers.
+User-agent: *
+Disallow: /

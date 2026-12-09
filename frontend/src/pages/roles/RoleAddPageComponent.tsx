@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router';
 
-import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RoleFormComponent } from '@/components/users/RoleFormComponent';
@@ -15,9 +15,7 @@ export function RoleAddPageComponent() {
 	return (
 		<div className="mx-auto flex w-full max-w-3xl flex-col gap-7">
 			<PageHeaderComponent title="New role">
-				<ButtonComponent onClick={() => navigate('/users/roles')}>
-					Cancel
-				</ButtonComponent>
+				<ButtonLinkComponent to="/users/roles">Cancel</ButtonLinkComponent>
 			</PageHeaderComponent>
 			<CardLayoutComponent className="w-full">
 				<RoleFormComponent

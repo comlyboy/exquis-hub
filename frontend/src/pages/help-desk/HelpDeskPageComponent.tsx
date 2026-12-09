@@ -51,7 +51,7 @@ export function HelpDeskPageComponent() {
 			<HelpDeskHeaderComponent
 				title="Help desk"
 				actionLabel={canAdd ? 'New ticket' : undefined}
-				onAction={() => setSearchParams({ new: 'task' })}
+				actionTo="/help-desk?new=task"
 			/>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<FilterTabsComponent

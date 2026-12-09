@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { ArticleListComponent } from '@/components/knowledge/ArticleListComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -11,7 +11,6 @@ import { useKnowledgeStore } from '@/store/knowledge.store';
 import { parseClassnames } from '@/utils/parseClassnames';
 
 export function KnowledgePageComponent() {
-	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const session = useSession();
 	const canWrite = useCanView([DefinedUserPermissions.knowledge.add]);
@@ -53,7 +52,7 @@ export function KnowledgePageComponent() {
 			<PageHeaderComponent
 				title="Knowledge"
 				actionLabel={canWrite ? 'New article' : undefined}
-				onAction={() => navigate('/knowledge/new')}
+				actionTo="/knowledge/new"
 			>
 				<SearchBarComponent
 					label="Search articles"
@@ -67,10 +66,9 @@ export function KnowledgePageComponent() {
 				aria-label="Categories"
 				className="flex flex-wrap gap-2.5"
 			>
-				<button
-					type="button"
-					aria-pressed={!category}
-					onClick={() => update({ category: null })}
+				<Link
+					to="/knowledge"
+					aria-current={!category ? 'page' : undefined}
 					className={parseClassnames(
 						'cursor-pointer rounded-full border px-5 py-2.5 font-normal',
 						{
@@ -80,13 +78,12 @@ export function KnowledgePageComponent() {
 					)}
 				>
 					All
-				</button>
+				</Link>
 				{categories.map((item) => (
-					<button
+					<Link
 						key={item.name}
-						type="button"
-						aria-pressed={category === item.name}
-						onClick={() => update({ category: item.name })}
+						to={`/knowledge?category=${encodeURIComponent(item.name)}`}
+						aria-current={category === item.name ? 'page' : undefined}
 						className={parseClassnames(
 							'cursor-pointer rounded-full border px-5 py-2.5 font-normal',
 							{
@@ -97,7 +94,7 @@ export function KnowledgePageComponent() {
 						)}
 					>
 						{item.name}
-					</button>
+					</Link>
 				))}
 			</div>
 
@@ -130,9 +127,8 @@ export function KnowledgePageComponent() {
 							<ul className="flex flex-col divide-y divide-rule">
 								{categories.map((item) => (
 									<li key={item.name}>
-										<button
-											type="button"
-											onClick={() => update({ category: item.name })}
+										<Link
+											to={`/knowledge?category=${encodeURIComponent(item.name)}`}
 											className="flex w-full cursor-pointer flex-col py-3 text-left hover:text-link"
 										>
 											<span className="text-[17px]">{item.name}</span>
@@ -141,7 +137,7 @@ export function KnowledgePageComponent() {
 													{item.description}
 												</span>
 											)}
-										</button>
+										</Link>
 									</li>
 								))}
 							</ul>

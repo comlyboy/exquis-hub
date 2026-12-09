@@ -1,7 +1,8 @@
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 
 import { MarkdownComponent } from '@/components/knowledge/MarkdownComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
@@ -19,7 +20,6 @@ import { useUsersStore } from '@/store/users.store';
 
 export function ArticlePageComponent() {
 	const { articleId } = useParams();
-	const navigate = useNavigate();
 	const session = useSession();
 	const currentUser = useCurrentUser();
 	const canPublish = useCanView([DefinedUserPermissions.knowledge.publish]);
@@ -59,15 +59,11 @@ export function ArticlePageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title={article.title}>
-				<ButtonComponent onClick={() => navigate('/knowledge')}>
-					Back
-				</ButtonComponent>
+				<ButtonLinkComponent to="/knowledge">Back</ButtonLinkComponent>
 				{canEditArticle(article, session) && (
-					<ButtonComponent
-						onClick={() => navigate(`/knowledge/articles/${article.id}/edit`)}
-					>
+					<ButtonLinkComponent to={`/knowledge/articles/${article.id}/edit`}>
 						Edit
-					</ButtonComponent>
+					</ButtonLinkComponent>
 				)}
 				{canPublish && (
 					<ButtonComponent

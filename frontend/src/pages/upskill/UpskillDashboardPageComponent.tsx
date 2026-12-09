@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { SegmentsComponent } from '@/components/ui/SegmentsComponent';
@@ -14,7 +14,6 @@ const actionClasses =
 	'rounded-full border border-rule px-6 py-3 font-medium hover:border-ink';
 
 export function UpskillDashboardPageComponent() {
-	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const { plans, checkIns, toggleMilestone } = useUpskillStore();
 	const mine = checkIns.filter(
@@ -35,9 +34,7 @@ export function UpskillDashboardPageComponent() {
 			<UpskillHeaderComponent
 				title="Upskill"
 				actionLabel={plan ? 'New check-in' : 'Start skill interview'}
-				onAction={() =>
-					navigate(plan ? '/upskill/check-in' : '/upskill/interview')
-				}
+				actionTo={plan ? '/upskill/check-in' : '/upskill/interview'}
 			/>
 			{plan && status ? (
 				<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

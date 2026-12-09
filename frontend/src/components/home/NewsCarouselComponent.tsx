@@ -1,19 +1,13 @@
 import { useState } from 'react';
 
 import { PostArtComponent } from '@/components/home/PostArtComponent';
-import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { ArrowIcon } from '@/components/ui/icons';
 import { type IPost } from '@/data/home';
 import { parseClassnames } from '@/utils/parseClassnames';
 
 /** The featured post. It changes only when asked to, never on a timer. */
-export function PostCarouselComponent({
-	posts,
-	onOpen,
-}: {
-	posts: IPost[];
-	onOpen: (post: IPost) => void;
-}) {
+export function PostCarouselComponent({ posts }: { posts: IPost[] }) {
 	const [index, setIndex] = useState(0);
 	const post = posts[index];
 	if (!post) return null;
@@ -36,9 +30,9 @@ export function PostCarouselComponent({
 			>
 				<h2 className="text-[34px] leading-tight font-normal">{post.title}</h2>
 				<p>{post.summary}</p>
-				<ButtonComponent variant="primary" onClick={() => onOpen(post)}>
+				<ButtonLinkComponent variant="primary" to={`/posts/${post.id}`}>
 					Know more
-				</ButtonComponent>
+				</ButtonLinkComponent>
 			</div>
 			<div className="relative flex items-center justify-between gap-3 px-8 pb-6">
 				<div className="flex gap-2">

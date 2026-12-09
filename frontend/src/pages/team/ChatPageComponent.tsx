@@ -105,10 +105,9 @@ export function ChatPageComponent() {
 							);
 							return (
 								<li key={chat.id}>
-									<button
-										type="button"
-										aria-current={selected?.id === chat.id}
-										onClick={() => open(chat.id)}
+									<Link
+										to={`/team?chat=${chat.id}`}
+										aria-current={selected?.id === chat.id ? 'page' : undefined}
 										className={parseClassnames(
 											'flex w-full cursor-pointer items-center gap-3 rounded-[32px] border px-4 py-3 text-left',
 											{
@@ -141,7 +140,7 @@ export function ChatPageComponent() {
 												{unread}
 											</span>
 										)}
-									</button>
+									</Link>
 								</li>
 							);
 						})}

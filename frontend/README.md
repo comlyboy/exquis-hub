@@ -78,6 +78,20 @@ ticket form suggests articles while the title is typed, and the Home search find
 data in `src/data/knowledge.ts` until the server has article endpoints; the permissions already live on the server.
 Image uploads, version history, review dates and "was this helpful" are not built yet.
 
+## Search engines and navigation
+
+This is a private app, so every search engine signal is off: `index.html` has `noindex, nofollow, noarchive,
+nosnippet, noimageindex` robots tags and no description, Open Graph or Twitter card tags, `public/robots.txt`
+disallows everything, the dev and preview servers send `X-Robots-Tag`, the API sends it on every response, and
+external links carry `nofollow`. **The deployed site must send the same header**: add a response headers policy on the
+CloudFront distribution with `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, so even a
+crawler that ignores the page tags is told.
+
+Going to another page is always a link (`<Link>`, or `ButtonLinkComponent` and the `actionTo` prop of the page
+headers when it should look like a button), never a button that calls `navigate`, so it can be opened in a new tab and
+announces itself as a link. `navigate` is kept only for what happens after an action: signing in or out, saving, creating
+or deleting something, leaving a group, or a session ending.
+
 ## Alerts and form fields
 
 Both follow Workinance. Tell the person something happened with `useAlertStore` (`showSuccess`, `showInfo`,
