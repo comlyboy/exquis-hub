@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { companyEmailDomain } from '@/data/users';
+
 const requiredText = (message: string) =>
 	z.string().trim().min(1, message).max(150, 'Keep it under 150 characters');
 
@@ -40,15 +42,14 @@ export const assetSchema = z.object({
 
 export const inviteSchema = z.object({
 	name: requiredText('Enter their full name'),
-	email: z.email('Enter a valid email address'),
+	email: z
+		.email('Enter a valid email address')
+		.refine(
+			(value) => value.toLowerCase().endsWith(companyEmailDomain),
+			`Use a company address ending in ${companyEmailDomain}`,
+		),
 	department: choice('Choose a department'),
 	roleId: choice('Choose a role'),
-});
-
-export const assignCourseSchema = z.object({
-	course: choice('Choose a course'),
-	audience: choice('Choose who takes it'),
-	dueDate: choice('Choose a due date'),
 });
 
 export type TicketValues = z.infer<typeof ticketSchema>;
@@ -56,7 +57,6 @@ export type LeaveValues = z.infer<typeof leaveSchema>;
 export type ClaimValues = z.infer<typeof claimSchema>;
 export type AssetValues = z.infer<typeof assetSchema>;
 export type InviteValues = z.infer<typeof inviteSchema>;
-export type AssignCourseValues = z.infer<typeof assignCourseSchema>;
 
 export const roleSchema = z.object({
 	name: requiredText('Name the role'),

@@ -5,17 +5,14 @@ import { dummyUsers, type IUser } from '@/data/users';
 interface IUsersStore {
 	users: IUser[];
 	invite: (user: Omit<IUser, 'status'>) => void;
-	setRoles: (email: string, roleIds: string[]) => void;
+	updateUser: (email: string, changes: Partial<Omit<IUser, 'email'>>) => void;
 }
 
 export const useUsersStore = create<IUsersStore>((set) => ({
 	users: dummyUsers,
-	invite: (user) =>
-		set(({ users }) => ({ users: [...users, { ...user, status: 'Invited' }] })),
-	setRoles: (email, roleIds) =>
+	invite: (user) => set(({ users }) => ({ users: [...users, { ...user, status: 'Invited' }] })),
+	updateUser: (email, changes) =>
 		set(({ users }) => ({
-			users: users.map((user) =>
-				user.email === email ? { ...user, roleIds } : user,
-			),
+			users: users.map((user) => (user.email === email ? { ...user, ...changes } : user)),
 		})),
 }));

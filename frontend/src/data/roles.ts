@@ -13,14 +13,14 @@ export interface IRole {
 	isOwner?: boolean;
 }
 
-const { ticket, course, leave, onboarding, expense, asset, user, role } =
+const { ticket, learning, leave, onboarding, expense, asset, user, role } =
 	DefinedUserPermissions;
 
 /** What everyone needs for their own requests. */
 const everyday: UserPermission[] = [
 	ticket.view,
 	ticket.add,
-	course.view,
+	learning.view,
 	leave.view,
 	leave.add,
 	expense.view,
@@ -45,13 +45,13 @@ export const dummyRoles: IRole[] = [
 	{
 		id: 'hr',
 		name: 'HR',
-		description: 'Leave, onboarding and training.',
+		description: 'Leave, onboarding and assigning courses.',
 		permissions: [
 			...everyday,
 			leave.viewAll,
 			leave.approve,
 			onboarding.view,
-			course.assign,
+			learning.assign,
 			user.view,
 		],
 	},
@@ -84,7 +84,7 @@ export const dummyRoles: IRole[] = [
 	{
 		id: 'manager',
 		name: 'Manager',
-		description: 'Decides on leave and expenses.',
+		description: 'Leave, expenses and their team\'s learning plans.',
 		permissions: [
 			...everyday,
 			leave.viewAll,
@@ -92,7 +92,7 @@ export const dummyRoles: IRole[] = [
 			onboarding.view,
 			expense.viewAll,
 			expense.approve,
-			course.assign,
+			learning.approvePlan,
 			user.view,
 			role.view,
 		],

@@ -10,7 +10,12 @@ export const DefinedUserPermissions = {
 		assign: 'ticket:assign',
 		resolve: 'ticket:resolve',
 	},
-	course: { view: 'course:view', assign: 'course:assign' },
+	learning: {
+		view: 'learning:view',
+		approvePlan: 'learning:approve-plan',
+		assign: 'learning:assign',
+		viewAll: 'learning:view-all',
+	},
 	leave: {
 		view: 'leave:view',
 		viewAll: 'leave:view-all',
@@ -32,7 +37,13 @@ export const DefinedUserPermissions = {
 		add: 'asset:add',
 		return: 'asset:return',
 	},
-	user: { view: 'user:view', add: 'user:add', assignRole: 'user:assign-role' },
+	user: {
+		view: 'user:view',
+		add: 'user:add',
+		assignRole: 'user:assign-role',
+		setManager: 'user:set-manager',
+		deactivate: 'user:deactivate',
+	},
 	role: {
 		view: 'role:view',
 		add: 'role:add',
@@ -59,7 +70,7 @@ export interface IPermissionGroup {
 	permissions: { key: UserPermission; label: string; description: string }[];
 }
 
-const { ticket, course, leave, onboarding, expense, asset, user, role } =
+const { ticket, learning, leave, onboarding, expense, asset, user, role } =
 	DefinedUserPermissions;
 const item = (key: UserPermission, label: string, description: string) => ({
 	key,
@@ -84,17 +95,27 @@ export const permissionCatalog: IPermissionGroup[] = [
 		],
 	},
 	{
-		label: 'Courses',
+		label: 'Upskill',
 		permissions: [
 			item(
-				course.view,
-				'Take courses',
-				'Open the course list and work through lessons.',
+				learning.view,
+				'Use Upskill',
+				'Take the skill interview, keep a learning plan, check in and complete assigned courses.',
 			),
 			item(
-				course.assign,
+				learning.approvePlan,
+				"Approve the team's plans",
+				'Follow direct reports and approve or send back their plans.',
+			),
+			item(
+				learning.assign,
 				'Assign courses',
-				'Ask people or teams to take a course.',
+				'Assign courses to anyone and track how they are going.',
+			),
+			item(
+				learning.viewAll,
+				'See all learning',
+				"See everyone's plans and check-ins.",
 			),
 		],
 	},
@@ -175,6 +196,8 @@ export const permissionCatalog: IPermissionGroup[] = [
 				'Give out roles',
 				'Change which roles a person holds.',
 			),
+			item(user.setManager, 'Set reporting managers', 'Choose who each person reports to.'),
+			item(user.deactivate, 'Deactivate accounts', 'Switch an account off and on again.'),
 		],
 	},
 	{
