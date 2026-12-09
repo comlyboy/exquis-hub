@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { ActiveItemsComponent } from '@/components/home/ActiveItemsComponent';
 import { GuidelineTileComponent } from '@/components/home/GuidelineTileComponent';
@@ -10,7 +9,6 @@ import { MyLearningComponent } from '@/components/home/MyLearningComponent';
 import { MyTicketsComponent } from '@/components/home/MyTicketsComponent';
 import { PostCarouselComponent } from '@/components/home/PostCarouselComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
-import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import {
 	dummyEvents,
@@ -24,13 +22,6 @@ import { notifyNotConnected } from '@/lib/not-connected';
 import { useAssetsStore } from '@/store/assets.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useUsersStore } from '@/store/users.store';
-
-/** What the reading dialog shows: a post or a guideline. */
-interface IReading {
-	title: string;
-	body: string;
-	byline: string;
-}
 
 export function HomePageComponent() {
 	const navigate = useNavigate();
@@ -47,20 +38,11 @@ export function HomePageComponent() {
 			users.find((item) => item.email === currentUser.email)?.managerEmail,
 	);
 	const team = users.filter((user) => user.managerEmail === currentUser.email);
-	const [reading, setReading] = useState<IReading | null>(null);
 
 	const readPost = (post: (typeof dummyPosts)[number]) =>
-		setReading({
-			title: post.title,
-			body: post.body,
-			byline: `${post.author}, ${formatDate(post.date)}`,
-		});
+		navigate(`/posts/${post.id}`);
 	const readGuideline = (guideline: (typeof dummyGuidelines)[number]) =>
-		setReading({
-			title: guideline.title,
-			body: guideline.body,
-			byline: guideline.owner,
-		});
+		navigate(`/guidelines/${guideline.id}`);
 
 	return (
 		<>
@@ -106,16 +88,15 @@ export function HomePageComponent() {
 						<ul className="flex flex-col divide-y divide-rule">
 							{dummyPosts.map((post) => (
 								<li key={post.id}>
-									<button
-										type="button"
-										onClick={() => readPost(post)}
+									<Link
+										to={`/posts/${post.id}`}
 										className="flex w-full cursor-pointer flex-col py-3 text-left hover:text-link"
 									>
 										<span className="text-[17px]">{post.title}</span>
 										<span className="text-[13px] text-mute">
 											{post.author} · {formatDate(post.date)}
 										</span>
-									</button>
+									</Link>
 								</li>
 							))}
 						</ul>
@@ -183,15 +164,6 @@ export function HomePageComponent() {
 					</HomeSectionLayoutComponent>
 				</div>
 			</div>
-
-			<DialogLayoutComponent
-				title={reading?.title ?? ''}
-				isOpen={reading !== null}
-				onClose={() => setReading(null)}
-			>
-				<p className="mb-3 text-sm text-mute">{reading?.byline}</p>
-				<p className="leading-relaxed">{reading?.body}</p>
-			</DialogLayoutComponent>
 		</>
 	);
 }

@@ -9,6 +9,7 @@ import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComp
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { EohPageComponent } from '@/pages/eoh/EohPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
+import { GuidelinePageComponent } from '@/pages/GuidelinePageComponent';
 import { AuditLogPageComponent } from '@/pages/help-desk/AuditLogPageComponent';
 import { HelpDeskPageComponent } from '@/pages/help-desk/HelpDeskPageComponent';
 import { ManageAccessPageComponent } from '@/pages/help-desk/ManageAccessPageComponent';
@@ -21,6 +22,7 @@ import { ArticleEditorPageComponent } from '@/pages/knowledge/ArticleEditorPageC
 import { ArticlePageComponent } from '@/pages/knowledge/ArticlePageComponent';
 import { KnowledgePageComponent } from '@/pages/knowledge/KnowledgePageComponent';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
+import { PostPageComponent } from '@/pages/PostPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
 import { RolesPageComponent } from '@/pages/roles/RolesPageComponent';
@@ -78,6 +80,8 @@ export const appRouter = createBrowserRouter([
 		Component: DashboardLayoutComponent,
 		children: [
 			{ index: true, Component: HomePageComponent },
+			{ path: 'posts/:postId', Component: PostPageComponent },
+			{ path: 'guidelines/:guidelineId', Component: GuidelinePageComponent },
 			{
 				path: 'help-desk',
 				loader: requirePermissionLoader([ticket.view]),
