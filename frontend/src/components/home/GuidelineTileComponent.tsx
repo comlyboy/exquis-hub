@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { PostArtComponent } from '@/components/home/PostArtComponent';
+import { ArtworkComponent } from '@/components/home/ArtworkComponent';
 import { type IGuideline } from '@/data/home';
 
 export function GuidelineTileComponent({
@@ -13,7 +13,7 @@ export function GuidelineTileComponent({
 			to={`/guidelines/${guideline.id}`}
 			className="relative flex min-h-38 flex-1 cursor-pointer flex-col justify-end overflow-hidden rounded-[32px] border border-rule p-6 text-left text-chip"
 		>
-			<PostArtComponent art={guideline.art} />
+			<ArtworkComponent art={guideline.art} />
 			<span className="relative text-[22px] leading-tight font-normal">
 				{guideline.title}
 			</span>

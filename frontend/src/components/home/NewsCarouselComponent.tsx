@@ -1,46 +1,49 @@
 import { useState } from 'react';
 
-import { PostArtComponent } from '@/components/home/PostArtComponent';
+import { ArtworkComponent } from '@/components/home/ArtworkComponent';
 import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { ArrowIcon } from '@/components/ui/icons';
-import { type IPost } from '@/data/home';
+import { type INewsItem } from '@/data/news';
 import { parseClassnames } from '@/utils/parseClassnames';
 
-/** The featured post. It changes only when asked to, never on a timer. */
-export function PostCarouselComponent({ posts }: { posts: IPost[] }) {
+/** The featured news. It changes only when asked to, never on a timer. */
+export function NewsCarouselComponent({ news }: { news: INewsItem[] }) {
 	const [index, setIndex] = useState(0);
-	const post = posts[index];
-	if (!post) return null;
+	const story = news[index];
+	if (!story) return null;
 
 	const step = (change: number) =>
-		setIndex((index + change + posts.length) % posts.length);
+		setIndex((index + change + news.length) % news.length);
 	const arrowClasses =
 		'grid size-10 cursor-pointer place-items-center rounded-full bg-chip text-on-chip hover:opacity-85';
 
 	return (
 		<section
 			aria-roledescription="carousel"
-			aria-label="Featured posts"
+			aria-label="Featured news"
 			className="relative flex min-h-80 flex-col justify-end overflow-hidden rounded-[32px] border border-rule text-chip"
 		>
-			<PostArtComponent art={post.art} />
+			<ArtworkComponent art={story.art} />
 			<div
 				aria-live="polite"
 				className="relative flex max-w-md flex-col items-start gap-3 p-8"
 			>
-				<h2 className="text-[34px] leading-tight font-normal">{post.title}</h2>
-				<p>{post.summary}</p>
-				<ButtonLinkComponent variant="primary" to={`/posts/${post.id}`}>
-					Know more
+				<p className="rounded-full bg-chip px-3 py-0.5 text-[12px] font-medium tracking-wide text-on-chip uppercase">
+					{story.category}
+				</p>
+				<h2 className="text-[34px] leading-tight font-normal">{story.title}</h2>
+				<p>{story.summary}</p>
+				<ButtonLinkComponent variant="primary" to={`/news/${story.id}`}>
+					Read the story
 				</ButtonLinkComponent>
 			</div>
 			<div className="relative flex items-center justify-between gap-3 px-8 pb-6">
 				<div className="flex gap-2">
-					{posts.map((item, position) => (
+					{news.map((item, position) => (
 						<button
 							key={item.id}
 							type="button"
-							aria-label={`Show post: ${item.title}`}
+							aria-label={`Show news: ${item.title}`}
 							aria-current={position === index}
 							onClick={() => setIndex(position)}
 							className={parseClassnames(
@@ -56,7 +59,7 @@ export function PostCarouselComponent({ posts }: { posts: IPost[] }) {
 				<div className="flex gap-2">
 					<button
 						type="button"
-						aria-label="Previous post"
+						aria-label="Previous story"
 						onClick={() => step(-1)}
 						className={arrowClasses}
 					>
@@ -64,7 +67,7 @@ export function PostCarouselComponent({ posts }: { posts: IPost[] }) {
 					</button>
 					<button
 						type="button"
-						aria-label="Next post"
+						aria-label="Next story"
 						onClick={() => step(1)}
 						className={arrowClasses}
 					>

@@ -59,6 +59,14 @@ The Help desk follows the "Iris Overview" document and is still named Help desk.
 Discord delivery, calling GitHub and AWS, and keeping the audit log all need the server. Until then they work on the dummy data above. The Iris document's self sign up and email
 verification are not built: accounts are invited by an admin.
 
+## News
+
+The company newsroom at `/news`: announcements and updates, newest first, with the latest story featured and the rest
+as cards, filtered by category (Announcement, Company, People, IT notice, Finance). Each story is its own page at
+`/news/<id>`, written in Markdown. Home shows the latest three in the carousel and the latest five in "Latest news".
+Guidelines are pages too, at `/guidelines/<id>`. Stories are dummy data in `src/data/news.ts`; nobody can write one
+yet, which needs a news editor like the Knowledge one and server endpoints.
+
 ## Team
 
 Where colleagues collaborate, apart from the work queue of the Help desk. **Chat** (`/team`): one to one and groups

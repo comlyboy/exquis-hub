@@ -73,6 +73,13 @@ export const BookIcon = createIcon(
 export const ChatIcon = createIcon(
 	<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z" />,
 );
+export const NewsIcon = createIcon(
+	<>
+		<path d="M4 5h12v14H6a2 2 0 0 1-2-2z" />
+		<path d="M16 9h4v8a2 2 0 0 1-2 2h-2" />
+		<path d="M7 9h6M7 12h6M7 15h4" />
+	</>,
+);
 export const MailIcon = createIcon(
 	<>
 		<rect x="3" y="5" width="18" height="14" rx="3" />

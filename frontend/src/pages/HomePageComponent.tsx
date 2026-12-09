@@ -7,22 +7,21 @@ import { HomeListComponent } from '@/components/home/HomeListComponent';
 import { HomeSectionLayoutComponent } from '@/components/home/HomeSectionLayoutComponent';
 import { MyLearningComponent } from '@/components/home/MyLearningComponent';
 import { MyTicketsComponent } from '@/components/home/MyTicketsComponent';
-import { PostCarouselComponent } from '@/components/home/PostCarouselComponent';
+import { NewsCarouselComponent } from '@/components/home/NewsCarouselComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import {
-	dummyEvents,
-	dummyGuidelines,
-	dummyOutToday,
-	dummyPosts,
-} from '@/data/home';
+import { dummyEvents, dummyGuidelines, dummyOutToday } from '@/data/home';
+import { dummyNews } from '@/data/news';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { formatDate } from '@/lib/format';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { useAssetsStore } from '@/store/assets.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useUsersStore } from '@/store/users.store';
+
+/** Newest first, so Home always leads with the latest. */
+const latestNews = [...dummyNews].sort((a, b) => b.date.localeCompare(a.date));
 
 export function HomePageComponent() {
 	const currentUser = useCurrentUser();
@@ -57,7 +56,7 @@ export function HomePageComponent() {
 			</PageHeaderComponent>
 
 			<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-				<PostCarouselComponent posts={dummyPosts} />
+				<NewsCarouselComponent news={latestNews.slice(0, 3)} />
 				<div className="flex flex-col gap-5">
 					{dummyGuidelines.slice(0, 2).map((guideline) => (
 						<GuidelineTileComponent key={guideline.id} guideline={guideline} />
@@ -70,17 +69,17 @@ export function HomePageComponent() {
 					<HelpSearchComponent guidelines={dummyGuidelines} />
 					{canSeeTickets && <MyTicketsComponent />}
 					<MyLearningComponent />
-					<HomeSectionLayoutComponent title="Latest posts">
+					<HomeSectionLayoutComponent title="Latest news" to="/news">
 						<ul className="flex flex-col divide-y divide-rule">
-							{dummyPosts.map((post) => (
-								<li key={post.id}>
+							{latestNews.slice(0, 5).map((story) => (
+								<li key={story.id}>
 									<Link
-										to={`/posts/${post.id}`}
+										to={`/news/${story.id}`}
 										className="flex w-full cursor-pointer flex-col py-3 text-left hover:text-link"
 									>
-										<span className="text-[17px]">{post.title}</span>
+										<span className="text-[17px]">{story.title}</span>
 										<span className="text-[13px] text-mute">
-											{post.author} · {formatDate(post.date)}
+											{story.author} · {formatDate(story.date)}
 										</span>
 									</Link>
 								</li>

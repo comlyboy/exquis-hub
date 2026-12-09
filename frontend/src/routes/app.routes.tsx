@@ -21,8 +21,9 @@ import { HrPageComponent } from '@/pages/hr/HrPageComponent';
 import { ArticleEditorPageComponent } from '@/pages/knowledge/ArticleEditorPageComponent';
 import { ArticlePageComponent } from '@/pages/knowledge/ArticlePageComponent';
 import { KnowledgePageComponent } from '@/pages/knowledge/KnowledgePageComponent';
+import { NewsItemPageComponent } from '@/pages/news/NewsItemPageComponent';
+import { NewsPageComponent } from '@/pages/news/NewsPageComponent';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
-import { PostPageComponent } from '@/pages/PostPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
 import { RolesPageComponent } from '@/pages/roles/RolesPageComponent';
@@ -80,7 +81,8 @@ export const appRouter = createBrowserRouter([
 		Component: DashboardLayoutComponent,
 		children: [
 			{ index: true, Component: HomePageComponent },
-			{ path: 'posts/:postId', Component: PostPageComponent },
+			{ path: 'news', Component: NewsPageComponent },
+			{ path: 'news/:newsId', Component: NewsItemPageComponent },
 			{ path: 'guidelines/:guidelineId', Component: GuidelinePageComponent },
 			{
 				path: 'help-desk',

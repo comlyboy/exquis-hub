@@ -1,7 +1,7 @@
 import { type ArtName } from '@/data/home';
 
-/** Drawn stand-ins for post photographs. Swap for real images when there are some. */
-export function PostArtComponent({ art }: { art: ArtName }) {
+/** Drawn stand-ins for news and guideline photographs. Swap for real images when there are some. */
+export function ArtworkComponent({ art }: { art: ArtName }) {
 	return (
 		<svg
 			aria-hidden="true"

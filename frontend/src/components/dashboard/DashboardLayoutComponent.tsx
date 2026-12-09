@@ -14,7 +14,7 @@ import { shimmerFor } from '@/lib/shimmer';
 import { hasPermission, useSession } from '@/store/auth.store';
 import { parseClassnames } from '@/utils/parseClassnames';
 
-/** Pill navigation on wide screens, a drawer on smaller ones. */
+/** Pill navigation on wide screens (1280px and up, where all the modules fit), a drawer on smaller ones. */
 export function DashboardLayoutComponent() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const { pathname } = useLocation();
@@ -34,7 +34,7 @@ export function DashboardLayoutComponent() {
 			</a>
 			<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5">
 				<div className="flex items-center gap-3">
-					<span className="lg:hidden">
+					<span className="xl:hidden">
 						<IconButtonComponent
 							label="Open menu"
 							icon={MenuIcon}
@@ -45,7 +45,7 @@ export function DashboardLayoutComponent() {
 						<BrandWordmarkComponent />
 					</Link>
 				</div>
-				<nav aria-label="Main" className="hidden gap-0.5 lg:flex xl:gap-1">
+				<nav aria-label="Main" className="hidden gap-0.5 xl:flex 2xl:gap-1">
 					{visibleNavigation.map(({ label, to }) => (
 						<NavLink
 							key={to}
@@ -53,7 +53,7 @@ export function DashboardLayoutComponent() {
 							end={to === '/'}
 							className={({ isActive }) =>
 								parseClassnames(
-									'rounded-full px-3 py-2.5 whitespace-nowrap xl:px-5',
+									'rounded-full px-2.5 py-2.5 whitespace-nowrap 2xl:px-4',
 									{
 										'bg-invert font-medium text-on-invert': isActive,
 										'hover:bg-rule/60': !isActive,

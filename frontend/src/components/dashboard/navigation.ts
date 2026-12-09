@@ -9,6 +9,7 @@ import {
 	FileIcon,
 	HelpDeskIcon,
 	HomeIcon,
+	NewsIcon,
 	PeopleIcon,
 	ShieldIcon,
 	type IIconProps,
@@ -29,6 +30,7 @@ export interface INavigationItem {
 /** The app's modules. A new one is an entry here and a route. */
 export const navigation: INavigationItem[] = [
 	{ label: 'Home', to: '/', icon: HomeIcon },
+	{ label: 'News', to: '/news', icon: NewsIcon },
 	{
 		label: 'Help desk',
 		to: '/help-desk',

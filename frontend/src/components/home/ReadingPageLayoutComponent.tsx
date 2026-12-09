@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { PostArtComponent } from '@/components/home/PostArtComponent';
+import { ArtworkComponent } from '@/components/home/ArtworkComponent';
 import { MarkdownComponent } from '@/components/knowledge/MarkdownComponent';
 import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -10,6 +10,10 @@ import { type ArtName } from '@/data/home';
 
 interface IReadingPageLayoutComponentProps {
 	title: string;
+	/** Where Back goes. */
+	backTo: string;
+	/** A small label above the text, such as the news category. */
+	kicker?: string;
 	/** Who wrote it and when, under the title. */
 	byline: string;
 	art: ArtName;
@@ -20,9 +24,11 @@ interface IReadingPageLayoutComponentProps {
 	children?: ReactNode;
 }
 
-/** A post or a guideline as a page of its own: a banner, the text, and other items to read next. */
+/** A news story or a guideline as a page of its own: a banner, the text, and other items to read next. */
 export function ReadingPageLayoutComponent({
 	title,
+	backTo,
+	kicker,
 	byline,
 	art,
 	body,
@@ -32,7 +38,7 @@ export function ReadingPageLayoutComponent({
 	return (
 		<>
 			<PageHeaderComponent title={title}>
-				<ButtonLinkComponent to="/">Back</ButtonLinkComponent>
+				<ButtonLinkComponent to={backTo}>Back</ButtonLinkComponent>
 			</PageHeaderComponent>
 			<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 				<div className="flex min-w-0 flex-col gap-5">
@@ -41,10 +47,17 @@ export function ReadingPageLayoutComponent({
 						aria-label={title}
 						className="relative h-56 overflow-hidden rounded-[32px] border border-rule"
 					>
-						<PostArtComponent art={art} />
+						<ArtworkComponent art={art} />
 					</div>
 					<CardLayoutComponent>
-						<p className="text-sm text-mute">{byline}</p>
+						<p className="text-sm text-mute">
+							{kicker && (
+								<span className="mr-2 rounded-full border border-rule px-3 py-0.5 text-[12px] tracking-wide text-ink uppercase">
+									{kicker}
+								</span>
+							)}
+							{byline}
+						</p>
 						<MarkdownComponent>{body}</MarkdownComponent>
 					</CardLayoutComponent>
 				</div>

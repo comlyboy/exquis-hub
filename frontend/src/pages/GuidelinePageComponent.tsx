@@ -27,6 +27,7 @@ export function GuidelinePageComponent() {
 	return (
 		<ReadingPageLayoutComponent
 			title={guideline.title}
+			backTo="/"
 			byline={`Guideline from ${guideline.owner}`}
 			art={guideline.art}
 			body={guideline.body}
