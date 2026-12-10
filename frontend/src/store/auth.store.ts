@@ -1,64 +1,182 @@
 import { create } from 'zustand';
 
 import {
+	ApiError,
 	listenToSession,
 	loadSavedTokens,
 	refreshTokens,
 	setTokens,
 	type IApiUser,
 } from '@/api/api-client';
-import { authApi } from '@/api/auth.api';
+import { authApi, type ISignInAnswer } from '@/api/auth.api';
 import {
 	DefinedUserPermissionsArray,
 	type UserPermission,
 } from '@/data/permissions';
+import { useAlertStore } from '@/store/alert.store';
 import { applyThemeForUser } from '@/store/theme.store';
 
 interface IAuthStore {
 	/** True while someone is signed in. Set from the server's answer, never assumed. */
 	isAuthenticated: boolean;
 	session: ISession | null;
-	/** Throws an `ApiError` with the server's message when the sign-in is refused. */
-	signIn: (email: string, password: string) => Promise<void>;
-	/** Finishes setting up the company: the emailed code activates the owner and signs them in. */
-	verifyEmail: (email: string, verificationCode: string) => Promise<void>;
+	/**
+	 * Signs in. Failures are shown to the person as an alert, so this never throws: `unverified` means the owner has
+	 * not yet entered the emailed code, and the page should send them to verify.
+	 */
+	signIn: (
+		email: string,
+		password: string,
+	) => Promise<'signedIn' | 'unverified' | 'failed'>;
+	/** Sets up the company: the owner's account, pending the code emailed to them. Resolves false when refused. */
+	register: (values: {
+		name: string;
+		email: string;
+		password: string;
+		companyName: string;
+	}) => Promise<boolean>;
+	/** The emailed code activates the owner and signs them in. Resolves false when refused. */
+	verifyEmail: (email: string, verificationCode: string) => Promise<boolean>;
+	/** Asks for a new verification code. Resolves false when refused. */
+	resendVerification: (email: string) => Promise<boolean>;
+	/** Emails a reset code. Also how an invited person gets the code to set a first password. */
+	requestPasswordReset: (email: string) => Promise<boolean>;
+	resetPassword: (values: {
+		email: string;
+		verificationCode: string;
+		password: string;
+	}) => Promise<boolean>;
+	/** Needs the current password. Other devices are signed out; this one carries on with fresh tokens. */
+	changePassword: (
+		currentPassword: string,
+		newPassword: string,
+	) => Promise<boolean>;
 	signOut: () => Promise<void>;
 	/** Used when the server sends back the person afresh, such as after a refresh. */
 	setSessionFromUser: (user: IApiUser) => void;
 }
 
-export const useAuthStore = create<IAuthStore>((set) => ({
-	isAuthenticated: false,
-	session: null,
-	signIn: async (email, password) => {
-		const { data } = await authApi.signIn(email, password);
-		await setTokens({ token: data!.token, refreshToken: data!.refreshToken });
-		set({ isAuthenticated: true, session: buildSession(data!.user) });
-		void applyThemeForUser(data!.user.email);
-	},
-	verifyEmail: async (email, verificationCode) => {
-		const { data } = await authApi.verifyEmail(email, verificationCode);
-		await setTokens({ token: data!.token, refreshToken: data!.refreshToken });
-		set({ isAuthenticated: true, session: buildSession(data!.user) });
-		void applyThemeForUser(data!.user.email);
-	},
-	signOut: async () => {
-		const savedTokens = await loadSavedTokens();
-		// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
-		// it runs in the background and a slow or failed answer never keeps the person on the page.
-		set({ isAuthenticated: false, session: null });
-		await setTokens(null);
-		if (savedTokens) {
-			void authApi
-				.signOut(savedTokens.refreshToken)
-				.catch((error) => console.warn('Sign out not recorded', error));
-		}
-	},
-	setSessionFromUser: (user) => {
-		set({ isAuthenticated: true, session: buildSession(user) });
-		void applyThemeForUser(user.email);
-	},
-}));
+export const useAuthStore = create<IAuthStore>((set) => {
+	/** Keeps the tokens and makes the answer's person the signed-in one. */
+	async function startSession(answer: ISignInAnswer) {
+		await setTokens({ token: answer.token, refreshToken: answer.refreshToken });
+		set({ isAuthenticated: true, session: buildSession(answer.user) });
+		void applyThemeForUser(answer.user.email);
+	}
+
+	return {
+		isAuthenticated: false,
+		session: null,
+		signIn: async (email, password) => {
+			try {
+				const { data } = await authApi.signIn(email, password);
+				await startSession(data!);
+				return 'signedIn';
+			} catch (error) {
+				if (
+					error instanceof ApiError &&
+					error.statusCode === 403 &&
+					error.message.startsWith('Verify your email first')
+				) {
+					return 'unverified';
+				}
+				useAlertStore.getState().showError(error, 'Could not sign in.');
+				return 'failed';
+			}
+		},
+		register: async (values) => {
+			try {
+				await authApi.register(values);
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not set up the company.');
+				return false;
+			}
+		},
+		verifyEmail: async (email, verificationCode) => {
+			try {
+				const { data } = await authApi.verifyEmail(email, verificationCode);
+				await startSession(data!);
+				return true;
+			} catch (error) {
+				useAlertStore.getState().showError(error, 'Could not verify the code.');
+				return false;
+			}
+		},
+		resendVerification: async (email) => {
+			try {
+				await authApi.resendVerification(email);
+				useAlertStore.getState().showSuccess('A new code is on its way');
+				return true;
+			} catch (error) {
+				useAlertStore.getState().showError(error, 'Could not send a code.');
+				return false;
+			}
+		},
+		requestPasswordReset: async (email) => {
+			try {
+				await authApi.forgotPassword(email);
+				return true;
+			} catch (error) {
+				useAlertStore.getState().showError(error, 'Could not send a code.');
+				return false;
+			}
+		},
+		resetPassword: async (values) => {
+			try {
+				await authApi.resetPassword(values);
+				useAlertStore
+					.getState()
+					.showSuccess('Password set. Sign in with it now.');
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not set the password.');
+				return false;
+			}
+		},
+		changePassword: async (currentPassword, newPassword) => {
+			try {
+				const { data } = await authApi.changePassword(
+					currentPassword,
+					newPassword,
+				);
+				await setTokens({
+					token: data!.token,
+					refreshToken: data!.refreshToken,
+				});
+				useAlertStore
+					.getState()
+					.showSuccess('Password changed. Other devices are signed out.');
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not change the password.');
+				return false;
+			}
+		},
+		signOut: async () => {
+			const savedTokens = await loadSavedTokens();
+			// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
+			// it runs in the background and a slow or failed answer never keeps the person on the page.
+			set({ isAuthenticated: false, session: null });
+			await setTokens(null);
+			if (savedTokens) {
+				void authApi
+					.signOut(savedTokens.refreshToken)
+					.catch((error) => console.warn('Sign out not recorded', error));
+			}
+		},
+		setSessionFromUser: (user) => {
+			set({ isAuthenticated: true, session: buildSession(user) });
+			void applyThemeForUser(user.email);
+		},
+	};
+});
 
 // A refresh keeps the session in step with the server: a role edited elsewhere reaches this tab here.
 listenToSession({

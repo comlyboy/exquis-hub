@@ -1,7 +1,3 @@
-import { useState } from 'react';
-
-import { ApiError, setTokens } from '@/api/api-client';
-import { authApi } from '@/api/auth.api';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -9,12 +5,12 @@ import {
 	changePasswordSchema,
 	type ChangePasswordValues,
 } from '@/schemas/auth.schema';
-import { useAlertStore } from '@/store/alert.store';
+import { useAuthStore } from '@/store/auth.store';
 import { initUseForm } from '@/utils/initUseForm';
 
 /** Needs the current password. Every other device is signed out; this one carries on with fresh tokens. */
 export function ChangePasswordComponent() {
-	const [errorMessage, setErrorMessage] = useState('');
+	const changePassword = useAuthStore((state) => state.changePassword);
 	const { control, handleSubmit, formState, reset } =
 		initUseForm<ChangePasswordValues>({
 			formSchema: changePasswordSchema,
@@ -31,27 +27,7 @@ export function ChangePasswordComponent() {
 			<form
 				noValidate
 				onSubmit={handleSubmit(async ({ currentPassword, newPassword }) => {
-					setErrorMessage('');
-					try {
-						const { data } = await authApi.changePassword(
-							currentPassword,
-							newPassword,
-						);
-						await setTokens({
-							token: data!.token,
-							refreshToken: data!.refreshToken,
-						});
-						useAlertStore
-							.getState()
-							.showSuccess('Password changed. Other devices are signed out.');
-						reset();
-					} catch (error) {
-						setErrorMessage(
-							error instanceof ApiError
-								? error.message
-								: 'Could not change the password.',
-						);
-					}
+					if (await changePassword(currentPassword, newPassword)) reset();
 				})}
 			>
 				<FormTextInputComponent
@@ -75,11 +51,6 @@ export function ChangePasswordComponent() {
 					type="password"
 					autoComplete="new-password"
 				/>
-				{errorMessage && (
-					<p role="alert" className="mb-3 px-2 text-sm text-danger">
-						{errorMessage}
-					</p>
-				)}
 				<SubmitButtonComponent
 					textContent="Change password"
 					isDisabled={!formState.isValid || formState.isSubmitting}

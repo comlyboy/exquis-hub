@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { ApiError } from '@/api/api-client';
-import { authApi } from '@/api/auth.api';
 import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -12,20 +10,17 @@ import {
 	type ForgotPasswordValues,
 	type ResetPasswordValues,
 } from '@/schemas/auth.schema';
-import { useAlertStore } from '@/store/alert.store';
+import { useAuthStore } from '@/store/auth.store';
 import { initUseForm } from '@/utils/initUseForm';
-
-const messageOf = (error: unknown) =>
-	error instanceof ApiError
-		? error.message
-		: 'Something went wrong. Try again.';
 
 function RequestCodeFormComponent({
 	onSent,
 }: {
 	onSent: (email: string) => void;
 }) {
-	const [errorMessage, setErrorMessage] = useState('');
+	const requestPasswordReset = useAuthStore(
+		(state) => state.requestPasswordReset,
+	);
 	const { control, handleSubmit, formState } =
 		initUseForm<ForgotPasswordValues>({
 			formSchema: forgotPasswordSchema,
@@ -36,13 +31,7 @@ function RequestCodeFormComponent({
 		<form
 			noValidate
 			onSubmit={handleSubmit(async ({ email }) => {
-				setErrorMessage('');
-				try {
-					await authApi.forgotPassword(email);
-					onSent(email);
-				} catch (error) {
-					setErrorMessage(messageOf(error));
-				}
+				if (await requestPasswordReset(email)) onSent(email);
 			})}
 		>
 			<FormTextInputComponent
@@ -52,11 +41,6 @@ function RequestCodeFormComponent({
 				type="email"
 				autoComplete="username"
 			/>
-			{errorMessage && (
-				<p role="alert" className="mb-3 px-2 text-sm text-danger">
-					{errorMessage}
-				</p>
-			)}
 			<SubmitButtonComponent
 				textContent={formState.isSubmitting ? 'Sending' : 'Send code'}
 				isDisabled={!formState.isValid || formState.isSubmitting}
@@ -67,7 +51,7 @@ function RequestCodeFormComponent({
 
 function NewPasswordFormComponent({ email }: { email: string }) {
 	const navigate = useNavigate();
-	const [errorMessage, setErrorMessage] = useState('');
+	const resetPassword = useAuthStore((state) => state.resetPassword);
 	const { control, handleSubmit, formState } = initUseForm<ResetPasswordValues>(
 		{
 			formSchema: resetPasswordSchema,
@@ -83,15 +67,8 @@ function NewPasswordFormComponent({ email }: { email: string }) {
 		<form
 			noValidate
 			onSubmit={handleSubmit(async ({ verificationCode, password }) => {
-				setErrorMessage('');
-				try {
-					await authApi.resetPassword({ email, verificationCode, password });
-					useAlertStore
-						.getState()
-						.showSuccess('Password set. Sign in with it now.');
-					navigate('/login');
-				} catch (error) {
-					setErrorMessage(messageOf(error));
+				if (await resetPassword({ email, verificationCode, password })) {
+					void navigate('/login');
 				}
 			})}
 		>
@@ -115,11 +92,6 @@ function NewPasswordFormComponent({ email }: { email: string }) {
 				type="password"
 				autoComplete="new-password"
 			/>
-			{errorMessage && (
-				<p role="alert" className="mb-3 px-2 text-sm text-danger">
-					{errorMessage}
-				</p>
-			)}
 			<SubmitButtonComponent
 				textContent={formState.isSubmitting ? 'Saving' : 'Set password'}
 				isDisabled={!formState.isValid || formState.isSubmitting}

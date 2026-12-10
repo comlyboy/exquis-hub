@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { ApiError } from '@/api/api-client';
 import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -12,7 +10,6 @@ import { initUseForm } from '@/utils/initUseForm';
 export function LoginPageComponent() {
 	const navigate = useNavigate();
 	const signIn = useAuthStore((state) => state.signIn);
-	const [errorMessage, setErrorMessage] = useState('');
 	const { control, handleSubmit, formState } = initUseForm<LoginValues>({
 		formSchema: loginSchema,
 		defaultValues: { email: '', password: '' },
@@ -26,23 +23,11 @@ export function LoginPageComponent() {
 			<form
 				noValidate
 				onSubmit={handleSubmit(async ({ email, password }) => {
-					setErrorMessage('');
-					try {
-						await signIn(email, password);
-						navigate('/');
-					} catch (error) {
-						// The owner who registered but never entered the emailed code goes on to do it.
-						if (
-							error instanceof ApiError &&
-							error.statusCode === 403 &&
-							error.message.startsWith('Verify your email first')
-						) {
-							void navigate(`/verify-email?email=${encodeURIComponent(email)}`);
-							return;
-						}
-						setErrorMessage(
-							error instanceof ApiError ? error.message : 'Could not sign in.',
-						);
+					const result = await signIn(email, password);
+					if (result === 'signedIn') void navigate('/');
+					// The owner who registered but never entered the emailed code goes on to do it.
+					if (result === 'unverified') {
+						void navigate(`/verify-email?email=${encodeURIComponent(email)}`);
 					}
 				})}
 			>
@@ -60,11 +45,6 @@ export function LoginPageComponent() {
 					type="password"
 					autoComplete="current-password"
 				/>
-				{errorMessage && (
-					<p role="alert" className="mb-3 px-2 text-sm text-danger">
-						{errorMessage}
-					</p>
-				)}
 				<SubmitButtonComponent
 					textContent={formState.isSubmitting ? 'Signing in' : 'Sign in'}
 					isDisabled={!formState.isValid || formState.isSubmitting}

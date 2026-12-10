@@ -2,8 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 
-import { ApiError } from '@/api/api-client';
-import { authApi } from '@/api/auth.api';
 import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -13,6 +11,7 @@ import {
 	registerSchema,
 	type RegisterValues,
 } from '@/schemas/auth.schema';
+import { useAuthStore } from '@/store/auth.store';
 import { initUseForm } from '@/utils/initUseForm';
 
 const steps = [
@@ -30,7 +29,7 @@ const steps = [
 export function RegisterPageComponent() {
 	const navigate = useNavigate();
 	const [stepIndex, setStepIndex] = useState(0);
-	const [errorMessage, setErrorMessage] = useState('');
+	const register = useAuthStore((state) => state.register);
 	const { control, handleSubmit, trigger, formState } =
 		initUseForm<RegisterValues>({
 			formSchema: registerSchema,
@@ -48,14 +47,8 @@ export function RegisterPageComponent() {
 	};
 
 	const handleCompanyStep = handleSubmit(async (values) => {
-		setErrorMessage('');
-		try {
-			await authApi.register(values);
+		if (await register(values)) {
 			void navigate(`/verify-email?email=${encodeURIComponent(values.email)}`);
-		} catch (error) {
-			setErrorMessage(
-				error instanceof ApiError ? error.message : 'Could not set up.',
-			);
 		}
 	});
 
@@ -99,11 +92,6 @@ export function RegisterPageComponent() {
 						label="Company name"
 						autoComplete="organization"
 					/>
-					{errorMessage && (
-						<p role="alert" className="mb-3 px-2 text-sm text-danger">
-							{errorMessage}
-						</p>
-					)}
 					<SubmitButtonComponent
 						textContent={formState.isSubmitting ? 'Creating' : 'Create company'}
 						isDisabled={!isCompanyStepValid || formState.isSubmitting}

@@ -5,19 +5,12 @@ type AlertType = 'success' | 'error' | 'info';
 
 const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
-interface IErrorLike {
-	message?: unknown;
-}
-
 interface IAlertStore {
 	show: (message: string, type?: AlertType) => void;
 	showSuccess: (message: string) => void;
 	showInfo: (message: string) => void;
 	/** Takes the error itself (its `message` is shown) or the message, with a fallback for anything else. */
-	showError: (
-		error: IErrorLike | string | null | undefined,
-		fallback?: string,
-	) => void;
+	showError: (error: unknown, fallback?: string) => void;
 }
 
 function showToast(message: string, type: AlertType) {
@@ -35,11 +28,12 @@ export const useAlertStore = create<IAlertStore>((_set, get) => ({
 	showSuccess: (message) => get().show(message, 'success'),
 	showInfo: (message) => get().show(message, 'info'),
 	showError: (error, fallback = DEFAULT_ERROR_MESSAGE) => {
+		const errorMessage = (error as { message?: unknown } | null)?.message;
 		const message =
 			typeof error === 'string'
 				? error
-				: typeof error?.message === 'string'
-					? error.message
+				: typeof errorMessage === 'string'
+					? errorMessage
 					: fallback;
 		get().show(message, 'error');
 	},
