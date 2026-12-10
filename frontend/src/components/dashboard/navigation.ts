@@ -83,7 +83,7 @@ export const navigation: INavigationItem[] = [
 		requiredPermissions: [DefinedUserPermissions.asset.view],
 	},
 	{
-		label: 'Users and roles',
+		label: 'Users',
 		to: '/users',
 		icon: ShieldIcon,
 		requiredPermissions: [

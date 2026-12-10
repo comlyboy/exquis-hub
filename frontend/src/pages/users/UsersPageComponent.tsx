@@ -57,7 +57,7 @@ export function UsersPageComponent() {
 	return (
 		<>
 			<PageHeaderComponent
-				title="Users and roles"
+				title="Users"
 				actionLabel={canInvite ? 'Invite person' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>

@@ -14,7 +14,7 @@ export function UsersTabsComponent() {
 	].filter((tab) => tab.isShown);
 
 	return (
-		<nav aria-label="Users and roles" className="flex gap-2.5">
+		<nav aria-label="Users" className="flex gap-2.5">
 			{tabs.map((tab) => (
 				<NavLink
 					key={tab.to}

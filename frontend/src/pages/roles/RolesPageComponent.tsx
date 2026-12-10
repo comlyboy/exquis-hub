@@ -20,7 +20,7 @@ export function RolesPageComponent() {
 	return (
 		<>
 			<PageHeaderComponent
-				title="Users and roles"
+				title="Users"
 				actionLabel={canAdd ? 'New role' : undefined}
 				actionTo="/users/roles/add"
 			/>
