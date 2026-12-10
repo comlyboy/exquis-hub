@@ -7,11 +7,8 @@ import {
 } from '@nestjs/common';
 
 import { MailService } from '../../common/mail/mail.service.js';
-import { defaultRoles, ResponseMessageEnum } from '../../constant/index.js';
-import { BusinessesDaoService } from '../../daos/businesses-dao.service.js';
-import { RolesDaoService } from '../../daos/roles-dao.service.js';
+import { ResponseMessageEnum } from '../../constant/index.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
-import { parseBusinessId } from '../../helper/business-key.js';
 import { apiResult } from '../../utils/api-result.js';
 import { hashWithBcrypt, validateHashWithBcrypt } from '../../utils/bcrypt.js';
 import { generateRandomId } from '../../utils/id.js';
@@ -30,9 +27,6 @@ import {
 } from './dto/auth.dto.js';
 import { AuthHelper } from './helper/auth.helper.js';
 
-/** The role the business owner gets: every permission, and it cannot be changed. */
-const ownerRoleId = 'super-admin';
-
 /** Checked against when the email is unknown, so an unknown email takes as long to refuse as a wrong password. */
 let decoyHash: Promise<string> | undefined;
 const getDecoyHash = () => (decoyHash ??= hashWithBcrypt('decoy-password-1'));
@@ -43,45 +37,31 @@ export class AuthService {
 		private readonly authHelper: AuthHelper,
 		private readonly mailService: MailService,
 		private readonly usersDao: UsersDaoService,
-		private readonly rolesDao: RolesDaoService,
-		private readonly businessesDao: BusinessesDaoService,
 	) {}
 
 	/**
-	 * An owner registers and names their business: a new business and its owner, pending the code emailed to them.
-	 * Every owner gets a business of their own. An email already waiting for verification is replaced (a mistyped
-	 * address or an abandoned attempt), together with the business it had made; any other known email is refused.
+	 * An owner registers: an account pending the code emailed to them. The business comes next, once they have
+	 * verified and signed in. An email already waiting for verification is replaced (a mistyped address or an
+	 * abandoned attempt); any other known email is refused.
 	 */
-	async registerOwner({
-		name,
-		email,
-		password,
-		businessName,
-	}: RegisterOwnerDto) {
+	async registerOwner({ name, email, password }: RegisterOwnerDto) {
 		const existing = await this.usersDao.getByEmail(email);
 		if (existing && existing.status !== UserStatusEnum.PENDING_VERIFICATION) {
 			throw new ConflictException(
 				'Someone with that email already has an account.',
 			);
 		}
-		if (existing) {
-			await this.usersDao.deleteOne(existing.id);
-			await this.businessesDao.deleteOne(parseBusinessId(existing.businessId));
-		}
+		if (existing) await this.usersDao.deleteOne(existing.id);
 
-		const business = await this.businessesDao.create({
-			name: businessName,
-			ownerEmail: email,
-		});
 		const { code, token } = await this.generateCode();
 		const now = new Date().toISOString();
-		const owner = await this.usersDao.create(business.id, {
+		const owner = await this.usersDao.createWithoutBusiness({
 			entityName: 'user',
 			email,
 			name,
 			department: 'Management',
 			jobTitle: 'Owner',
-			roleIds: [ownerRoleId],
+			roleIds: [],
 			status: UserStatusEnum.PENDING_VERIFICATION,
 			statusHistory: [
 				{
@@ -114,8 +94,6 @@ export class AuthService {
 			...this.activation(user, 'Verified their email. Account is now active.'),
 			verificationCode: null,
 		});
-		// The business gets its roles once its owner is real, so an abandoned registration leaves nothing behind.
-		await this.ensureDefaultRoles(parseBusinessId(user.businessId));
 		const verified = (await this.usersDao.getById(user.id)) as IUser;
 		const { token, refreshToken } =
 			await this.authHelper.generateSessionTokens(verified);
@@ -246,23 +224,6 @@ export class AuthService {
 			message: 'Password changed!',
 			data: { token, refreshToken },
 		});
-	}
-
-	/** The default roles are defined in code. A new business has none, so each gets its own copy. */
-	private async ensureDefaultRoles(businessId: string) {
-		const existing = new Set(
-			(
-				await this.rolesDao.getManyByIds(
-					businessId,
-					defaultRoles.map((role) => role.id),
-				)
-			).map((role) => role.id),
-		);
-		for (const role of defaultRoles) {
-			if (!existing.has(role.id)) {
-				await this.rolesDao.create(businessId, role);
-			}
-		}
 	}
 
 	private activation(

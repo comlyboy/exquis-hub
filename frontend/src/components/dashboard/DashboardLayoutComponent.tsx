@@ -32,7 +32,7 @@ export function DashboardLayoutComponent() {
 				Skip to content
 			</a>
 
-			<aside className="hidden w-[184px] shrink-0 p-3 pr-0 lg:block">
+			<aside className="hidden w-46 shrink-0 p-3 pr-0 lg:block">
 				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
 					<Link to="/" className="px-3 pt-1.5">
 						<BrandWordmarkComponent className="text-[19px]" />
@@ -58,7 +58,7 @@ export function DashboardLayoutComponent() {
 			</aside>
 
 			<div className="min-w-0 flex-1">
-				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:justify-end lg:border-0 lg:bg-transparent lg:px-0">
+				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-4xl border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:justify-end lg:border-0 lg:bg-transparent lg:px-0">
 					<div className="flex items-center gap-3 lg:hidden">
 						<IconButtonComponent
 							label="Open menu"

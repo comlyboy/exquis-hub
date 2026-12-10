@@ -8,7 +8,7 @@ import {
 	verifyEmailSchema,
 	type VerifyEmailValues,
 } from '@/schemas/auth.schema';
-import { useAuthStore } from '@/store/auth.store';
+import { getSession, useAuthStore } from '@/store/auth.store';
 import { initUseForm } from '@/utils/initUseForm';
 
 /** A new code can be asked for this often. */
@@ -45,14 +45,17 @@ export function VerifyEmailPageComponent() {
 	return (
 		<AuthLayoutComponent
 			title="Verify your email"
-			subtitle={`Enter the 6 digit code we sent to ${email}. It works for 15 minutes.`}
-			footer="Create your business, then invite your people."
+			subtitle={`Step 2 of 3. Enter the 6 digit code we sent to ${email}. It works for 15 minutes.`}
+			footer="Create your account, then your business, then invite your people."
 		>
 			<form
 				noValidate
 				onSubmit={handleSubmit(async ({ verificationCode }) => {
 					if (await verifyEmail(email, verificationCode)) {
-						void navigate('/', { replace: true });
+						void navigate(
+							getSession()?.hasBusiness ? '/' : '/create-business',
+							{ replace: true },
+						);
 					}
 				})}
 			>

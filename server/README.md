@@ -72,7 +72,13 @@ A user is identified by their lowercased `email` only: there is no username, and
 
 ### Setting up a business
 
-`POST /v1/auth/register` (`name`, `email`, `businessName`, `password`) creates a new business and its owner (role `super-admin`) and emails a 6 digit code. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner, gives the business its own copy of the default roles, and signs the owner in. `POST /v1/auth/resend-verification` sends a new code. Every owner gets a business of their own; an email that already has an account gets 409, and an email still waiting for verification is replaced by the next registration (with the business it had made). The owner then invites people (`POST /v1/users`, any email, into the owner's business).
+Three steps, as in Workinance:
+
+1. `POST /v1/auth/register` (`name`, `email`, `password`) creates the owner's account, pending, and emails a 6 digit code. An email that already has an account gets 409; one still waiting for verification is replaced by the next registration.
+2. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner and signs them in. `POST /v1/auth/resend-verification` sends a new code. At this point the owner has no business and no permissions (`hasBusiness: false`).
+3. `POST /v1/businesses` (`name`, signed in) creates the business, gives it its own copy of the default roles, and makes the caller its owner. It answers with the updated person (`hasBusiness: true`, every permission). Someone who already has a business gets 409.
+
+The owner then invites people (`POST /v1/users`, any email, into the owner's business). An abandoned registration leaves one pending user until the same email registers again.
 
 ```bash
 SEED_PASSWORD='Choose-A-Password-1' npm run seed        # a demo business with its roles and people (development only)

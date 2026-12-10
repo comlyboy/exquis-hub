@@ -34,6 +34,8 @@ export interface IApiUser {
 	jobTitle: string;
 	roleIds: string[];
 	isOwner: boolean;
+	/** False for an owner who has verified their email but not yet created their business. */
+	hasBusiness: boolean;
 	permissions: string[];
 }
 

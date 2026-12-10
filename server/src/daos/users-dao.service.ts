@@ -32,6 +32,27 @@ export class UsersDaoService {
 		});
 	}
 
+	/** Creates a person who is not in a business yet: an owner who must still create theirs. */
+	async createWithoutBusiness(userData: Omit<Partial<IUser>, 'businessId'>) {
+		return this.dynamoDbInstance.put({ data: userData });
+	}
+
+	/** Puts a person into a business, with the roles they hold there. */
+	async attachToBusiness(
+		userId: string,
+		businessId: string,
+		roleIds: string[],
+	) {
+		return this.dynamoDbInstance.updateOne({
+			key: { id: userId },
+			data: {
+				businessId: businessKey(EntityNameEnum.USER, businessId),
+				roleIds,
+				lastModifiedAtDate: new Date().toISOString(),
+			},
+		});
+	}
+
 	async getById(id: string) {
 		return this.dynamoDbInstance.getOne({ key: { id } });
 	}

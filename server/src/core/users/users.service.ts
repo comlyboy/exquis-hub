@@ -39,6 +39,9 @@ export class UsersService {
 				'Someone with that email already has an account.',
 			);
 		}
+		if (!currentUser.businessId) {
+			throw new BadRequestException('Create your business first.');
+		}
 		const businessId = parseBusinessId(currentUser.businessId);
 		const roles = await this.rolesDao.getManyByIds(
 			businessId,

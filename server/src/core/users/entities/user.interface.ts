@@ -18,8 +18,11 @@ export interface IUserStatusHistoryEntry {
 export interface IUser {
 	id: string;
 	entityName: 'user';
-	/** The list pointer `user:::<business id>`. Set by the DAO, never by callers. */
-	businessId: string;
+	/**
+	 * The list pointer `user:::<business id>`. Set by the DAO, never by callers. Missing for an owner who has verified
+	 * their email but not yet created their business.
+	 */
+	businessId?: string;
 	/** Lowercased. Business addresses only. */
 	email: string;
 	name: string;
@@ -49,5 +52,7 @@ export interface ICurrentUser extends Omit<
 	'password' | 'verificationCode' | 'refreshTokenIds'
 > {
 	isOwner: boolean;
+	/** False for an owner who has not yet created their business. They can do nothing else until they do. */
+	hasBusiness: boolean;
 	permissions: UserPermission[];
 }

@@ -133,11 +133,18 @@ export class AuthHelper {
 		delete safeUser.password;
 		delete safeUser.verificationCode;
 		delete safeUser.refreshTokenIds;
-		return { ...(safeUser as ICurrentUser), isOwner, permissions };
+		return {
+			...(safeUser as ICurrentUser),
+			isOwner,
+			hasBusiness: !!user.businessId,
+			permissions,
+		};
 	}
 
 	/** An owner role holds every permission whatever is stored. A role that no longer exists gives nothing. */
 	private async resolvePermissions(user: IUser) {
+		// Someone who has not created a business yet belongs to none, so their roles give nothing.
+		if (!user.businessId) return { permissions: [], isOwner: false };
 		const roles = await this.rolesDao.getManyByIds(
 			parseBusinessId(user.businessId),
 			user.roleIds,

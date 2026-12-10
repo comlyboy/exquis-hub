@@ -18,14 +18,25 @@ async function restoredSession() {
 	return useAuthStore.getState().isAuthenticated ? getSession() : null;
 }
 
-/** The sign-in page sends anyone already signed in straight home. */
+/** The sign-in page sends anyone already signed in on: home, or to create their business if they have none yet. */
 export async function redirectIfSignedInLoader() {
-	return (await restoredSession()) ? redirect('/') : null;
+	const session = await restoredSession();
+	if (!session) return null;
+	return redirect(session.hasBusiness ? '/' : '/create-business');
 }
 
-/** Guards every signed-in route. */
+/** Guards every signed-in route. An owner who has not created their business yet can reach nothing else. */
 export async function requireAuthLoader() {
-	return (await restoredSession()) ? null : redirect('/login');
+	const session = await restoredSession();
+	if (!session) return redirect('/login');
+	return session.hasBusiness ? null : redirect('/create-business');
+}
+
+/** Only for someone signed in who still has to create their business. */
+export async function requireNoBusinessLoader() {
+	const session = await restoredSession();
+	if (!session) return redirect('/login');
+	return session.hasBusiness ? redirect('/') : null;
 }
 
 /** A route needs one of these permissions; anyone else goes home. */
@@ -33,6 +44,7 @@ export function requirePermissionLoader(requiredPermissions: UserPermission[]) {
 	return async () => {
 		const session = await restoredSession();
 		if (!session) return redirect('/login');
+		if (!session.hasBusiness) return redirect('/create-business');
 		return hasPermission(session, requiredPermissions) ? null : redirect('/');
 	};
 }

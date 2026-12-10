@@ -5,6 +5,7 @@ import { LoadingScreenComponent } from '@/components/LoadingScreenComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { ProfilePageComponent } from '@/pages/account/ProfilePageComponent';
 import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
+import { CreateBusinessPageComponent } from '@/pages/auth/CreateBusinessPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { RegisterPageComponent } from '@/pages/auth/RegisterPageComponent';
@@ -46,6 +47,7 @@ import { UsersPageComponent } from '@/pages/users/UsersPageComponent';
 import {
 	redirectIfSignedInLoader,
 	requireAuthLoader,
+	requireNoBusinessLoader,
 	requirePermissionLoader,
 } from '@/routes/route-guards';
 
@@ -84,6 +86,12 @@ export const appRouter = createBrowserRouter([
 		loader: redirectIfSignedInLoader,
 		HydrateFallback: () => null,
 		Component: VerifyEmailPageComponent,
+	},
+	{
+		path: '/create-business',
+		loader: requireNoBusinessLoader,
+		HydrateFallback: () => null,
+		Component: CreateBusinessPageComponent,
 	},
 	{
 		path: '/forgot-password',

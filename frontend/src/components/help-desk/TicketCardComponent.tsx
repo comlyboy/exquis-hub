@@ -30,7 +30,7 @@ export function TicketCardComponent({ ticket }: { ticket: ITicket }) {
 				event.dataTransfer.setData('text/plain', ticket.id);
 				event.dataTransfer.effectAllowed = 'move';
 			}}
-			className="flex flex-col gap-3 rounded-[24px] border border-rule bg-paper p-4"
+			className="flex flex-col gap-3 rounded-3xl border border-rule bg-paper p-4"
 		>
 			<Link
 				to={`/help-desk/tickets/${ticket.id}`}

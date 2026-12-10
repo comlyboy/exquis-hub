@@ -44,15 +44,6 @@ export class RegisterOwnerDto extends EmailDto {
 	name: string;
 
 	@IsString()
-	@IsNotEmpty()
-	@MinLength(2)
-	@MaxLength(100)
-	@Transform(({ value }: { value: unknown }) =>
-		typeof value === 'string' ? value.trim() : value,
-	)
-	businessName: string;
-
-	@IsString()
 	@Matches(passwordPattern, { message: passwordRuleMessage })
 	@MaxLength(200)
 	password: string;

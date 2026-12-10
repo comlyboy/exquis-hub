@@ -4,7 +4,7 @@ import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
-import { useAuthStore } from '@/store/auth.store';
+import { getSession, useAuthStore } from '@/store/auth.store';
 import { initUseForm } from '@/utils/initUseForm';
 
 export function LoginPageComponent() {
@@ -24,7 +24,9 @@ export function LoginPageComponent() {
 				noValidate
 				onSubmit={handleSubmit(async ({ email, password }) => {
 					const result = await signIn(email, password);
-					if (result === 'signedIn') void navigate('/');
+					if (result === 'signedIn') {
+						void navigate(getSession()?.hasBusiness ? '/' : '/create-business');
+					}
 					// The owner who registered but never entered the emailed code goes on to do it.
 					if (result === 'unverified') {
 						void navigate(`/verify-email?email=${encodeURIComponent(email)}`);
@@ -57,7 +59,7 @@ export function LoginPageComponent() {
 			</p>
 			<p className="mt-3 text-center font-semibold">
 				<Link to="/register" className="text-link hover:underline">
-					Set up a new business
+					Create an account
 				</Link>
 			</p>
 			<p className="mt-3 text-center text-[13px] text-mute">

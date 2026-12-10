@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { databaseTableName, enableDebug } from '../configuration/index.js';
 import {
 	DatabaseGsiNameEnum,
+	defaultRoles,
 	EntityNameEnum,
 	type IRole,
 } from '../constant/index.js';
@@ -51,6 +52,21 @@ export class RolesDaoService {
 			},
 		});
 		return toRole(stored);
+	}
+
+	/** Gives a business its own copy of each default role it does not have yet. */
+	async ensureDefaults(businessId: string) {
+		const existing = new Set(
+			(
+				await this.getManyByIds(
+					businessId,
+					defaultRoles.map((role) => role.id),
+				)
+			).map((role) => role.id),
+		);
+		for (const role of defaultRoles) {
+			if (!existing.has(role.id)) await this.create(businessId, role);
+		}
 	}
 
 	/** Patches the given fields of one role. */

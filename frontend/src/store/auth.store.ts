@@ -28,12 +28,11 @@ interface IAuthStore {
 		email: string,
 		password: string,
 	) => Promise<'signedIn' | 'unverified' | 'failed'>;
-	/** Sets up the business: the owner's account, pending the code emailed to them. Resolves false when refused. */
+	/** The owner's account, pending the code emailed to them. Resolves false when refused. */
 	register: (values: {
 		name: string;
 		email: string;
 		password: string;
-		businessName: string;
 	}) => Promise<boolean>;
 	/** The emailed code activates the owner and signs them in. Resolves false when refused. */
 	verifyEmail: (email: string, verificationCode: string) => Promise<boolean>;
@@ -51,6 +50,8 @@ interface IAuthStore {
 		currentPassword: string,
 		newPassword: string,
 	) => Promise<boolean>;
+	/** The verified owner creates their business, and becomes its owner. Resolves false when refused. */
+	createBusiness: (name: string) => Promise<boolean>;
 	signOut: () => Promise<void>;
 	/** Used when the server sends back the person afresh, such as after a refresh. */
 	setSessionFromUser: (user: IApiUser) => void;
@@ -91,7 +92,7 @@ export const useAuthStore = create<IAuthStore>((set) => {
 			} catch (error) {
 				useAlertStore
 					.getState()
-					.showError(error, 'Could not set up the business.');
+					.showError(error, 'Could not create the account.');
 				return false;
 			}
 		},
@@ -159,6 +160,18 @@ export const useAuthStore = create<IAuthStore>((set) => {
 				return false;
 			}
 		},
+		createBusiness: async (name) => {
+			try {
+				const { data } = await authApi.createBusiness(name);
+				set({ session: buildSession(data!.user) });
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not create the business.');
+				return false;
+			}
+		},
 		signOut: async () => {
 			const savedTokens = await loadSavedTokens();
 			// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
@@ -204,6 +217,7 @@ export async function initSession() {
 			jobTitle: 'Administrator',
 			roleIds: ['super-admin'],
 			isOwner: true,
+			hasBusiness: true,
 			permissions: DefinedUserPermissionsArray(),
 		});
 		return;
@@ -218,6 +232,7 @@ export interface ISession {
 	initials: string;
 	email: string;
 	isOwner: boolean;
+	hasBusiness: boolean;
 	roleIds: string[];
 	permissions: UserPermission[];
 }
@@ -234,6 +249,7 @@ function buildSession(user: IApiUser): ISession {
 			.toUpperCase(),
 		email: user.email,
 		isOwner: user.isOwner,
+		hasBusiness: user.hasBusiness,
 		roleIds: user.roleIds,
 		permissions: user.permissions as UserPermission[],
 	};
@@ -269,6 +285,7 @@ export function useCurrentUser(): ISession {
 			initials: '',
 			email: '',
 			isOwner: false,
+			hasBusiness: false,
 			roleIds: [],
 			permissions: [],
 		}
