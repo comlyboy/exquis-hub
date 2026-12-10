@@ -1,11 +1,8 @@
 import { Link } from 'react-router';
 
+import { SelectInputComponent } from '@/components/forms/SelectInputComponent';
 import { StatusDotComponent } from '@/components/ui/StatusDotComponent';
-import {
-	ticketStatuses,
-	type ITicket,
-	type TicketStatus,
-} from '@/data/help-desk';
+import { type ITicket, type TicketStatus } from '@/data/help-desk';
 import { formatDate } from '@/lib/format';
 import { allowedMoves, isOverdue, priorityTones } from '@/lib/tickets';
 import { useAlertStore } from '@/store/alert.store';
@@ -64,26 +61,20 @@ export function TicketCardComponent({ ticket }: { ticket: ITicket }) {
 				{isMineToAssign ? 'For' : 'From'} {otherName}
 			</p>
 			{moves.length > 0 && (
-				<select
-					aria-label={`Move ${ticket.title}`}
+				<SelectInputComponent
+					id={`move-${ticket.id}`}
+					ariaLabel={`Move ${ticket.title}`}
+					size="compact"
 					value=""
-					onChange={(event) => {
-						const target = event.target.value as TicketStatus;
-						if (!ticketStatuses.includes(target)) return;
-						if (moveTicket(ticket.id, target, currentUser.email))
+					placeholder="Move to"
+					options={moves.map((status) => ({ value: status, label: status }))}
+					onChange={(target) => {
+						if (
+							moveTicket(ticket.id, target as TicketStatus, currentUser.email)
+						)
 							useAlertStore.getState().showSuccess(`Moved to ${target}`);
 					}}
-					className="w-full rounded-full border border-rule bg-paper px-4 py-2 text-sm"
-				>
-					<option value="" disabled>
-						Move to
-					</option>
-					{moves.map((status) => (
-						<option key={status} value={status}>
-							{status}
-						</option>
-					))}
-				</select>
+				/>
 			)}
 		</li>
 	);

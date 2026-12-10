@@ -32,7 +32,7 @@ export function DashboardLayoutComponent() {
 				Skip to content
 			</a>
 
-			<aside className="hidden w-[224px] shrink-0 p-3 pr-0 lg:block">
+			<aside className="hidden w-[184px] shrink-0 p-3 pr-0 lg:block">
 				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
 					<Link to="/" className="px-3 pt-1.5">
 						<BrandWordmarkComponent className="text-[19px]" />
