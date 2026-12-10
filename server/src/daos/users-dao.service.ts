@@ -19,9 +19,16 @@ export class UsersDaoService {
 		options: { debugContext: UsersDaoService.name, enableDebug },
 	});
 
-	async create(userData: Omit<Partial<IUser>, 'businessId'>) {
+	/** Creates a person in one business. */
+	async create(
+		businessId: string,
+		userData: Omit<Partial<IUser>, 'businessId'>,
+	) {
 		return this.dynamoDbInstance.put({
-			data: { ...userData, businessId: businessKey(EntityNameEnum.USER) },
+			data: {
+				...userData,
+				businessId: businessKey(EntityNameEnum.USER, businessId),
+			},
 		});
 	}
 
@@ -30,22 +37,22 @@ export class UsersDaoService {
 	}
 
 	/**
-	 * Not a scan: the email is the partition key of its own index. The same email can exist in more than one business
-	 * once the table is shared, so only this business's person is returned.
+	 * Not a scan: the email is the partition key of its own index. An email belongs to one person on the whole
+	 * platform, so sign in needs nothing but the email, and the person's `businessId` says which business they are in.
 	 */
 	async getByEmail(email: string) {
 		const { data } = await this.dynamoDbInstance.query({
 			conditions: { email: email.trim().toLowerCase() },
-			filter: { businessId: businessKey(EntityNameEnum.USER) },
+			filter: {},
 			indexName: DatabaseGsiNameEnum.GET_USER_BY_EMAIL_GSI,
 		});
 		return data.at(0);
 	}
 
-	/** Every user of this business, oldest first, from the business index. */
-	async getAll() {
+	/** Every user of one business, oldest first, from the business index. */
+	async getAll(businessId: string) {
 		const { data } = await this.dynamoDbInstance.query({
-			conditions: { businessId: businessKey(EntityNameEnum.USER) },
+			conditions: { businessId: businessKey(EntityNameEnum.USER, businessId) },
 			filter: {},
 			indexName:
 				DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_BUSINESS_nd_CREATED_DATE_GSI,

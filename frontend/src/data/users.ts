@@ -22,10 +22,7 @@ export const departments = [
 	'Finance',
 ];
 
-/** Only business addresses can hold an account. */
-export const businessEmailDomain = '@exquisappfactory.com';
-
-const email = (name: string) => `${name}${businessEmailDomain}`;
+const email = (name: string) => `${name}@exquisappfactory.com`;
 
 export const dummyUsers: IUser[] = [
 	{

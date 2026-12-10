@@ -13,11 +13,6 @@ export interface IEnvironmentVariable {
 	MAIL_SENDER?: string;
 	/** `true` switches rate limits off for local development and browser tests. Ignored once deployed. */
 	DISABLE_RATE_LIMIT?: string;
-	/**
-	 * Which business this deployment belongs to, such as `exquis`. Part of every list pointer (`user:::exquis`), so one
-	 * table could later hold several businesses. Set once and never change it after data exists.
-	 */
-	BUSINESS_ID?: string;
 }
 
 // Deployed stages get their variables from the Lambda's environment; only a developer machine reads .env.
@@ -36,7 +31,6 @@ export const EnvironmentVariables =
 		SERVER_SECRET_KEY: { required: true },
 		MAIL_SENDER: { required: false },
 		DISABLE_RATE_LIMIT: { required: false },
-		BUSINESS_ID: { required: false, defaultValue: 'exquis' },
 	});
 
 export const isDeployed =
@@ -49,14 +43,6 @@ export const databaseTableName = `exquis-hub-db-${
 		? AppEnvironmentEnum.PRODUCTION
 		: AppEnvironmentEnum.DEVELOPMENT
 }`;
-
-/** Lowercase letters, digits and hyphens only, so it is safe inside a key. */
-export const businessId = EnvironmentVariables.BUSINESS_ID ?? 'exquis';
-if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(businessId)) {
-	throw new Error(
-		`BUSINESS_ID "${businessId}" is not valid: use 2 to 31 lowercase letters, digits or hyphens.`,
-	);
-}
 
 export const isRateLimitDisabled =
 	!isDeployed && EnvironmentVariables.DISABLE_RATE_LIMIT === 'true';

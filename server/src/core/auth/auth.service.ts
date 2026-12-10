@@ -11,6 +11,7 @@ import { defaultRoles, ResponseMessageEnum } from '../../constant/index.js';
 import { BusinessesDaoService } from '../../daos/businesses-dao.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
+import { parseBusinessId } from '../../helper/business-key.js';
 import { apiResult } from '../../utils/api-result.js';
 import { hashWithBcrypt, validateHashWithBcrypt } from '../../utils/bcrypt.js';
 import { generateRandomId } from '../../utils/id.js';
@@ -47,9 +48,9 @@ export class AuthService {
 	) {}
 
 	/**
-	 * Sets up the business: its owner registers, names the business and gets a code by email. The deployment holds one
-	 * business, so this works only until someone has verified their email as its owner. An owner who never verified
-	 * is replaced by the next registration, so a mistyped email or a stranger cannot lock the workspace.
+	 * An owner registers and names their business: a new business and its owner, pending the code emailed to them.
+	 * Every owner gets a business of their own. An email already waiting for verification is replaced (a mistyped
+	 * address or an abandoned attempt), together with the business it had made; any other known email is refused.
 	 */
 	async registerOwner({
 		name,
@@ -57,34 +58,24 @@ export class AuthService {
 		password,
 		businessName,
 	}: RegisterOwnerDto) {
-		const business = await this.businessesDao.get();
-		const previousOwner = business
-			? await this.usersDao.getByEmail(business.ownerEmail)
-			: undefined;
-		if (
-			previousOwner &&
-			previousOwner.status !== UserStatusEnum.PENDING_VERIFICATION
-		) {
-			throw new ConflictException(
-				'This workspace is already set up. Ask its owner for an invitation.',
-			);
-		}
-		if (previousOwner) await this.usersDao.deleteOne(previousOwner.id);
-		if (await this.usersDao.getByEmail(email)) {
+		const existing = await this.usersDao.getByEmail(email);
+		if (existing && existing.status !== UserStatusEnum.PENDING_VERIFICATION) {
 			throw new ConflictException(
 				'Someone with that email already has an account.',
 			);
 		}
+		if (existing) {
+			await this.usersDao.deleteOne(existing.id);
+			await this.businessesDao.deleteOne(parseBusinessId(existing.businessId));
+		}
 
-		await this.ensureDefaultRoles();
-		await this.businessesDao.save({
+		const business = await this.businessesDao.create({
 			name: businessName,
-			emailDomain: `@${email.split('@')[1]}`,
 			ownerEmail: email,
 		});
 		const { code, token } = await this.generateCode();
 		const now = new Date().toISOString();
-		const owner = await this.usersDao.create({
+		const owner = await this.usersDao.create(business.id, {
 			entityName: 'user',
 			email,
 			name,
@@ -123,6 +114,8 @@ export class AuthService {
 			...this.activation(user, 'Verified their email. Account is now active.'),
 			verificationCode: null,
 		});
+		// The business gets its roles once its owner is real, so an abandoned registration leaves nothing behind.
+		await this.ensureDefaultRoles(parseBusinessId(user.businessId));
 		const verified = (await this.usersDao.getById(user.id)) as IUser;
 		const { token, refreshToken } =
 			await this.authHelper.generateSessionTokens(verified);
@@ -255,16 +248,19 @@ export class AuthService {
 		});
 	}
 
-	/** The default roles are defined in code. A fresh table has none, so setting up the business puts them in. */
-	private async ensureDefaultRoles() {
+	/** The default roles are defined in code. A new business has none, so each gets its own copy. */
+	private async ensureDefaultRoles(businessId: string) {
 		const existing = new Set(
 			(
-				await this.rolesDao.getManyByIds(defaultRoles.map((role) => role.id))
+				await this.rolesDao.getManyByIds(
+					businessId,
+					defaultRoles.map((role) => role.id),
+				)
 			).map((role) => role.id),
 		);
 		for (const role of defaultRoles) {
 			if (!existing.has(role.id)) {
-				await this.rolesDao.create({ ...role, entityName: 'role' });
+				await this.rolesDao.create(businessId, role);
 			}
 		}
 	}

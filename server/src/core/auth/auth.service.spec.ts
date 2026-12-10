@@ -26,11 +26,12 @@ class FakeUsersDao {
 			(user) => user.email === email.toLowerCase(),
 		);
 	}
-	async create(data: Partial<IUser>) {
+	async create(businessId: string, data: Partial<IUser>) {
 		const user = {
 			id: `id-${this.users.size + 1}`,
 			createdAtDate: new Date().toISOString(),
 			...data,
+			businessId: `user:::${businessId}`,
 		} as IUser;
 		this.users.set(user.id, user);
 		return user;
@@ -46,25 +47,36 @@ class FakeUsersDao {
 }
 
 class FakeRolesDao {
-	/** Starts with every default role, as a seeded table would. */
-	stored = new Map<string, IRole>(defaultRoles.map((role) => [role.id, role]));
-	async getManyByIds(ids: string[]) {
-		return ids.flatMap((id) => this.stored.get(id) ?? []);
+	/** Roles per business: starts with every default role for `acme`, as a seeded business would have. */
+	stored = new Map<string, IRole>(
+		defaultRoles.map((role) => [`${role.id}:::acme`, role]),
+	);
+	async getManyByIds(businessId: string, slugs: string[]) {
+		return slugs.flatMap(
+			(slug) => this.stored.get(`${slug}:::${businessId}`) ?? [],
+		);
 	}
-	async create(role: IRole) {
-		this.stored.set(role.id, role);
+	async create(businessId: string, role: IRole) {
+		this.stored.set(`${role.id}:::${businessId}`, role);
 		return role;
+	}
+	has(slug: string, businessId: string) {
+		return this.stored.has(`${slug}:::${businessId}`);
 	}
 }
 
 class FakeBusinessesDao {
-	business?: { name: string; emailDomain: string; ownerEmail: string };
-	async get() {
-		return this.business;
+	businesses = new Map<
+		string,
+		{ id: string; name: string; ownerEmail: string }
+	>();
+	async create(business: { name: string; ownerEmail: string }) {
+		const created = { id: `biz-${this.businesses.size + 1}`, ...business };
+		this.businesses.set(created.id, created);
+		return created;
 	}
-	async save(business: NonNullable<FakeBusinessesDao['business']>) {
-		this.business = business;
-		return business;
+	async deleteOne(id: string) {
+		this.businesses.delete(id);
 	}
 }
 
@@ -79,7 +91,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 	const user: IUser = {
 		id: `id-${usersDao.users.size + 1}`,
 		entityName: 'user',
-		businessId: 'user:::exquis',
+		businessId: 'user:::acme',
 		email: 'ada@exquisappfactory.com',
 		name: 'Ada Okafor',
 		department: 'Design',
@@ -330,26 +342,25 @@ describe('register the owner', () => {
 		businessName: 'Acme',
 	};
 
-	it('creates the business and a pending owner, and sends a code without signing anyone in', async () => {
-		rolesDao.stored.clear();
+	it('creates a business and a pending owner in it, and sends a code without signing anyone in', async () => {
 		const result = (await service.registerOwner(registration)) as never as {
 			data: Record<string, unknown>;
 		};
 		expect(result.data).toEqual({ email: 'owner@acme.com' });
-		expect(businessesDao.business).toEqual({
-			name: 'Acme',
-			emailDomain: '@acme.com',
-			ownerEmail: 'owner@acme.com',
-		});
-		expect(rolesDao.stored.has('super-admin')).toBe(true);
+		expect([...businessesDao.businesses.values()]).toEqual([
+			{ id: 'biz-1', name: 'Acme', ownerEmail: 'owner@acme.com' },
+		]);
 		const owner = await usersDao.getByEmail('owner@acme.com');
+		expect(owner?.businessId).toBe('user:::biz-1');
 		expect(owner?.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
 		expect(owner?.roleIds).toEqual(['super-admin']);
 		expect(owner?.password).not.toBe(PASSWORD);
 		expect(sentCodes).toHaveLength(1);
+		// The business gets its roles when its owner verifies, not before.
+		expect(rolesDao.has('super-admin', 'biz-1')).toBe(false);
 	});
 
-	it('cannot sign in until the email is verified, then verifying signs them in as the owner', async () => {
+	it('cannot sign in until the email is verified, then verifying gives the business its roles and signs the owner in', async () => {
 		await service.registerOwner(registration);
 		await expect(
 			service.login({ email: registration.email, password: PASSWORD }),
@@ -367,6 +378,8 @@ describe('register the owner', () => {
 		expect(data.token).toBeTruthy();
 		expect(data.user.isOwner).toBe(true);
 		expect(JSON.stringify(data)).not.toContain('password');
+		expect(rolesDao.has('super-admin', 'biz-1')).toBe(true);
+		expect(rolesDao.has('hr', 'biz-1')).toBe(true);
 		const signedIn = await service.login({
 			email: registration.email,
 			password: PASSWORD,
@@ -374,22 +387,46 @@ describe('register the owner', () => {
 		expect(signedIn).toBeTruthy();
 	});
 
-	it('refuses a second business once an owner has verified', async () => {
+	it('gives every owner a business of their own', async () => {
 		await service.registerOwner(registration);
 		await service.verifyEmail({
 			email: registration.email,
 			verificationCode: sentCodes[0]!,
 		});
-		await expect(
-			service.registerOwner({ ...registration, email: 'other@acme.com' }),
-		).rejects.toThrow(ConflictException);
+		await service.registerOwner({
+			...registration,
+			email: 'other@globex.com',
+			businessName: 'Globex',
+		});
+		await service.verifyEmail({
+			email: 'other@globex.com',
+			verificationCode: sentCodes[1]!,
+		});
+		const first = await usersDao.getByEmail('owner@acme.com');
+		const second = await usersDao.getByEmail('other@globex.com');
+		expect(first?.businessId).toBe('user:::biz-1');
+		expect(second?.businessId).toBe('user:::biz-2');
+		expect(rolesDao.has('super-admin', 'biz-2')).toBe(true);
 	});
 
-	it('lets a new registration replace an owner who never verified', async () => {
+	it('refuses an email that already has an account', async () => {
 		await service.registerOwner(registration);
-		await service.registerOwner({ ...registration, email: 'real@acme.com' });
-		expect(await usersDao.getByEmail('owner@acme.com')).toBeUndefined();
-		expect(businessesDao.business?.ownerEmail).toBe('real@acme.com');
+		await service.verifyEmail({
+			email: registration.email,
+			verificationCode: sentCodes[0]!,
+		});
+		await expect(service.registerOwner(registration)).rejects.toThrow(
+			ConflictException,
+		);
+	});
+
+	it('lets the same email register again while it is unverified, replacing the first attempt and its business', async () => {
+		await service.registerOwner(registration);
+		await service.registerOwner({ ...registration, businessName: 'Acme Ltd' });
+		expect(usersDao.users.size).toBe(1);
+		expect([...businessesDao.businesses.values()].map((b) => b.name)).toEqual([
+			'Acme Ltd',
+		]);
 	});
 
 	it('resends a code only to someone waiting for verification, answering the same either way', async () => {

@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { businessEmailDomain } from '@/data/users';
-
 const requiredText = (message: string) =>
 	z.string().trim().min(1, message).max(150, 'Keep it under 150 characters');
 
@@ -77,12 +75,7 @@ export const chargeSchema = z.object({
 
 export const inviteSchema = z.object({
 	name: requiredText('Enter their full name'),
-	email: z
-		.email('Enter a valid email address')
-		.refine(
-			(value) => value.toLowerCase().endsWith(businessEmailDomain),
-			`Use a business address ending in ${businessEmailDomain}`,
-		),
+	email: z.email('Enter a valid email address'),
 	jobTitle: requiredText('Enter their job title'),
 	department: choice('Choose a department'),
 	managerEmail: z.string(),

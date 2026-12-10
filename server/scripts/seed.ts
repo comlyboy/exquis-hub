@@ -1,26 +1,26 @@
-// Puts the default roles and the demo people into the table of the current stage (NODE_ENV, development if unset).
-// Safe to run again: default roles are brought up to date, and people already there are left as they are.
+// Puts a demo business, its default roles and demo people into the table of the current stage (NODE_ENV, development
+// if unset). Safe to run again: the roles are brought up to date, and people already there are left as they are.
 //
 //   SEED_PASSWORD='Choose-A-Password-1' npm run seed
 //
-// Active people get SEED_PASSWORD. Never seed production with the demo people: create the first admin instead
-// (`npm run seed -- --admin you@exquisappfactory.com "Your Name"`), which prints a code to set a password with.
+// For development only: active people get SEED_PASSWORD. In a deployed stage owners register themselves
+// (POST /auth/register), so nothing needs seeding there.
 import { databaseTableName } from '../src/configuration/index.js';
-import {
-	businessEmailDomain,
-	defaultRoles,
-	passwordPattern,
-} from '../src/constant/index.js';
+import { defaultRoles, passwordPattern } from '../src/constant/index.js';
 import { UserStatusEnum } from '../src/core/users/entities/user.interface.js';
 import { BusinessesDaoService } from '../src/daos/businesses-dao.service.js';
 import { RolesDaoService } from '../src/daos/roles-dao.service.js';
 import { UsersDaoService } from '../src/daos/users-dao.service.js';
+import { parseBusinessId } from '../src/helper/business-key.js';
 import { hashWithBcrypt } from '../src/utils/bcrypt.js';
+
+const demoBusinessName = 'Exquis App Factory';
+const demoOwnerEmail = 'cornelius.okeke@exquisappfactory.com';
 
 const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();
 const businessesDao = new BusinessesDaoService();
-const email = (name: string) => `${name}${businessEmailDomain}`;
+const email = (name: string) => `${name}@exquisappfactory.com`;
 
 const demoPeople = [
 	{
@@ -94,17 +94,32 @@ const demoPeople = [
 	},
 ];
 
+/** The demo owner's business: the one they already belong to, or a new one. */
+async function seedBusiness() {
+	const owner = await usersDao.getByEmail(demoOwnerEmail);
+	if (owner) return parseBusinessId(owner.businessId);
+	const business = await businessesDao.create({
+		name: demoBusinessName,
+		ownerEmail: demoOwnerEmail,
+	});
+	console.log(`business ${demoBusinessName} (created)`);
+	return business.id;
+}
+
 /** The default roles are defined in code, so an existing one is brought up to date: a new permission reaches it here. */
-async function seedRoles() {
+async function seedRoles(businessId: string) {
 	const existing = new Map(
-		(await rolesDao.getManyByIds(defaultRoles.map((role) => role.id))).map(
-			(role) => [role.id, role],
-		),
+		(
+			await rolesDao.getManyByIds(
+				businessId,
+				defaultRoles.map((role) => role.id),
+			)
+		).map((role) => [role.id, role]),
 	);
 	for (const role of defaultRoles) {
 		const stored = existing.get(role.id);
 		if (!stored) {
-			await rolesDao.create({ ...role, entityName: 'role' });
+			await rolesDao.create(businessId, role);
 			console.log(`role   ${role.id} (created)`);
 			continue;
 		}
@@ -114,7 +129,7 @@ async function seedRoles() {
 			[...stored.permissions].sort().join() ===
 				[...role.permissions].sort().join();
 		if (isCurrent) continue;
-		await rolesDao.updateOne(role.id, {
+		await rolesDao.updateOne(businessId, role.id, {
 			name: role.name,
 			description: role.description,
 			permissions: role.permissions,
@@ -123,22 +138,11 @@ async function seedRoles() {
 	}
 }
 
-/** The business record the owner would otherwise create by registering. Without it, anyone could register as owner. */
-async function seedBusiness(name: string, ownerEmail: string) {
-	if (await businessesDao.get()) return;
-	await businessesDao.save({
-		name,
-		emailDomain: businessEmailDomain,
-		ownerEmail,
-	});
-	console.log(`business ${name} (created)`);
-}
-
-async function seedDemoPeople(password: string) {
+async function seedDemoPeople(businessId: string, password: string) {
 	for (const person of demoPeople) {
 		if (await usersDao.getByEmail(person.email)) continue;
 		const now = new Date().toISOString();
-		await usersDao.create({
+		await usersDao.create(businessId, {
 			...person,
 			entityName: 'user',
 			// An invited person has no password yet; they set one with a code, like a reset.
@@ -158,47 +162,13 @@ async function seedDemoPeople(password: string) {
 	}
 }
 
-async function seedAdmin(adminEmail: string, name: string) {
-	if (!adminEmail.endsWith(businessEmailDomain))
-		throw new Error(`Use an address ending in ${businessEmailDomain}.`);
-	if (await usersDao.getByEmail(adminEmail))
-		return console.log('That person already exists.');
-	const now = new Date().toISOString();
-	await usersDao.create({
-		name,
-		email: adminEmail,
-		department: 'Management',
-		jobTitle: 'Administrator',
-		roleIds: ['super-admin'],
-		entityName: 'user',
-		status: UserStatusEnum.INVITED,
-		statusHistory: [
-			{
-				status: UserStatusEnum.INVITED,
-				description: 'Created by the seed script.',
-				createdAtDate: now,
-			},
-		],
-	});
-	console.log(
-		`admin  ${adminEmail}. Open the app, choose "Forgot password", and set a password with the code sent to them.`,
-	);
-}
-
 console.log(`Seeding ${databaseTableName}`);
-await seedRoles();
-const adminFlag = process.argv.indexOf('--admin');
-if (adminFlag !== -1) {
-	const adminEmail = process.argv[adminFlag + 1] ?? '';
-	await seedAdmin(adminEmail, process.argv[adminFlag + 2] ?? 'Administrator');
-	await seedBusiness('Exquis App Factory', adminEmail.toLowerCase());
-} else {
-	const password = process.env.SEED_PASSWORD ?? '';
-	if (!passwordPattern.test(password))
-		throw new Error(
-			'Set SEED_PASSWORD to at least 10 characters with a letter and a number.',
-		);
-	await seedDemoPeople(password);
-	await seedBusiness('Exquis App Factory', email('cornelius.okeke'));
-}
+const password = process.env.SEED_PASSWORD ?? '';
+if (!passwordPattern.test(password))
+	throw new Error(
+		'Set SEED_PASSWORD to at least 10 characters with a letter and a number.',
+	);
+const businessId = await seedBusiness();
+await seedRoles(businessId);
+await seedDemoPeople(businessId, password);
 console.log('Done.');

@@ -55,7 +55,7 @@ export function RegisterPageComponent() {
 	return (
 		<AuthLayoutComponent
 			{...steps[stepIndex]!}
-			footer="Only the business owner sets up the hub. Everyone else joins by invitation."
+			footer="Create your business, then invite your people."
 		>
 			{stepIndex === 0 ? (
 				<form noValidate onSubmit={handlePersonalStep}>

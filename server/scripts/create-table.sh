@@ -2,7 +2,7 @@
 # Creates the DynamoDB table for one stage. Run once by hand, never by CDK; safe to run again.
 #   scripts/create-table.sh development|production
 # Key design mirrors Workinance: one table, key `id`, pay per request. The indexes match DatabaseGsiNameEnum
-# in src/constant/index.ts. `businessId` holds `<entityName>:::<BUSINESS_ID>` and exists only on the small list-style
+# in src/constant/index.ts. `businessId` holds `<entityName>:::<business id>` and exists only on the small list-style
 # types (users, roles), so that index is sparse. Production also gets deletion protection and point-in-time recovery.
 set -euo pipefail
 STAGE="${1:?usage: create-table.sh development|production}"

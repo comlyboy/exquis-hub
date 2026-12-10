@@ -17,7 +17,7 @@ export enum ResponseMessageEnum {
 	ACCOUNT_DEACTIVATED = 'Your account has been deactivated! Kindly contact an administrator.',
 }
 
-/** Joins the parts of a pointer, such as `user:::exquis`. */
+/** Joins the parts of a pointer, such as `user:::<business id>`. */
 export const BUSINESS_ID_DIVIDER = ':::';
 
 export enum EntityNameEnum {
@@ -28,14 +28,11 @@ export enum EntityNameEnum {
 
 export enum DatabaseGsiNameEnum {
 	// The small list-style items of one type in this business (users, roles), oldest first. `businessId` holds
-	// `<entityName>:::<BUSINESS_ID>` and is set only on those types, so the index stays small: it is sparse.
+	// `<entityName>:::<business id>` and is set only on those types, so the index stays small: it is sparse.
 	GET_BY_ENTITY_NAME_BUSINESS_nd_CREATED_DATE_GSI = 'entityNameBusiness_createdAtDate_gsi',
 	// A user by their lowercased email. Only user items carry `email`, so the index stays small.
 	GET_USER_BY_EMAIL_GSI = 'userByEmail_gsi',
 }
-
-/** Only business addresses can hold an account. */
-export const businessEmailDomain = '@exquisappfactory.com';
 
 /** At least 10 characters with a letter and a number. Applied wherever a person sets a password. */
 export const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{10,}$/;

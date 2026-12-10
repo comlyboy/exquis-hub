@@ -9,6 +9,7 @@ import {
 } from '../../../constant/index.js';
 import { RolesDaoService } from '../../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../../daos/users-dao.service.js';
+import { parseBusinessId } from '../../../helper/business-key.js';
 import { generateCustomUUID } from '../../../utils/id.js';
 import {
 	UserStatusEnum,
@@ -126,9 +127,7 @@ export class AuthHelper {
 
 	/** The person as every route sees them: no secrets, with the permissions their roles add up to. */
 	async toCurrentUser(user: IUser): Promise<ICurrentUser> {
-		const { permissions, isOwner } = await this.resolvePermissions(
-			user.roleIds,
-		);
+		const { permissions, isOwner } = await this.resolvePermissions(user);
 		// Secrets stay in the database: they are never part of what a route or a response sees.
 		const safeUser: Partial<IUser> = { ...user };
 		delete safeUser.password;
@@ -138,8 +137,11 @@ export class AuthHelper {
 	}
 
 	/** An owner role holds every permission whatever is stored. A role that no longer exists gives nothing. */
-	private async resolvePermissions(roleIds: string[]) {
-		const roles = await this.rolesDao.getManyByIds(roleIds);
+	private async resolvePermissions(user: IUser) {
+		const roles = await this.rolesDao.getManyByIds(
+			parseBusinessId(user.businessId),
+			user.roleIds,
+		);
 		const isOwner = roles.some((role) => role.isOwner);
 		const permissions = isOwner
 			? DefinedUserPermissionsArray()
