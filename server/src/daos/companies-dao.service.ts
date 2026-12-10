@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { initDynamoDbClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/dynamo-db';
-
 import { databaseTableName, enableDebug } from '../configuration/index.js';
 import { EntityNameEnum } from '../constant/index.js';
 import { type ICompany } from '../core/company/entities/company.interface.js';
 import { CompanySchema } from '../core/company/entities/company.schema.js';
 import { companyKey } from '../helper/company-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
+import { initDynamoDbClientWrapper } from '../utils/dynamo-db.js';
 
 /** The one company of this deployment. It is read by its key and carries no `companyId`, so no index holds it. */
 @Injectable()

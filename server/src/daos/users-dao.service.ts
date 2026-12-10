@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { initDynamoDbClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/dynamo-db';
-
 import { databaseTableName, enableDebug } from '../configuration/index.js';
 import { DatabaseGsiNameEnum, EntityNameEnum } from '../constant/index.js';
 import { type IUser } from '../core/users/entities/user.interface.js';
 import { UserSchema } from '../core/users/entities/user.schema.js';
 import { companyKey } from '../helper/company-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
+import { initDynamoDbClientWrapper } from '../utils/dynamo-db.js';
 
 @Injectable()
 export class UsersDaoService {

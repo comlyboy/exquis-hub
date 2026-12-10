@@ -1,10 +1,9 @@
 import { Global, Injectable } from '@nestjs/common';
 
-import { initSesClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/ses';
-
 import { EnvironmentVariables, isDeployed } from '../../configuration/index.js';
 import { type IUser } from '../../core/users/entities/user.interface.js';
 import { initCustomLogger } from '../../utils/logger.js';
+import { initSesClientWrapper } from '../../utils/ses.js';
 
 const escapeHtml = (text: string) =>
 	text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);

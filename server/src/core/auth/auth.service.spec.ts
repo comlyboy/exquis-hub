@@ -6,9 +6,8 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
-import { hashWithBcrypt } from '@incloodsolutions/node-toolkit/utility';
-
 import { defaultRoles, type IRole } from '../../constant/index.js';
+import { hashWithBcrypt } from '../../utils/bcrypt.js';
 import {
 	UserStatusEnum,
 	type IUser,

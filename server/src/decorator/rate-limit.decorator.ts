@@ -8,10 +8,9 @@ import {
 import { type Request, type Response } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
-import { getIpAddress } from '@incloodsolutions/node-toolkit/utility';
-import { consoleLog } from '@incloodsolutions/toolkit/utility';
-
 import { enableDebug, isRateLimitDisabled } from '../configuration/index.js';
+import { consoleLog } from '../utils/console-log.js';
+import { getIpAddress } from '../utils/request.js';
 
 export interface IRateLimitOptions {
 	windowMs: number;

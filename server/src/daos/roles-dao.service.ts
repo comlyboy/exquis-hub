@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { initDynamoDbClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/dynamo-db';
-
 import { databaseTableName, enableDebug } from '../configuration/index.js';
 import { DatabaseGsiNameEnum, EntityNameEnum } from '../constant/index.js';
 import { type IStoredRole } from '../core/roles/entities/role.interface.js';
 import { RoleSchema } from '../core/roles/entities/role.schema.js';
 import { companyKey } from '../helper/company-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
+import { initDynamoDbClientWrapper } from '../utils/dynamo-db.js';
 
 @Injectable()
 export class RolesDaoService {

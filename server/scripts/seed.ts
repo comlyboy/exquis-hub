@@ -5,8 +5,6 @@
 //
 // Active people get SEED_PASSWORD. Never seed production with the demo people: create the first admin instead
 // (`npm run seed -- --admin you@exquisappfactory.com "Your Name"`), which prints a code to set a password with.
-import { hashWithBcrypt } from '@incloodsolutions/node-toolkit/utility';
-
 import { databaseTableName } from '../src/configuration/index.js';
 import {
 	companyEmailDomain,
@@ -17,6 +15,7 @@ import { UserStatusEnum } from '../src/core/users/entities/user.interface.js';
 import { CompaniesDaoService } from '../src/daos/companies-dao.service.js';
 import { RolesDaoService } from '../src/daos/roles-dao.service.js';
 import { UsersDaoService } from '../src/daos/users-dao.service.js';
+import { hashWithBcrypt } from '../src/utils/bcrypt.js';
 
 const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();

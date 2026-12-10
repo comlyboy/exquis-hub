@@ -1,9 +1,8 @@
 import { type Request } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
-import { getIpAddress } from '@incloodsolutions/node-toolkit/utility';
-
 import { isRateLimitDisabled } from '../configuration/index.js';
+import { getIpAddress } from '../utils/request.js';
 
 /**
  * express-rate-limit rather than @nestjs/throttler, whose CommonJS output crashed at Lambda cold start

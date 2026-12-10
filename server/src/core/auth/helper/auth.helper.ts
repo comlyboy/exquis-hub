@@ -1,8 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 
-import { generateCustomUUID } from '@incloodsolutions/node-toolkit/utility';
-
 import { EnvironmentVariables } from '../../../configuration/index.js';
 import {
 	DefinedUserPermissionsArray,
@@ -11,6 +9,7 @@ import {
 } from '../../../constant/index.js';
 import { RolesDaoService } from '../../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../../daos/users-dao.service.js';
+import { generateCustomUUID } from '../../../utils/id.js';
 import {
 	UserStatusEnum,
 	type ICurrentUser,

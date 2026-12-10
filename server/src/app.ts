@@ -6,11 +6,6 @@ import compression from 'compression';
 import { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 
-import {
-	isLambdaEnvironment,
-	reqResLogger,
-} from '@incloodsolutions/node-toolkit/utility';
-
 import { AppModule } from './app.module.js';
 import { AllExceptionFilter } from './filter/all-exception.filter.js';
 import { ResponseInterceptor } from './interceptors/response.interceptor.js';
@@ -19,6 +14,8 @@ import {
 	isAllowedOrigin,
 } from './middleware/allowed-origin.middleware.js';
 import { defaultRateLimiter } from './middleware/rate-limit.middleware.js';
+import { isLambdaEnvironment } from './utils/lambda.js';
+import { reqResLogger } from './utils/req-res-logger.js';
 
 /** The setup shared by the local server (`main.ts`) and the Lambda (`lambda.ts`). */
 export async function bootstrapApplication() {

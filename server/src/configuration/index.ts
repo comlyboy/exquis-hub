@@ -1,8 +1,8 @@
 import { closeSync, openSync } from 'node:fs';
 import path from 'node:path';
 
-import { initEnvironmentVariables } from '@incloodsolutions/node-toolkit/config';
-import { AppEnvironmentEnum } from '@incloodsolutions/toolkit/interface';
+import { initEnvironmentVariables } from '../utils/env.js';
+import { AppEnvironmentEnum } from '../utils/environment.js';
 
 export interface IEnvironmentVariable {
 	NODE_ENV: string;

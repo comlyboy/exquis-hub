@@ -3,9 +3,8 @@ import 'reflect-metadata';
 import type { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import type { Express } from 'express';
 
-import { initLambdaFunctionHandler } from '@incloodsolutions/node-toolkit/aws-lambda';
-
 import { bootstrapApplication } from './app.js';
+import { initLambdaFunctionHandler } from './utils/lambda.js';
 
 let expressInstance: Express | null = null;
 

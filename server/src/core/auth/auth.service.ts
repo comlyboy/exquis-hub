@@ -6,18 +6,14 @@ import {
 	UnprocessableEntityException,
 } from '@nestjs/common';
 
-import {
-	apiResult,
-	hashWithBcrypt,
-	validateHashWithBcrypt,
-} from '@incloodsolutions/node-toolkit/utility';
-import { generateRandomId } from '@incloodsolutions/toolkit/utility';
-
 import { MailService } from '../../common/mail/mail.service.js';
 import { defaultRoles, ResponseMessageEnum } from '../../constant/index.js';
 import { CompaniesDaoService } from '../../daos/companies-dao.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
+import { apiResult } from '../../utils/api-result.js';
+import { hashWithBcrypt, validateHashWithBcrypt } from '../../utils/bcrypt.js';
+import { generateRandomId } from '../../utils/id.js';
 import {
 	UserStatusEnum,
 	type ICurrentUser,

@@ -4,13 +4,12 @@ import {
 	Injectable,
 } from '@nestjs/common';
 
-import { apiResult } from '@incloodsolutions/node-toolkit/utility';
-
 import { MailService } from '../../common/mail/mail.service.js';
 import { companyEmailDomain } from '../../constant/index.js';
 import { CompaniesDaoService } from '../../daos/companies-dao.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
+import { apiResult } from '../../utils/api-result.js';
 import { AuthService } from '../auth/auth.service.js';
 import { AuthHelper } from '../auth/helper/auth.helper.js';
 import { type InviteUserDto } from './dto/user.dto.js';

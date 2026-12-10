@@ -1,6 +1,5 @@
-import { initSsmParameterClientWrapper } from '@incloodsolutions/node-toolkit/aws';
-
 import { parameterFolderFor, REGION, type DeployedStage } from './constants.js';
+import { initSsmParameterClientWrapper } from './ssm-parameter.js';
 
 /**
  * The Lambda's environment variables for one stage: every parameter directly under `/exquis-hub/<stage>/`, keyed
