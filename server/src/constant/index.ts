@@ -16,14 +16,18 @@ export enum ResponseMessageEnum {
 	ACCOUNT_DEACTIVATED = 'Your account has been deactivated! Kindly contact an administrator.',
 }
 
+/** Joins the parts of a pointer, such as `user:::exquis`. */
+export const COMPANY_ID_DIVIDER = ':::';
+
 export enum EntityNameEnum {
 	ROLE = 'role',
 	USER = 'user',
 }
 
 export enum DatabaseGsiNameEnum {
-	// All items of one entity type, oldest first. Every list of users or roles reads this index; the table is never scanned.
-	GET_BY_ENTITY_NAME_CREATED_DATE_GSI = 'entityName_createdAtDate_gsi',
+	// The small list-style items of one type in this company (users, roles), oldest first. `companyId` holds
+	// `<entityName>:::<COMPANY_ID>` and is set only on those types, so the index stays small: it is sparse.
+	GET_BY_ENTITY_NAME_COMPANY_nd_CREATED_DATE_GSI = 'entityNameCompany_createdAtDate_gsi',
 	// A user by their lowercased email. Only user items carry `email`, so the index stays small.
 	GET_USER_BY_EMAIL_GSI = 'userByEmail_gsi',
 }

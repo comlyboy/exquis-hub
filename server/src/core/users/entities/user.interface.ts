@@ -16,6 +16,8 @@ export interface IUserStatusHistoryEntry {
 export interface IUser {
 	id: string;
 	entityName: 'user';
+	/** The list pointer `user:::<COMPANY_ID>`. Set by the DAO, never by callers. */
+	companyId: string;
 	/** Lowercased. Company addresses only. */
 	email: string;
 	name: string;

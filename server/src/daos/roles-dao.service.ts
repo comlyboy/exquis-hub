@@ -3,9 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { initDynamoDbClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/dynamo-db';
 
 import { databaseTableName, enableDebug } from '../configuration/index.js';
-import { DatabaseGsiNameEnum } from '../constant/index.js';
+import { DatabaseGsiNameEnum, EntityNameEnum } from '../constant/index.js';
 import { type IStoredRole } from '../core/roles/entities/role.interface.js';
 import { RoleSchema } from '../core/roles/entities/role.schema.js';
+import { companyKey } from '../helper/company-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
 
 @Injectable()
@@ -21,8 +22,10 @@ export class RolesDaoService {
 		options: { debugContext: RolesDaoService.name, enableDebug },
 	});
 
-	async create(role: Partial<IStoredRole>) {
-		return this.dynamoDbInstance.put({ data: role });
+	async create(role: Omit<Partial<IStoredRole>, 'companyId'>) {
+		return this.dynamoDbInstance.put({
+			data: { ...role, companyId: companyKey(EntityNameEnum.ROLE) },
+		});
 	}
 
 	/** Patches the given fields of one role. */
@@ -43,9 +46,10 @@ export class RolesDaoService {
 
 	async getAll() {
 		const { data } = await this.dynamoDbInstance.query({
-			conditions: { entityName: 'role' },
+			conditions: { companyId: companyKey(EntityNameEnum.ROLE) },
 			filter: {},
-			indexName: DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_CREATED_DATE_GSI,
+			indexName:
+				DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_COMPANY_nd_CREATED_DATE_GSI,
 			returnAll: true,
 		});
 		return data;

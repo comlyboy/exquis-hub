@@ -48,6 +48,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 	const user: IUser = {
 		id: `id-${usersDao.users.size + 1}`,
 		entityName: 'user',
+		companyId: 'user:::exquis',
 		email: 'ada@exquisappfactory.com',
 		name: 'Ada Okafor',
 		department: 'Design',

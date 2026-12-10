@@ -53,17 +53,17 @@ publish the layer before the API, and raise `LAMBDA_LAYER_VERSION` in `cdk/lib/c
 Set up once, outside CDK, before the API can use them:
 
 - DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production`: `npm run create-table -- development` (or `production`, which also gets deletion protection and point-in-time recovery). Both exist already.
-- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity).
+- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity), and `COMPANY_ID` (optional, defaults to `exquis`).
 - Custom domain, certificate and DNS for `hub.exquisappfactory.com`, and the frontend bucket and CloudFront distribution.
 
 ## Data
 
 One DynamoDB table per stage (`exquis-hub-db-<development|production>`), key `id`, pay per request. Staging shares
-the development table. Two indexes, both used by queries only (the table is never scanned):
+the development table. Two indexes, both used by queries only (the table is never scanned). `companyId` holds a pointer such as `user:::exquis` (`<entityName>:::<COMPANY_ID>`), built only by `companyKey()` in `src/helper/company-key.ts`, and it is set only on small list-style types, so that index is sparse and never holds tickets, messages or logs. `COMPANY_ID` is a fixed setting per deployment (default `exquis`) and must never change once data exists:
 
 | Index | Key | Used for |
 | --- | --- | --- |
-| `entityName_createdAtDate_gsi` | `entityName`, `createdAtDate` | every list of one entity (all users, all roles) |
+| `entityNameCompany_createdAtDate_gsi` | `companyId`, `createdAtDate` | the small list-style types of one company (all users, all roles), oldest first |
 | `userByEmail_gsi` | `email` | sign in and forgot password |
 
 Entities: `user` (`src/core/users`) and `role` (`src/core/roles`, keyed by a readable slug such as `it-support`).
