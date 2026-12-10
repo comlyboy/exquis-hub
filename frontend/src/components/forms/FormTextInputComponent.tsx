@@ -12,7 +12,7 @@ interface IFormTextInputComponentProps<TFieldValues extends FieldValues> {
 	name: FieldPath<TFieldValues>;
 	label: string;
 	control: Control<TFieldValues>;
-	type?: 'text' | 'email' | 'password' | 'date' | 'url' | 'number';
+	type?: 'text' | 'email' | 'password' | 'date' | 'month' | 'url' | 'number';
 	autoComplete?: string;
 }
 

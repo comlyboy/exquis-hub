@@ -13,9 +13,11 @@ import {
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useNotifications } from '@/hooks/useNotifications';
 import { formatDate } from '@/lib/format';
+import { daysUntil, renewalWarningDays } from '@/lib/subscriptions';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useExpensesStore } from '@/store/expenses.store';
 import { useLeaveStore } from '@/store/leave.store';
+import { useSubscriptionsStore } from '@/store/subscriptions.store';
 import { useUpskillStore } from '@/store/upskill.store';
 
 type ActiveTab = 'To do' | 'Requests';
@@ -41,6 +43,7 @@ export function ActiveItemsComponent() {
 	]);
 	const leaveRequests = useLeaveStore((state) => state.requests);
 	const claims = useExpensesStore((state) => state.claims);
+	const subscriptions = useSubscriptionsStore((state) => state.subscriptions);
 	const assignments = useUpskillStore((state) => state.assignments);
 	const learningNotices = useNotifications();
 	const isMine = (name: string) => name === currentUser.name;
@@ -82,6 +85,20 @@ export function ActiveItemsComponent() {
 						notice.key.startsWith('approve-'),
 				)
 				.map(({ key, title, detail, to }) => ({ key, title, detail, to })),
+			// Renewals of subscriptions you own, so none rolls over by surprise.
+			...subscriptions
+				.filter(
+					(subscription) =>
+						subscription.ownerEmail === currentUser.email &&
+						subscription.status === 'Active' &&
+						daysUntil(subscription.renewalDate) <= renewalWarningDays,
+				)
+				.map((subscription) => ({
+					key: subscription.id,
+					title: `${subscription.vendor} renews ${formatDate(subscription.renewalDate)}`,
+					detail: 'Subscription you own',
+					to: `/assets/subscriptions/${subscription.id}`,
+				})),
 			...assignments
 				.filter(
 					(item) =>

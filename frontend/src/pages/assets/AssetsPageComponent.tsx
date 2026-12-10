@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
 import { AssetFormComponent } from '@/components/assets/AssetFormComponent';
+import { AssetsHeaderComponent } from '@/components/assets/AssetsHeaderComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
-import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
 import {
 	StatusDotComponent,
@@ -49,7 +49,7 @@ export function AssetsPageComponent() {
 
 	return (
 		<>
-			<PageHeaderComponent
+			<AssetsHeaderComponent
 				title="Assets"
 				actionLabel={canAdd ? 'Add asset' : undefined}
 				onAction={() => setIsFormOpen(true)}
@@ -59,7 +59,7 @@ export function AssetsPageComponent() {
 					value={searchTerm}
 					onChange={setSearchTerm}
 				/>
-			</PageHeaderComponent>
+			</AssetsHeaderComponent>
 			<FilterTabsComponent
 				label="Asset status"
 				value={tab}

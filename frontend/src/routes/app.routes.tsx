@@ -27,6 +27,8 @@ import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
 import { RoleAddPageComponent } from '@/pages/roles/RoleAddPageComponent';
 import { RoleDetailPageComponent } from '@/pages/roles/RoleDetailPageComponent';
 import { RolesPageComponent } from '@/pages/roles/RolesPageComponent';
+import { SubscriptionDetailPageComponent } from '@/pages/subscriptions/SubscriptionDetailPageComponent';
+import { SubscriptionsPageComponent } from '@/pages/subscriptions/SubscriptionsPageComponent';
 import { ChatPageComponent } from '@/pages/team/ChatPageComponent';
 import { PeoplePageComponent } from '@/pages/team/PeoplePageComponent';
 import { AssignCoursesPageComponent } from '@/pages/upskill/AssignCoursesPageComponent';
@@ -56,6 +58,7 @@ const {
 	leave,
 	expense,
 	asset,
+	subscription,
 	user,
 	role,
 } = DefinedUserPermissions;
@@ -216,6 +219,16 @@ export const appRouter = createBrowserRouter([
 				path: 'assets',
 				loader: requirePermissionLoader([asset.view]),
 				Component: AssetsPageComponent,
+			},
+			{
+				path: 'assets/subscriptions',
+				loader: requirePermissionLoader([subscription.view]),
+				Component: SubscriptionsPageComponent,
+			},
+			{
+				path: 'assets/subscriptions/:subscriptionId',
+				loader: requirePermissionLoader([subscription.view]),
+				Component: SubscriptionDetailPageComponent,
 			},
 			{
 				path: 'users',

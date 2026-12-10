@@ -40,6 +40,7 @@ const exactPaths: Record<string, ShimmerVariant> = {
 	'/hr': 'hr',
 	'/expenses': 'expenses',
 	'/assets': 'assets',
+	'/assets/subscriptions': 'upskill-cards',
 	'/users': 'users',
 	'/users/roles': 'roles',
 	'/users/roles/add': 'role-add',
@@ -54,6 +55,7 @@ export function shimmerFor(pathname: string): ShimmerVariant {
 	if (pathname.startsWith('/news/') || pathname.startsWith('/guidelines/'))
 		return 'profile';
 	if (pathname.startsWith('/help-desk/tickets/')) return 'profile';
+	if (pathname.startsWith('/assets/subscriptions/')) return 'profile';
 	if (pathname.startsWith('/users/roles/')) return 'role-detail';
 	return 'none';
 }

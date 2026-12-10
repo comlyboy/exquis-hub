@@ -25,6 +25,7 @@ const {
 	onboarding,
 	expense,
 	asset,
+	subscription,
 	user,
 	role,
 } = DefinedUserPermissions;
@@ -86,6 +87,10 @@ export const defaultRoles: IRole[] = [
 			expense.approve,
 			expense.pay,
 			expense.export,
+			subscription.view,
+			subscription.add,
+			subscription.edit,
+			subscription.assignSeat,
 		],
 	},
 	{
@@ -97,6 +102,8 @@ export const defaultRoles: IRole[] = [
 			asset.viewAll,
 			asset.add,
 			asset.return,
+			subscription.view,
+			subscription.assignSeat,
 			knowledge.add,
 			knowledge.publish,
 		],

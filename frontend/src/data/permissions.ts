@@ -27,6 +27,7 @@ const {
 	onboarding,
 	expense,
 	asset,
+	subscription,
 	user,
 	role,
 } = DefinedUserPermissions;
@@ -208,6 +209,31 @@ export const permissionCatalog: IPermissionGroup[] = [
 				asset.return,
 				'Take back assets',
 				'Record that equipment has been returned.',
+			),
+		],
+	},
+	{
+		label: 'Subscriptions',
+		permissions: [
+			item(
+				subscription.view,
+				'See subscriptions',
+				'See company subscriptions, what they cost, and who holds a seat.',
+			),
+			item(
+				subscription.add,
+				'Add subscriptions',
+				'Record a new subscription or bill.',
+			),
+			item(
+				subscription.edit,
+				'Edit subscriptions',
+				'Change plans and costs, log monthly charges, and cancel.',
+			),
+			item(
+				subscription.assignSeat,
+				'Assign seats',
+				'Give a seat to a person or take it back.',
 			),
 		],
 	},

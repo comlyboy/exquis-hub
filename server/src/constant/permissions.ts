@@ -46,6 +46,12 @@ export const DefinedUserPermissions = {
 		add: 'asset:add',
 		return: 'asset:return',
 	},
+	subscription: {
+		view: 'subscription:view',
+		add: 'subscription:add',
+		edit: 'subscription:edit',
+		assignSeat: 'subscription:assign-seat',
+	},
 	user: {
 		view: 'user:view',
 		add: 'user:add',
