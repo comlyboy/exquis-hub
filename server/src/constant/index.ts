@@ -13,6 +13,7 @@ export enum ResponseMessageEnum {
 	UNAUTHENTICATED = 'You are not authenticated. Kindly login!',
 	NO_USER_EXIST = "Can't verify user account existence!",
 	INVALID_TOKEN = 'Invalid code!',
+	EMAIL_NOT_VERIFIED = 'Verify your email first. Check your inbox for the code, or ask for a new one.',
 	ACCOUNT_DEACTIVATED = 'Your account has been deactivated! Kindly contact an administrator.',
 }
 
@@ -20,6 +21,7 @@ export enum ResponseMessageEnum {
 export const COMPANY_ID_DIVIDER = ':::';
 
 export enum EntityNameEnum {
+	COMPANY = 'company',
 	ROLE = 'role',
 	USER = 'user',
 }

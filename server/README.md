@@ -52,7 +52,7 @@ publish the layer before the API, and raise `LAMBDA_LAYER_VERSION` in `cdk/lib/c
 
 Set up once, outside CDK, before the API can use them:
 
-- DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production`: `npm run create-table -- development` (or `production`, which also gets deletion protection and point-in-time recovery). Both exist already.
+- DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production`: `npm run create-table -- development` (or `production`, which also gets deletion protection and point-in-time recovery). Only the development table exists for now: the production table was deleted on purpose and is created again with `npm run create-table -- production` before the first production deploy.
 - Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity), and `COMPANY_ID` (optional, defaults to `exquis`).
 - Custom domain, certificate and DNS for `hub.exquisappfactory.com`, and the frontend bucket and CloudFront distribution.
 
@@ -66,7 +66,13 @@ the development table. Two indexes, both used by queries only (the table is neve
 | `entityNameCompany_createdAtDate_gsi` | `companyId`, `createdAtDate` | the small list-style types of one company (all users, all roles), oldest first |
 | `userByEmail_gsi` | `email` | sign in and forgot password |
 
-Entities: `user` (`src/core/users`) and `role` (`src/core/roles`, keyed by a readable slug such as `it-support`).
+Entities: `user` (`src/core/users`), `role` (`src/core/roles`, keyed by a readable slug such as `it-support`) and `company` (`src/core/company`, one item with the fixed key `company:::<COMPANY_ID>`, read by key and never queried).
+
+A user is identified by their lowercased `email` only: there is no username. Statuses: `Pending verification` (the owner, before entering the emailed code), `Invited` (no password yet), `Active`, `Deactivated`.
+
+### Setting up a company
+
+`POST /v1/auth/register` (`name`, `email`, `companyName`, `password`) creates the company and its owner with the `super-admin` role, puts in the default roles if the table has none, and emails a 6 digit code. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner and signs them in. `POST /v1/auth/resend-verification` sends a new code. Registration works only until an owner has verified: after that it answers 409 and people join by invitation. An owner who never verified is replaced by the next registration. The company's email domain is the owner's, and invitations must use it. Seeding also creates the company, so a seeded table is already set up.
 
 ```bash
 SEED_PASSWORD='Choose-A-Password-1' npm run seed        # default roles and the demo people (development)

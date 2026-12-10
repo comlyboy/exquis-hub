@@ -18,13 +18,49 @@ import {
 	ChangePasswordDto,
 	EmailDto,
 	RefreshTokenDto,
+	RegisterOwnerDto,
 	ResetPasswordDto,
 	UserLoginDto,
+	VerifyEmailDto,
 } from './dto/auth.dto.js';
 
 @Controller('auth')
 export class AuthController {
 	constructor(private readonly authService: AuthService) {}
+
+	/** Sets up the company: the owner's account, pending the code emailed to them. Works once per deployment. */
+	@Post('register')
+	async register(
+		@RateLimit({ windowMs: minutes(60), limit: 5 }) _rateLimit: void,
+		// Keyed on the target email so rotating IPs cannot be used to spam one inbox.
+		@RateLimit({ windowMs: minutes(60), limit: 5, keyBy: 'email' })
+		_emailRateLimit: void,
+		@Body() registerOwnerDto: RegisterOwnerDto,
+	) {
+		return this.authService.registerOwner(registerOwnerDto);
+	}
+
+	@Post('verify-email')
+	@HttpCode(HttpStatus.OK)
+	async verifyEmail(
+		@RateLimit({ windowMs: minutes(15), limit: 8 }) _rateLimit: void,
+		@RateLimit({ windowMs: minutes(15), limit: 5, keyBy: 'email' })
+		_emailRateLimit: void,
+		@Body() verifyEmailDto: VerifyEmailDto,
+	) {
+		return this.authService.verifyEmail(verifyEmailDto);
+	}
+
+	@Post('resend-verification')
+	@HttpCode(HttpStatus.OK)
+	async resendVerification(
+		@RateLimit({ windowMs: minutes(15), limit: 5 }) _rateLimit: void,
+		@RateLimit({ windowMs: minutes(15), limit: 3, keyBy: 'email' })
+		_emailRateLimit: void,
+		@Body() emailDto: EmailDto,
+	) {
+		return this.authService.resendVerification(emailDto);
+	}
 
 	@Post('login')
 	@HttpCode(HttpStatus.OK)

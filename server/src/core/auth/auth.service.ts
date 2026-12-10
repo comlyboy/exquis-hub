@@ -1,4 +1,5 @@
 import {
+	ConflictException,
 	ForbiddenException,
 	Injectable,
 	UnauthorizedException,
@@ -13,7 +14,9 @@ import {
 import { generateRandomId } from '@incloodsolutions/toolkit/utility';
 
 import { MailService } from '../../common/mail/mail.service.js';
-import { ResponseMessageEnum } from '../../constant/index.js';
+import { defaultRoles, ResponseMessageEnum } from '../../constant/index.js';
+import { CompaniesDaoService } from '../../daos/companies-dao.service.js';
+import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
 import {
 	UserStatusEnum,
@@ -23,10 +26,15 @@ import {
 import {
 	type ChangePasswordDto,
 	type EmailDto,
+	type RegisterOwnerDto,
 	type ResetPasswordDto,
 	type UserLoginDto,
+	type VerifyEmailDto,
 } from './dto/auth.dto.js';
 import { AuthHelper } from './helper/auth.helper.js';
+
+/** The role the company owner gets: every permission, and it cannot be changed. */
+const ownerRoleId = 'super-admin';
 
 /** Checked against when the email is unknown, so an unknown email takes as long to refuse as a wrong password. */
 let decoyHash: Promise<string> | undefined;
@@ -38,7 +46,113 @@ export class AuthService {
 		private readonly authHelper: AuthHelper,
 		private readonly mailService: MailService,
 		private readonly usersDao: UsersDaoService,
+		private readonly rolesDao: RolesDaoService,
+		private readonly companiesDao: CompaniesDaoService,
 	) {}
+
+	/**
+	 * Sets up the company: its owner registers, names the company and gets a code by email. The deployment holds one
+	 * company, so this works only until someone has verified their email as its owner. An owner who never verified
+	 * is replaced by the next registration, so a mistyped email or a stranger cannot lock the workspace.
+	 */
+	async registerOwner({
+		name,
+		email,
+		password,
+		companyName,
+	}: RegisterOwnerDto) {
+		const company = await this.companiesDao.get();
+		const previousOwner = company
+			? await this.usersDao.getByEmail(company.ownerEmail)
+			: undefined;
+		if (
+			previousOwner &&
+			previousOwner.status !== UserStatusEnum.PENDING_VERIFICATION
+		) {
+			throw new ConflictException(
+				'This workspace is already set up. Ask its owner for an invitation.',
+			);
+		}
+		if (previousOwner) await this.usersDao.deleteOne(previousOwner.id);
+		if (await this.usersDao.getByEmail(email)) {
+			throw new ConflictException(
+				'Someone with that email already has an account.',
+			);
+		}
+
+		await this.ensureDefaultRoles();
+		await this.companiesDao.save({
+			name: companyName,
+			emailDomain: `@${email.split('@')[1]}`,
+			ownerEmail: email,
+		});
+		const { code, token } = await this.generateCode();
+		const now = new Date().toISOString();
+		const owner = await this.usersDao.create({
+			entityName: 'user',
+			email,
+			name,
+			department: 'Management',
+			jobTitle: 'Owner',
+			roleIds: [ownerRoleId],
+			status: UserStatusEnum.PENDING_VERIFICATION,
+			statusHistory: [
+				{
+					status: UserStatusEnum.PENDING_VERIFICATION,
+					description: 'Registered. Waiting for email verification.',
+					createdAtDate: now,
+				},
+			],
+			password: await hashWithBcrypt(password),
+			verificationCode: token,
+		});
+		await this.mailService.sendVerificationMail(owner, code);
+		return apiResult({
+			message: 'Almost there! Enter the code we emailed you.',
+			data: { email },
+		});
+	}
+
+	/** Activates the owner with the emailed code, then signs them in. */
+	async verifyEmail({ email, verificationCode }: VerifyEmailDto) {
+		const user = await this.usersDao.getByEmail(email);
+		const isCodeValid =
+			!!user?.verificationCode &&
+			user.status === UserStatusEnum.PENDING_VERIFICATION &&
+			(await this.codeMatches(user.verificationCode, verificationCode));
+		if (!user || !isCodeValid) {
+			throw new UnprocessableEntityException(ResponseMessageEnum.INVALID_TOKEN);
+		}
+		await this.usersDao.updateOne(user.id, {
+			...this.activation(user, 'Verified their email. Account is now active.'),
+			verificationCode: null,
+		});
+		const verified = (await this.usersDao.getById(user.id)) as IUser;
+		const { token, refreshToken } =
+			await this.authHelper.generateSessionTokens(verified);
+		return apiResult({
+			message: 'Verified! Welcome.',
+			data: {
+				token,
+				refreshToken,
+				user: await this.authHelper.toCurrentUser(verified),
+			},
+		});
+	}
+
+	/** Answers the same whether or not the email is waiting for verification. */
+	async resendVerification({ email }: EmailDto) {
+		const user = await this.usersDao.getByEmail(email);
+		if (user?.status === UserStatusEnum.PENDING_VERIFICATION) {
+			const { code, token } = await this.generateCode();
+			await this.usersDao.updateOne(user.id, { verificationCode: token });
+			await this.mailService.sendVerificationMail(user, code);
+		}
+		return apiResult({
+			message:
+				'If that email is waiting for verification, a new code is on its way.',
+		});
+	}
 
 	async login({ email, password }: UserLoginDto) {
 		const user = await this.usersDao.getByEmail(email);
@@ -51,6 +165,9 @@ export class AuthService {
 			throw new UnauthorizedException(ResponseMessageEnum.WRONG_PASSWORD);
 		}
 		// Said only once the password is proven, so it tells a stranger nothing about who works here.
+		if (user.status === UserStatusEnum.PENDING_VERIFICATION) {
+			throw new ForbiddenException(ResponseMessageEnum.EMAIL_NOT_VERIFIED);
+		}
 		if (user.status !== UserStatusEnum.ACTIVE) {
 			throw new ForbiddenException(ResponseMessageEnum.ACCOUNT_DEACTIVATED);
 		}
@@ -142,14 +259,31 @@ export class AuthService {
 		});
 	}
 
-	private activation(user: IUser): Partial<IUser> {
+	/** The default roles are defined in code. A fresh table has none, so setting up the company puts them in. */
+	private async ensureDefaultRoles() {
+		const existing = new Set(
+			(
+				await this.rolesDao.getManyByIds(defaultRoles.map((role) => role.id))
+			).map((role) => role.id),
+		);
+		for (const role of defaultRoles) {
+			if (!existing.has(role.id)) {
+				await this.rolesDao.create({ ...role, entityName: 'role' });
+			}
+		}
+	}
+
+	private activation(
+		user: IUser,
+		description = 'Set a password. Account is now active.',
+	): Partial<IUser> {
 		return {
 			status: UserStatusEnum.ACTIVE,
 			statusHistory: [
 				...(user.statusHistory ?? []),
 				{
 					status: UserStatusEnum.ACTIVE,
-					description: 'Set a password. Account is now active.',
+					description,
 					createdAtDate: new Date().toISOString(),
 					creatorUserId: user.id,
 				},

@@ -1,6 +1,8 @@
 import { type UserPermission } from '../../../constant/index.js';
 
 export enum UserStatusEnum {
+	/** The company owner, who registered but has not yet entered the code sent to their email. */
+	PENDING_VERIFICATION = 'Pending verification',
 	ACTIVE = 'Active',
 	INVITED = 'Invited',
 	DEACTIVATED = 'Deactivated',

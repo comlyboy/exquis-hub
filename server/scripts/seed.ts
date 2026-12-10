@@ -14,11 +14,13 @@ import {
 	passwordPattern,
 } from '../src/constant/index.js';
 import { UserStatusEnum } from '../src/core/users/entities/user.interface.js';
+import { CompaniesDaoService } from '../src/daos/companies-dao.service.js';
 import { RolesDaoService } from '../src/daos/roles-dao.service.js';
 import { UsersDaoService } from '../src/daos/users-dao.service.js';
 
 const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();
+const companiesDao = new CompaniesDaoService();
 const email = (name: string) => `${name}${companyEmailDomain}`;
 
 const demoPeople = [
@@ -122,6 +124,17 @@ async function seedRoles() {
 	}
 }
 
+/** The company record the owner would otherwise create by registering. Without it, anyone could register as owner. */
+async function seedCompany(name: string, ownerEmail: string) {
+	if (await companiesDao.get()) return;
+	await companiesDao.save({
+		name,
+		emailDomain: companyEmailDomain,
+		ownerEmail,
+	});
+	console.log(`company ${name} (created)`);
+}
+
 async function seedDemoPeople(password: string) {
 	for (const person of demoPeople) {
 		if (await usersDao.getByEmail(person.email)) continue;
@@ -177,10 +190,9 @@ console.log(`Seeding ${databaseTableName}`);
 await seedRoles();
 const adminFlag = process.argv.indexOf('--admin');
 if (adminFlag !== -1) {
-	await seedAdmin(
-		process.argv[adminFlag + 1] ?? '',
-		process.argv[adminFlag + 2] ?? 'Administrator',
-	);
+	const adminEmail = process.argv[adminFlag + 1] ?? '';
+	await seedAdmin(adminEmail, process.argv[adminFlag + 2] ?? 'Administrator');
+	await seedCompany('Exquis App Factory', adminEmail.toLowerCase());
 } else {
 	const password = process.env.SEED_PASSWORD ?? '';
 	if (!passwordPattern.test(password))
@@ -188,5 +200,6 @@ if (adminFlag !== -1) {
 			'Set SEED_PASSWORD to at least 10 characters with a letter and a number.',
 		);
 	await seedDemoPeople(password);
+	await seedCompany('Exquis App Factory', email('cornelius.okeke'));
 }
 console.log('Done.');

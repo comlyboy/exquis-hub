@@ -1,4 +1,5 @@
 import {
+	ConflictException,
 	ForbiddenException,
 	UnauthorizedException,
 	UnprocessableEntityException,
@@ -7,7 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 
 import { hashWithBcrypt } from '@incloodsolutions/node-toolkit/utility';
 
-import { defaultRoles } from '../../constant/index.js';
+import { defaultRoles, type IRole } from '../../constant/index.js';
 import {
 	UserStatusEnum,
 	type IUser,
@@ -26,6 +27,18 @@ class FakeUsersDao {
 			(user) => user.email === email.toLowerCase(),
 		);
 	}
+	async create(data: Partial<IUser>) {
+		const user = {
+			id: `id-${this.users.size + 1}`,
+			createdAtDate: new Date().toISOString(),
+			...data,
+		} as IUser;
+		this.users.set(user.id, user);
+		return user;
+	}
+	async deleteOne(id: string) {
+		this.users.delete(id);
+	}
 	async updateOne(id: string, data: Partial<IUser>) {
 		const updated = { ...this.users.get(id)!, ...data };
 		this.users.set(id, updated);
@@ -34,13 +47,32 @@ class FakeUsersDao {
 }
 
 class FakeRolesDao {
+	/** Starts with every default role, as a seeded table would. */
+	stored = new Map<string, IRole>(defaultRoles.map((role) => [role.id, role]));
 	async getManyByIds(ids: string[]) {
-		return defaultRoles.filter((role) => ids.includes(role.id));
+		return ids.flatMap((id) => this.stored.get(id) ?? []);
+	}
+	async create(role: IRole) {
+		this.stored.set(role.id, role);
+		return role;
+	}
+}
+
+class FakeCompaniesDao {
+	company?: { name: string; emailDomain: string; ownerEmail: string };
+	async get() {
+		return this.company;
+	}
+	async save(company: NonNullable<FakeCompaniesDao['company']>) {
+		this.company = company;
+		return company;
 	}
 }
 
 const PASSWORD = 'Correct-Horse-9';
 let usersDao: FakeUsersDao;
+let rolesDao: FakeRolesDao;
+let companiesDao: FakeCompaniesDao;
 let service: AuthService;
 let sentCodes: string[];
 
@@ -65,17 +97,27 @@ async function addUser(overrides: Partial<IUser> = {}) {
 
 beforeEach(() => {
 	usersDao = new FakeUsersDao();
+	rolesDao = new FakeRolesDao();
+	companiesDao = new FakeCompaniesDao();
 	sentCodes = [];
 	const helper = new AuthHelper(
 		new JwtService(),
 		usersDao as never,
-		new FakeRolesDao() as never,
+		rolesDao as never,
 	);
 	const mail = {
 		sendPasswordResetMail: async (_user: IUser, code: string) =>
 			void sentCodes.push(code),
+		sendVerificationMail: async (_user: IUser, code: string) =>
+			void sentCodes.push(code),
 	};
-	service = new AuthService(helper, mail as never, usersDao as never);
+	service = new AuthService(
+		helper,
+		mail as never,
+		usersDao as never,
+		rolesDao as never,
+		companiesDao as never,
+	);
 });
 
 describe('login', () => {
@@ -278,5 +320,83 @@ describe('change password', () => {
 		await expect(
 			service.login({ email: user.email, password: 'Brand-New-Pass-7' }),
 		).resolves.toBeTruthy();
+	});
+});
+
+describe('register the owner', () => {
+	const registration = {
+		name: 'Cornelius Okeke',
+		email: 'owner@acme.com',
+		password: PASSWORD,
+		companyName: 'Acme',
+	};
+
+	it('creates the company and a pending owner, and sends a code without signing anyone in', async () => {
+		rolesDao.stored.clear();
+		const result = (await service.registerOwner(registration)) as never as {
+			data: Record<string, unknown>;
+		};
+		expect(result.data).toEqual({ email: 'owner@acme.com' });
+		expect(companiesDao.company).toEqual({
+			name: 'Acme',
+			emailDomain: '@acme.com',
+			ownerEmail: 'owner@acme.com',
+		});
+		expect(rolesDao.stored.has('super-admin')).toBe(true);
+		const owner = await usersDao.getByEmail('owner@acme.com');
+		expect(owner?.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
+		expect(owner?.roleIds).toEqual(['super-admin']);
+		expect(owner?.password).not.toBe(PASSWORD);
+		expect(sentCodes).toHaveLength(1);
+	});
+
+	it('cannot sign in until the email is verified, then verifying signs them in as the owner', async () => {
+		await service.registerOwner(registration);
+		await expect(
+			service.login({ email: registration.email, password: PASSWORD }),
+		).rejects.toThrow(ForbiddenException);
+		await expect(
+			service.verifyEmail({
+				email: registration.email,
+				verificationCode: '000000',
+			}),
+		).rejects.toThrow(UnprocessableEntityException);
+		const { data } = (await service.verifyEmail({
+			email: registration.email,
+			verificationCode: sentCodes[0]!,
+		})) as never as { data: any };
+		expect(data.token).toBeTruthy();
+		expect(data.user.isOwner).toBe(true);
+		expect(JSON.stringify(data)).not.toContain('password');
+		const signedIn = await service.login({
+			email: registration.email,
+			password: PASSWORD,
+		});
+		expect(signedIn).toBeTruthy();
+	});
+
+	it('refuses a second company once an owner has verified', async () => {
+		await service.registerOwner(registration);
+		await service.verifyEmail({
+			email: registration.email,
+			verificationCode: sentCodes[0]!,
+		});
+		await expect(
+			service.registerOwner({ ...registration, email: 'other@acme.com' }),
+		).rejects.toThrow(ConflictException);
+	});
+
+	it('lets a new registration replace an owner who never verified', async () => {
+		await service.registerOwner(registration);
+		await service.registerOwner({ ...registration, email: 'real@acme.com' });
+		expect(await usersDao.getByEmail('owner@acme.com')).toBeUndefined();
+		expect(companiesDao.company?.ownerEmail).toBe('real@acme.com');
+	});
+
+	it('resends a code only to someone waiting for verification, answering the same either way', async () => {
+		await service.registerOwner(registration);
+		await service.resendVerification({ email: registration.email });
+		await service.resendVerification({ email: 'nobody@acme.com' });
+		expect(sentCodes).toHaveLength(2);
 	});
 });

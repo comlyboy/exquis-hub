@@ -8,6 +8,7 @@ import { apiResult } from '@incloodsolutions/node-toolkit/utility';
 
 import { MailService } from '../../common/mail/mail.service.js';
 import { companyEmailDomain } from '../../constant/index.js';
+import { CompaniesDaoService } from '../../daos/companies-dao.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -23,6 +24,7 @@ export class UsersService {
 	constructor(
 		private readonly usersDao: UsersDaoService,
 		private readonly rolesDao: RolesDaoService,
+		private readonly companiesDao: CompaniesDaoService,
 		private readonly authService: AuthService,
 		private readonly authHelper: AuthHelper,
 		private readonly mailService: MailService,
@@ -35,9 +37,12 @@ export class UsersService {
 
 	/** Creates an account with no password and emails a code. The person sets their password with it, like a reset. */
 	async invite(inviteUserDto: InviteUserDto, currentUser: ICurrentUser) {
-		if (!inviteUserDto.email.endsWith(companyEmailDomain)) {
+		// The company's own domain, from the owner's email. A table without a company record uses the built in one.
+		const emailDomain =
+			(await this.companiesDao.get())?.emailDomain ?? companyEmailDomain;
+		if (!inviteUserDto.email.endsWith(emailDomain)) {
 			throw new BadRequestException(
-				`Use a company address ending in ${companyEmailDomain}.`,
+				`Use a company address ending in ${emailDomain}.`,
 			);
 		}
 		if (await this.usersDao.getByEmail(inviteUserDto.email)) {

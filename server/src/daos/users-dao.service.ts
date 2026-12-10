@@ -55,6 +55,11 @@ export class UsersDaoService {
 		return data;
 	}
 
+	/** Removes a person for good. Only for an owner who never verified their email. */
+	async deleteOne(userId: string) {
+		return this.dynamoDbInstance.delete({ key: { id: userId } });
+	}
+
 	/** A plain patch of the given fields. */
 	async updateOne(userId: string, data: Partial<IUser>) {
 		return this.dynamoDbInstance.updateOne({

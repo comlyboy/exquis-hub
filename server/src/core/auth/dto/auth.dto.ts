@@ -7,6 +7,7 @@ import {
 	Length,
 	Matches,
 	MaxLength,
+	MinLength,
 } from 'class-validator';
 
 import {
@@ -30,6 +31,38 @@ export class UserLoginDto extends EmailDto {
 	@IsNotEmpty()
 	@MaxLength(200)
 	password: string;
+}
+
+export class RegisterOwnerDto extends EmailDto {
+	@IsString()
+	@IsNotEmpty()
+	@MinLength(2)
+	@MaxLength(100)
+	@Transform(({ value }: { value: unknown }) =>
+		typeof value === 'string' ? value.trim() : value,
+	)
+	name: string;
+
+	@IsString()
+	@IsNotEmpty()
+	@MinLength(2)
+	@MaxLength(100)
+	@Transform(({ value }: { value: unknown }) =>
+		typeof value === 'string' ? value.trim() : value,
+	)
+	companyName: string;
+
+	@IsString()
+	@Matches(passwordPattern, { message: passwordRuleMessage })
+	@MaxLength(200)
+	password: string;
+}
+
+export class VerifyEmailDto extends EmailDto {
+	@IsNumberString()
+	@IsNotEmpty()
+	@Length(6, 6)
+	verificationCode: string;
 }
 
 export class RefreshTokenDto {

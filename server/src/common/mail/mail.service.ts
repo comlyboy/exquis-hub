@@ -30,6 +30,16 @@ export class MailService {
 		});
 	}
 
+	async sendVerificationMail(user: IUser, code: string) {
+		await this.send({
+			user,
+			code,
+			subject: 'Verify your Exquis Hub email',
+			heading: 'Verify your email',
+			lead: 'Enter this code to finish setting up your company workspace. It works for 15 minutes.',
+		});
+	}
+
 	async sendInviteMail(user: IUser, code: string) {
 		await this.send({
 			user,
