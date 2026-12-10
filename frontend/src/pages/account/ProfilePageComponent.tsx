@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { AppearanceSettingsComponent } from '@/components/account/AppearanceSettingsComponent';
 import { ChangePasswordComponent } from '@/components/account/ChangePasswordComponent';
 import { DiscordSettingsComponent } from '@/components/account/DiscordSettingsComponent';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
@@ -141,6 +142,7 @@ export function ProfilePageComponent() {
 							<p className="text-mute">Not set. Ask an Admin to set one.</p>
 						)}
 					</CardLayoutComponent>
+					<AppearanceSettingsComponent />
 					<DiscordSettingsComponent key={currentUser.email} />
 					<CardLayoutComponent>
 						<h2 className="text-2xl font-light">Account</h2>

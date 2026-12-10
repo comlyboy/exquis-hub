@@ -7,14 +7,14 @@ import { shimmerFor } from '@/lib/shimmer';
 export function LoadingScreenComponent() {
 	return (
 		<div className="min-h-dvh lg:flex">
-			<aside className="hidden w-[272px] shrink-0 p-4 pr-0 lg:block">
-				<div className="flex h-[calc(100dvh-2rem)] flex-col gap-6 rounded-[32px] border border-rule bg-panel p-4">
-					<div className="px-3 pt-2">
-						<BrandWordmarkComponent />
+			<aside className="hidden w-[224px] shrink-0 p-3 pr-0 lg:block">
+				<div className="flex h-[calc(100dvh-1.5rem)] flex-col gap-4 rounded-[28px] border border-rule bg-panel p-3">
+					<div className="px-3 pt-1.5">
+						<BrandWordmarkComponent className="text-[19px]" />
 					</div>
 					<div className="flex flex-col gap-2">
 						{Array.from({ length: 8 }, (_, index) => (
-							<ShimmerComponent key={index} className="h-11 w-full" />
+							<ShimmerComponent key={index} className="h-9 w-full" />
 						))}
 					</div>
 				</div>

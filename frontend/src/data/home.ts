@@ -86,17 +86,3 @@ Join calls on time, write things down so others can catch up, and use chat for q
 		art: 'desk',
 	},
 ];
-
-export const dummyEvents = [
-	{
-		date: '2026-12-11',
-		title: 'All hands meeting',
-		detail: '11:00, main room and online',
-	},
-	{ date: '2026-12-25', title: 'Christmas Day', detail: 'Public holiday' },
-];
-
-export const dummyOutToday = [
-	{ name: 'Tunde Bello', reason: 'Annual leave' },
-	{ name: 'Mary Eze', reason: 'Working remotely' },
-];

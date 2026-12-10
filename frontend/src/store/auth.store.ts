@@ -12,6 +12,7 @@ import {
 	DefinedUserPermissionsArray,
 	type UserPermission,
 } from '@/data/permissions';
+import { applyThemeForUser } from '@/store/theme.store';
 
 interface IAuthStore {
 	/** True while someone is signed in. Set from the server's answer, never assumed. */
@@ -31,6 +32,7 @@ export const useAuthStore = create<IAuthStore>((set) => ({
 		const { data } = await authApi.signIn(email, password);
 		await setTokens({ token: data!.token, refreshToken: data!.refreshToken });
 		set({ isAuthenticated: true, session: buildSession(data!.user) });
+		void applyThemeForUser(data!.user.email);
 	},
 	signOut: async () => {
 		const savedTokens = await loadSavedTokens();
@@ -44,8 +46,10 @@ export const useAuthStore = create<IAuthStore>((set) => ({
 				.catch((error) => console.warn('Sign out not recorded', error));
 		}
 	},
-	setSessionFromUser: (user) =>
-		set({ isAuthenticated: true, session: buildSession(user) }),
+	setSessionFromUser: (user) => {
+		set({ isAuthenticated: true, session: buildSession(user) });
+		void applyThemeForUser(user.email);
+	},
 }));
 
 // A refresh keeps the session in step with the server: a role edited elsewhere reaches this tab here.

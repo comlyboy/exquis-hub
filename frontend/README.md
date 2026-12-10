@@ -88,7 +88,9 @@ Image uploads, version history, review dates and "was this helpful" are not buil
 
 ## Layout
 
-Wide screens (1024px and up) have a sidebar on the left: the logo, every module the person may open as an icon and a label, and their profile at the bottom. It stays in view while the page scrolls. The top bar then only carries the theme switch and the notification bell. Below 1024px the sidebar becomes a menu button that opens the same list in a drawer. The list is `navigation` in `src/components/dashboard/navigation.ts`, drawn by `SideNavigationComponent`.
+Wide screens (1024px and up) have a sidebar on the left: the logo, every module the person may open as an icon and a label, and their profile at the bottom. It stays in view while the page scrolls. The top bar then only carries the notification bell. Below 1024px the sidebar becomes a menu button that opens the same list in a drawer. The list is `navigation` in `src/components/dashboard/navigation.ts`, drawn by `SideNavigationComponent`.
+
+The look (dark or light) is a setting of the profile, under **Profile, Appearance**, not a switch in the header. It is saved per person (in IndexedDB, keyed by email, until the server keeps profile settings) and applied when they sign in; someone who never chose gets the standard dark look. The device's last theme only decides the first paint.
 
 ## Search engines and navigation
 

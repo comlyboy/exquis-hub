@@ -9,7 +9,6 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
 import { MenuIcon } from '@/components/ui/icons';
 import { PageShimmerComponent } from '@/components/ui/PageShimmerComponent';
-import { ThemeToggleComponent } from '@/components/ui/ThemeToggleComponent';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { shimmerFor } from '@/lib/shimmer';
 import { hasPermission, useSession } from '@/store/auth.store';
@@ -33,26 +32,26 @@ export function DashboardLayoutComponent() {
 				Skip to content
 			</a>
 
-			<aside className="hidden w-[272px] shrink-0 p-4 pr-0 lg:block">
-				<div className="sticky top-4 flex h-[calc(100dvh-2rem)] flex-col gap-6 overflow-y-auto rounded-[32px] border border-rule bg-panel p-4">
-					<Link to="/" className="px-3 pt-2">
-						<BrandWordmarkComponent />
+			<aside className="hidden w-[224px] shrink-0 p-3 pr-0 lg:block">
+				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
+					<Link to="/" className="px-3 pt-1.5">
+						<BrandWordmarkComponent className="text-[19px]" />
 					</Link>
 					<div className="flex-1">
-						<SideNavigationComponent items={visibleNavigation} />
+						<SideNavigationComponent items={visibleNavigation} size="compact" />
 					</div>
 					<Link
 						to="/profile"
 						aria-label={`${session?.name ?? ''}, your profile`}
 						title="Your profile"
-						className="flex items-center gap-3 rounded-full border border-rule p-2 pr-4 hover:border-ink"
+						className="flex items-center gap-2.5 rounded-full border border-rule p-1.5 pr-3 hover:border-ink"
 					>
-						<span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-on-accent">
+						<span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-medium text-on-accent">
 							{session?.initials}
 						</span>
 						<span className="flex min-w-0 flex-col">
-							<span className="truncate text-[15px]">{session?.name}</span>
-							<span className="text-[12px] text-mute">Your profile</span>
+							<span className="truncate text-sm">{session?.name}</span>
+							<span className="text-[11px] text-mute">Your profile</span>
 						</span>
 					</Link>
 				</div>
@@ -71,7 +70,6 @@ export function DashboardLayoutComponent() {
 						</Link>
 					</div>
 					<div className="flex items-center gap-2">
-						<ThemeToggleComponent />
 						<span className="hidden sm:block">
 							<NotificationsComponent />
 						</span>

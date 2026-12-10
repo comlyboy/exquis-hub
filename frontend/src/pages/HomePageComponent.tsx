@@ -1,5 +1,3 @@
-import { Link } from 'react-router';
-
 import { ActiveItemsComponent } from '@/components/home/ActiveItemsComponent';
 import { GuidelineTileComponent } from '@/components/home/GuidelineTileComponent';
 import { HelpSearchComponent } from '@/components/home/HelpSearchComponent';
@@ -11,10 +9,9 @@ import { NewsCarouselComponent } from '@/components/home/NewsCarouselComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
-import { dummyEvents, dummyGuidelines, dummyOutToday } from '@/data/home';
+import { dummyGuidelines } from '@/data/home';
 import { dummyNews } from '@/data/news';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { formatDate } from '@/lib/format';
 import { notifyNotConnected } from '@/lib/not-connected';
 import { useAssetsStore } from '@/store/assets.store';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
@@ -69,40 +66,6 @@ export function HomePageComponent() {
 					<HelpSearchComponent guidelines={dummyGuidelines} />
 					{canSeeTickets && <MyTicketsComponent />}
 					<MyLearningComponent />
-					<HomeSectionLayoutComponent title="Latest news" to="/news">
-						<ul className="flex flex-col divide-y divide-rule">
-							{latestNews.slice(0, 5).map((story) => (
-								<li key={story.id}>
-									<Link
-										to={`/news/${story.id}`}
-										className="flex w-full cursor-pointer flex-col py-3 text-left hover:text-link"
-									>
-										<span className="text-[17px]">{story.title}</span>
-										<span className="text-[13px] text-mute">
-											{story.author} · {formatDate(story.date)}
-										</span>
-									</Link>
-								</li>
-							))}
-						</ul>
-					</HomeSectionLayoutComponent>
-					<HomeSectionLayoutComponent title="Coming up">
-						<HomeListComponent
-							emptyMessage="Nothing scheduled."
-							items={[
-								...dummyEvents.map((event) => ({
-									key: event.title,
-									title: event.title,
-									detail: `${formatDate(event.date)} · ${event.detail}`,
-								})),
-								...dummyOutToday.map((person) => ({
-									key: person.name,
-									title: person.name,
-									detail: `Out today · ${person.reason}`,
-								})),
-							]}
-						/>
-					</HomeSectionLayoutComponent>
 				</div>
 
 				<div className="flex min-w-0 flex-col gap-5">
