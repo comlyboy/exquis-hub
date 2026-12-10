@@ -34,6 +34,9 @@ export enum DatabaseGsiNameEnum {
 	GET_USER_BY_EMAIL_GSI = 'userByEmail_gsi',
 }
 
+/** Who app email comes from. Its domain must be a verified SES identity. */
+export const mailSender = 'Exquis Hub <noreply@mail.exquisappfactory.com>';
+
 /** At least 10 characters with a letter and a number. Applied wherever a person sets a password. */
 export const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{10,}$/;
 export const passwordRuleMessage =

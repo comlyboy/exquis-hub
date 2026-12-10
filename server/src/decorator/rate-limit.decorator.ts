@@ -8,7 +8,7 @@ import {
 import { type Request, type Response } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
-import { enableDebug, isRateLimitDisabled } from '../configuration/index.js';
+import { enableDebug } from '../configuration/index.js';
 import { consoleLog } from '../utils/console-log.js';
 import { getIpAddress } from '../utils/request.js';
 
@@ -83,7 +83,6 @@ function getOrCreateLimiter(options: IRateLimitOptions): RateLimiter {
  */
 export const RateLimit = createParamDecorator(
 	async (options: IRateLimitOptions, context: ExecutionContext) => {
-		if (isRateLimitDisabled) return;
 		const limiter = getOrCreateLimiter(options);
 		const httpContext = context.switchToHttp();
 		const req = httpContext.getRequest<Request>();

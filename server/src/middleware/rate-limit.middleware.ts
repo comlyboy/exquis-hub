@@ -1,7 +1,6 @@
 import { type Request } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
-import { isRateLimitDisabled } from '../configuration/index.js';
 import { getIpAddress } from '../utils/request.js';
 
 /**
@@ -12,7 +11,6 @@ import { getIpAddress } from '../utils/request.js';
 export const defaultRateLimiter = rateLimit({
 	windowMs: 60_000,
 	limit: 80,
-	skip: () => isRateLimitDisabled,
 	standardHeaders: true,
 	legacyHeaders: false,
 	keyGenerator: (request: Request) => ipKeyGenerator(getIpAddress(request)),

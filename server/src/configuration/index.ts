@@ -9,10 +9,6 @@ export interface IEnvironmentVariable {
 	ENABLE_DEBUG: string;
 	/** Signs access tokens, refresh tokens and reset codes. Kept in Parameter Store, never in code. */
 	SERVER_SECRET_KEY: string;
-	/** The "From" address for app email, such as `Exquis Hub <noreply@mail.exquisappfactory.com>`. Its domain must be a verified SES identity. */
-	MAIL_SENDER?: string;
-	/** `true` switches rate limits off for local development and browser tests. Ignored once deployed. */
-	DISABLE_RATE_LIMIT?: string;
 }
 
 // Deployed stages get their variables from the Lambda's environment; only a developer machine reads .env.
@@ -29,8 +25,6 @@ export const EnvironmentVariables =
 		NODE_ENV: { required: false, defaultValue: 'development' },
 		ENABLE_DEBUG: { required: false, defaultValue: 'false' },
 		SERVER_SECRET_KEY: { required: true },
-		MAIL_SENDER: { required: false },
-		DISABLE_RATE_LIMIT: { required: false },
 	});
 
 export const isDeployed =
@@ -43,8 +37,5 @@ export const databaseTableName = `exquis-hub-db-${
 		? AppEnvironmentEnum.PRODUCTION
 		: AppEnvironmentEnum.DEVELOPMENT
 }`;
-
-export const isRateLimitDisabled =
-	!isDeployed && EnvironmentVariables.DISABLE_RATE_LIMIT === 'true';
 
 export const enableDebug = EnvironmentVariables.ENABLE_DEBUG === 'true';

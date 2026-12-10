@@ -53,7 +53,7 @@ publish the layer before the API, and raise `LAMBDA_LAYER_VERSION` in `cdk/lib/c
 Set up once, outside CDK, before the API can use them:
 
 - DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production`: `npm run create-table -- development` (or `production`, which also gets deletion protection and point-in-time recovery). Only the development table exists for now: the production table was deleted on purpose and is created again with `npm run create-table -- production` before the first production deploy.
-- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity).
+- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`).
 - Custom domain, certificate and DNS for `hub.exquisappfactory.com`, and the frontend bucket and CloudFront distribution.
 
 ## Data
@@ -100,5 +100,4 @@ who is deactivated is turned away on their next request, not when their token en
 (`src/constant/roles.ts`, seeded into the table) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
 The permission list in `src/constant/permissions.ts` is the one the frontend imports.
 
-Without `MAIL_SENDER`, codes are printed in the server log instead of emailed (development only). Set
-`DISABLE_RATE_LIMIT=true` in `.env` to switch rate limits off locally; it is ignored once deployed.
+On a developer machine codes are printed in the server log instead of emailed. Once deployed, mail goes out through SES from `mailSender` in `src/constant/index.ts`, whose domain must be a verified SES identity.

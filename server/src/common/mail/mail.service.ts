@@ -1,6 +1,7 @@
 import { Global, Injectable } from '@nestjs/common';
 
-import { EnvironmentVariables, isDeployed } from '../../configuration/index.js';
+import { isDeployed } from '../../configuration/index.js';
+import { mailSender } from '../../constant/index.js';
 import { type IUser } from '../../core/users/entities/user.interface.js';
 import { initCustomLogger } from '../../utils/logger.js';
 import { initSesClientWrapper } from '../../utils/ses.js';
@@ -9,15 +10,15 @@ const escapeHtml = (text: string) =>
 	text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /**
- * App email through SES. Without `MAIL_SENDER` nothing can be sent: a developer machine prints the code in
- * the server log instead, and a deployed stage logs that mail is not set up (never the code).
+ * App email through SES, once deployed. On a developer machine nothing is sent: the code is printed in the server
+ * log instead, so no AWS mail setup is needed to work locally.
  */
 @Global()
 @Injectable()
 export class MailService {
 	private readonly logger = initCustomLogger(MailService.name);
-	private readonly sesInstance = EnvironmentVariables.MAIL_SENDER
-		? initSesClientWrapper({ sourceEmail: EnvironmentVariables.MAIL_SENDER })
+	private readonly sesInstance = isDeployed
+		? initSesClientWrapper({ sourceEmail: mailSender })
 		: null;
 
 	async sendPasswordResetMail(user: IUser, code: string) {
@@ -64,15 +65,9 @@ export class MailService {
 		lead: string;
 	}) {
 		if (!this.sesInstance) {
-			if (isDeployed) {
-				this.logger.error(
-					`Mail is not set up (MAIL_SENDER): "${subject}" not sent.`,
-				);
-			} else {
-				this.logger.log(
-					`[mail not sent, no MAIL_SENDER] ${subject} for ${user.email}: code ${code}`,
-				);
-			}
+			this.logger.log(
+				`[mail not sent, local] ${subject} for ${user.email}: code ${code}`,
+			);
 			return;
 		}
 		const html = `<div style="font-family:sans-serif;max-width:480px;margin:auto"><h2>${escapeHtml(heading)}</h2><p>Hi ${escapeHtml(user.name.split(' ')[0] ?? user.name)},</p><p>${escapeHtml(lead)}</p><p style="font-size:32px;letter-spacing:6px;font-weight:600">${escapeHtml(code)}</p><p style="color:#666">If you did not expect this, ignore this email.</p></div>`;
