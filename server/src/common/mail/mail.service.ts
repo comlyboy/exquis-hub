@@ -1,9 +1,10 @@
-import { Global, Injectable, Logger } from '@nestjs/common';
+import { Global, Injectable } from '@nestjs/common';
 
 import { initSesClientWrapper } from '@incloodsolutions/node-toolkit/aws-sdk/ses';
 
 import { EnvironmentVariables, isDeployed } from '../../configuration/index.js';
 import { type IUser } from '../../core/users/entities/user.interface.js';
+import { initCustomLogger } from '../../utils/logger.js';
 
 const escapeHtml = (text: string) =>
 	text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
@@ -15,7 +16,7 @@ const escapeHtml = (text: string) =>
 @Global()
 @Injectable()
 export class MailService {
-	private readonly logger = new Logger(MailService.name);
+	private readonly logger = initCustomLogger(MailService.name);
 	private readonly sesInstance = EnvironmentVariables.MAIL_SENDER
 		? initSesClientWrapper({ sourceEmail: EnvironmentVariables.MAIL_SENDER })
 		: null;

@@ -4,15 +4,16 @@ import {
 	ExceptionFilter,
 	HttpException,
 	HttpStatus,
-	Logger,
 } from '@nestjs/common';
 
 import { type Request, type Response } from 'express';
 
+import { initCustomLogger } from '../utils/logger.js';
+
 /** One error shape for every failure. Unexpected errors are logged and never described to the caller. */
 @Catch()
 export class AllExceptionFilter implements ExceptionFilter {
-	private readonly logger = new Logger(AllExceptionFilter.name);
+	private readonly logger = initCustomLogger(AllExceptionFilter.name);
 
 	catch(exception: unknown, host: ArgumentsHost) {
 		const http = host.switchToHttp();
@@ -30,9 +31,11 @@ export class AllExceptionFilter implements ExceptionFilter {
 			message =
 				typeof body === 'string' ? body : (body.message ?? exception.message);
 		} else {
-			// `console` so it reaches CloudWatch even where Nest's logger is switched off.
-			console.error('Unhandled error', { method, url, exception });
-			this.logger.error(exception);
+			const detail =
+				exception instanceof Error
+					? (exception.stack ?? exception.message)
+					: String(exception);
+			this.logger.error(`Unhandled error on ${method} ${url}: ${detail}`);
 		}
 
 		response.status(statusCode).json({
