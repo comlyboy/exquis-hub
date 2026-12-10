@@ -57,7 +57,7 @@ export function LoginPageComponent() {
 			</p>
 			<p className="mt-3 text-center font-semibold">
 				<Link to="/register" className="text-link hover:underline">
-					Set up a new company
+					Set up a new business
 				</Link>
 			</p>
 			<p className="mt-3 text-center text-[13px] text-mute">

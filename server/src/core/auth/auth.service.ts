@@ -8,7 +8,7 @@ import {
 
 import { MailService } from '../../common/mail/mail.service.js';
 import { defaultRoles, ResponseMessageEnum } from '../../constant/index.js';
-import { CompaniesDaoService } from '../../daos/companies-dao.service.js';
+import { BusinessesDaoService } from '../../daos/businesses-dao.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
 import { apiResult } from '../../utils/api-result.js';
@@ -29,7 +29,7 @@ import {
 } from './dto/auth.dto.js';
 import { AuthHelper } from './helper/auth.helper.js';
 
-/** The role the company owner gets: every permission, and it cannot be changed. */
+/** The role the business owner gets: every permission, and it cannot be changed. */
 const ownerRoleId = 'super-admin';
 
 /** Checked against when the email is unknown, so an unknown email takes as long to refuse as a wrong password. */
@@ -43,23 +43,23 @@ export class AuthService {
 		private readonly mailService: MailService,
 		private readonly usersDao: UsersDaoService,
 		private readonly rolesDao: RolesDaoService,
-		private readonly companiesDao: CompaniesDaoService,
+		private readonly businessesDao: BusinessesDaoService,
 	) {}
 
 	/**
-	 * Sets up the company: its owner registers, names the company and gets a code by email. The deployment holds one
-	 * company, so this works only until someone has verified their email as its owner. An owner who never verified
+	 * Sets up the business: its owner registers, names the business and gets a code by email. The deployment holds one
+	 * business, so this works only until someone has verified their email as its owner. An owner who never verified
 	 * is replaced by the next registration, so a mistyped email or a stranger cannot lock the workspace.
 	 */
 	async registerOwner({
 		name,
 		email,
 		password,
-		companyName,
+		businessName,
 	}: RegisterOwnerDto) {
-		const company = await this.companiesDao.get();
-		const previousOwner = company
-			? await this.usersDao.getByEmail(company.ownerEmail)
+		const business = await this.businessesDao.get();
+		const previousOwner = business
+			? await this.usersDao.getByEmail(business.ownerEmail)
 			: undefined;
 		if (
 			previousOwner &&
@@ -77,8 +77,8 @@ export class AuthService {
 		}
 
 		await this.ensureDefaultRoles();
-		await this.companiesDao.save({
-			name: companyName,
+		await this.businessesDao.save({
+			name: businessName,
 			emailDomain: `@${email.split('@')[1]}`,
 			ownerEmail: email,
 		});
@@ -255,7 +255,7 @@ export class AuthService {
 		});
 	}
 
-	/** The default roles are defined in code. A fresh table has none, so setting up the company puts them in. */
+	/** The default roles are defined in code. A fresh table has none, so setting up the business puts them in. */
 	private async ensureDefaultRoles() {
 		const existing = new Set(
 			(

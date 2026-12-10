@@ -2,7 +2,7 @@ import { type NextFunction, type Request, type Response } from 'express';
 
 import { isDeployed } from '../configuration/index.js';
 
-/** `hub.exquisappfactory.com` and any subdomain of the company domain, over HTTPS only. */
+/** `hub.exquisappfactory.com` and any subdomain of the business domain, over HTTPS only. */
 const companyOriginPattern = /^https:\/\/([a-z0-9-]+\.)*exquisappfactory\.com$/;
 
 /** A developer's own machine. Never accepted once deployed. */

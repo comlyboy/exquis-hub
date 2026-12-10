@@ -25,16 +25,16 @@ export const registerPersonalSchema = z.object({
 	password: newPassword,
 });
 
-export const registerCompanySchema = z.object({
-	companyName: z
+export const registerBusinessSchema = z.object({
+	businessName: z
 		.string()
 		.trim()
-		.min(2, 'Enter your company name')
+		.min(2, 'Enter your business name')
 		.max(100, 'Keep it under 100 characters'),
 });
 
 export const registerSchema = registerPersonalSchema.extend(
-	registerCompanySchema.shape,
+	registerBusinessSchema.shape,
 );
 
 export const verifyEmailSchema = z.object({

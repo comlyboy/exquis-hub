@@ -4,7 +4,7 @@ import { databaseTableName, enableDebug } from '../configuration/index.js';
 import { DatabaseGsiNameEnum, EntityNameEnum } from '../constant/index.js';
 import { type IStoredRole } from '../core/roles/entities/role.interface.js';
 import { RoleSchema } from '../core/roles/entities/role.schema.js';
-import { companyKey } from '../helper/company-key.js';
+import { businessKey } from '../helper/business-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
 import { initDynamoDbClientWrapper } from '../utils/dynamo-db.js';
 
@@ -21,9 +21,9 @@ export class RolesDaoService {
 		options: { debugContext: RolesDaoService.name, enableDebug },
 	});
 
-	async create(role: Omit<Partial<IStoredRole>, 'companyId'>) {
+	async create(role: Omit<Partial<IStoredRole>, 'businessId'>) {
 		return this.dynamoDbInstance.put({
-			data: { ...role, companyId: companyKey(EntityNameEnum.ROLE) },
+			data: { ...role, businessId: businessKey(EntityNameEnum.ROLE) },
 		});
 	}
 
@@ -45,10 +45,10 @@ export class RolesDaoService {
 
 	async getAll() {
 		const { data } = await this.dynamoDbInstance.query({
-			conditions: { companyId: companyKey(EntityNameEnum.ROLE) },
+			conditions: { businessId: businessKey(EntityNameEnum.ROLE) },
 			filter: {},
 			indexName:
-				DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_COMPANY_nd_CREATED_DATE_GSI,
+				DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_BUSINESS_nd_CREATED_DATE_GSI,
 			returnAll: true,
 		});
 		return data;

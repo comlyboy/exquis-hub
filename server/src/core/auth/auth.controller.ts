@@ -28,7 +28,7 @@ import {
 export class AuthController {
 	constructor(private readonly authService: AuthService) {}
 
-	/** Sets up the company: the owner's account, pending the code emailed to them. Works once per deployment. */
+	/** Sets up the business: the owner's account, pending the code emailed to them. Works once per deployment. */
 	@Post('register')
 	async register(
 		@RateLimit({ windowMs: minutes(60), limit: 5 }) _rateLimit: void,

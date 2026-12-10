@@ -14,10 +14,10 @@ export interface IEnvironmentVariable {
 	/** `true` switches rate limits off for local development and browser tests. Ignored once deployed. */
 	DISABLE_RATE_LIMIT?: string;
 	/**
-	 * Which company this deployment belongs to, such as `exquis`. Part of every list pointer (`user:::exquis`), so one
-	 * table could later hold several companies. Set once and never change it after data exists.
+	 * Which business this deployment belongs to, such as `exquis`. Part of every list pointer (`user:::exquis`), so one
+	 * table could later hold several businesses. Set once and never change it after data exists.
 	 */
-	COMPANY_ID?: string;
+	BUSINESS_ID?: string;
 }
 
 // Deployed stages get their variables from the Lambda's environment; only a developer machine reads .env.
@@ -36,7 +36,7 @@ export const EnvironmentVariables =
 		SERVER_SECRET_KEY: { required: true },
 		MAIL_SENDER: { required: false },
 		DISABLE_RATE_LIMIT: { required: false },
-		COMPANY_ID: { required: false, defaultValue: 'exquis' },
+		BUSINESS_ID: { required: false, defaultValue: 'exquis' },
 	});
 
 export const isDeployed =
@@ -51,10 +51,10 @@ export const databaseTableName = `exquis-hub-db-${
 }`;
 
 /** Lowercase letters, digits and hyphens only, so it is safe inside a key. */
-export const companyId = EnvironmentVariables.COMPANY_ID ?? 'exquis';
-if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(companyId)) {
+export const businessId = EnvironmentVariables.BUSINESS_ID ?? 'exquis';
+if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(businessId)) {
 	throw new Error(
-		`COMPANY_ID "${companyId}" is not valid: use 2 to 31 lowercase letters, digits or hyphens.`,
+		`BUSINESS_ID "${businessId}" is not valid: use 2 to 31 lowercase letters, digits or hyphens.`,
 	);
 }
 

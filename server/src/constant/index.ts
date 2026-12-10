@@ -18,24 +18,24 @@ export enum ResponseMessageEnum {
 }
 
 /** Joins the parts of a pointer, such as `user:::exquis`. */
-export const COMPANY_ID_DIVIDER = ':::';
+export const BUSINESS_ID_DIVIDER = ':::';
 
 export enum EntityNameEnum {
-	COMPANY = 'company',
+	BUSINESS = 'business',
 	ROLE = 'role',
 	USER = 'user',
 }
 
 export enum DatabaseGsiNameEnum {
-	// The small list-style items of one type in this company (users, roles), oldest first. `companyId` holds
-	// `<entityName>:::<COMPANY_ID>` and is set only on those types, so the index stays small: it is sparse.
-	GET_BY_ENTITY_NAME_COMPANY_nd_CREATED_DATE_GSI = 'entityNameCompany_createdAtDate_gsi',
+	// The small list-style items of one type in this business (users, roles), oldest first. `businessId` holds
+	// `<entityName>:::<BUSINESS_ID>` and is set only on those types, so the index stays small: it is sparse.
+	GET_BY_ENTITY_NAME_BUSINESS_nd_CREATED_DATE_GSI = 'entityNameBusiness_createdAtDate_gsi',
 	// A user by their lowercased email. Only user items carry `email`, so the index stays small.
 	GET_USER_BY_EMAIL_GSI = 'userByEmail_gsi',
 }
 
-/** Only company addresses can hold an account. */
-export const companyEmailDomain = '@exquisappfactory.com';
+/** Only business addresses can hold an account. */
+export const businessEmailDomain = '@exquisappfactory.com';
 
 /** At least 10 characters with a letter and a number. Applied wherever a person sets a password. */
 export const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{10,}$/;

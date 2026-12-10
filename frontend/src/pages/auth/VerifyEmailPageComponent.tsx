@@ -46,7 +46,7 @@ export function VerifyEmailPageComponent() {
 		<AuthLayoutComponent
 			title="Verify your email"
 			subtitle={`Enter the 6 digit code we sent to ${email}. It works for 15 minutes.`}
-			footer="Only the company owner sets up the hub. Everyone else joins by invitation."
+			footer="Only the business owner sets up the hub. Everyone else joins by invitation."
 		>
 			<form
 				noValidate

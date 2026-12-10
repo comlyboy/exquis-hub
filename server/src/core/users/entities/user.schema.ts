@@ -10,7 +10,7 @@ import { UserStatusEnum } from './user.interface.js';
 export const UserSchema = z.object({
 	id: z.string(),
 	...baseEntityNameSchema('user').shape,
-	companyId: z.string().min(1),
+	businessId: z.string().min(1),
 	email: z.email().trim().toLowerCase(),
 	name: z.string().trim().min(1).max(100),
 	department: z.string().trim().min(1).max(100),

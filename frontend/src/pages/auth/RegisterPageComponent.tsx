@@ -6,7 +6,7 @@ import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import {
-	registerCompanySchema,
+	registerBusinessSchema,
 	registerPersonalSchema,
 	registerSchema,
 	type RegisterValues,
@@ -16,16 +16,16 @@ import { initUseForm } from '@/utils/initUseForm';
 
 const steps = [
 	{
-		title: 'Set up your company',
-		subtitle: 'Step 1 of 2. Tell us about you, the company owner.',
+		title: 'Set up your business',
+		subtitle: 'Step 1 of 2. Tell us about you, the business owner.',
 	},
 	{
-		title: 'Your company',
-		subtitle: 'Step 2 of 2. Name the company this hub is for.',
+		title: 'Your business',
+		subtitle: 'Step 2 of 2. Name the business this hub is for.',
 	},
 ];
 
-/** The owner creates the account and the company. Everyone else is invited. */
+/** The owner creates the account and the business. Everyone else is invited. */
 export function RegisterPageComponent() {
 	const navigate = useNavigate();
 	const [stepIndex, setStepIndex] = useState(0);
@@ -33,20 +33,20 @@ export function RegisterPageComponent() {
 	const { control, handleSubmit, trigger, formState } =
 		initUseForm<RegisterValues>({
 			formSchema: registerSchema,
-			defaultValues: { name: '', email: '', password: '', companyName: '' },
+			defaultValues: { name: '', email: '', password: '', businessName: '' },
 		});
 	const formValues = useWatch({ control });
 	const isPersonalStepValid =
 		registerPersonalSchema.safeParse(formValues).success;
-	const isCompanyStepValid =
-		registerCompanySchema.safeParse(formValues).success;
+	const isBusinessStepValid =
+		registerBusinessSchema.safeParse(formValues).success;
 
 	const handlePersonalStep = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (await trigger(['name', 'email', 'password'])) setStepIndex(1);
 	};
 
-	const handleCompanyStep = handleSubmit(async (values) => {
+	const handleBusinessStep = handleSubmit(async (values) => {
 		if (await register(values)) {
 			void navigate(`/verify-email?email=${encodeURIComponent(values.email)}`);
 		}
@@ -55,7 +55,7 @@ export function RegisterPageComponent() {
 	return (
 		<AuthLayoutComponent
 			{...steps[stepIndex]!}
-			footer="Only the company owner sets up the hub. Everyone else joins by invitation."
+			footer="Only the business owner sets up the hub. Everyone else joins by invitation."
 		>
 			{stepIndex === 0 ? (
 				<form noValidate onSubmit={handlePersonalStep}>
@@ -85,16 +85,18 @@ export function RegisterPageComponent() {
 					/>
 				</form>
 			) : (
-				<form noValidate onSubmit={handleCompanyStep}>
+				<form noValidate onSubmit={handleBusinessStep}>
 					<FormTextInputComponent
 						control={control}
-						name="companyName"
-						label="Company name"
+						name="businessName"
+						label="Business name"
 						autoComplete="organization"
 					/>
 					<SubmitButtonComponent
-						textContent={formState.isSubmitting ? 'Creating' : 'Create company'}
-						isDisabled={!isCompanyStepValid || formState.isSubmitting}
+						textContent={
+							formState.isSubmitting ? 'Creating' : 'Create business'
+						}
+						isDisabled={!isBusinessStepValid || formState.isSubmitting}
 					/>
 					<button
 						type="button"

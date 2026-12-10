@@ -57,21 +57,21 @@ class FakeRolesDao {
 	}
 }
 
-class FakeCompaniesDao {
-	company?: { name: string; emailDomain: string; ownerEmail: string };
+class FakeBusinessesDao {
+	business?: { name: string; emailDomain: string; ownerEmail: string };
 	async get() {
-		return this.company;
+		return this.business;
 	}
-	async save(company: NonNullable<FakeCompaniesDao['company']>) {
-		this.company = company;
-		return company;
+	async save(business: NonNullable<FakeBusinessesDao['business']>) {
+		this.business = business;
+		return business;
 	}
 }
 
 const PASSWORD = 'Correct-Horse-9';
 let usersDao: FakeUsersDao;
 let rolesDao: FakeRolesDao;
-let companiesDao: FakeCompaniesDao;
+let businessesDao: FakeBusinessesDao;
 let service: AuthService;
 let sentCodes: string[];
 
@@ -79,7 +79,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 	const user: IUser = {
 		id: `id-${usersDao.users.size + 1}`,
 		entityName: 'user',
-		companyId: 'user:::exquis',
+		businessId: 'user:::exquis',
 		email: 'ada@exquisappfactory.com',
 		name: 'Ada Okafor',
 		department: 'Design',
@@ -97,7 +97,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 beforeEach(() => {
 	usersDao = new FakeUsersDao();
 	rolesDao = new FakeRolesDao();
-	companiesDao = new FakeCompaniesDao();
+	businessesDao = new FakeBusinessesDao();
 	sentCodes = [];
 	const helper = new AuthHelper(
 		new JwtService(),
@@ -115,7 +115,7 @@ beforeEach(() => {
 		mail as never,
 		usersDao as never,
 		rolesDao as never,
-		companiesDao as never,
+		businessesDao as never,
 	);
 });
 
@@ -327,16 +327,16 @@ describe('register the owner', () => {
 		name: 'Cornelius Okeke',
 		email: 'owner@acme.com',
 		password: PASSWORD,
-		companyName: 'Acme',
+		businessName: 'Acme',
 	};
 
-	it('creates the company and a pending owner, and sends a code without signing anyone in', async () => {
+	it('creates the business and a pending owner, and sends a code without signing anyone in', async () => {
 		rolesDao.stored.clear();
 		const result = (await service.registerOwner(registration)) as never as {
 			data: Record<string, unknown>;
 		};
 		expect(result.data).toEqual({ email: 'owner@acme.com' });
-		expect(companiesDao.company).toEqual({
+		expect(businessesDao.business).toEqual({
 			name: 'Acme',
 			emailDomain: '@acme.com',
 			ownerEmail: 'owner@acme.com',
@@ -374,7 +374,7 @@ describe('register the owner', () => {
 		expect(signedIn).toBeTruthy();
 	});
 
-	it('refuses a second company once an owner has verified', async () => {
+	it('refuses a second business once an owner has verified', async () => {
 		await service.registerOwner(registration);
 		await service.verifyEmail({
 			email: registration.email,
@@ -389,7 +389,7 @@ describe('register the owner', () => {
 		await service.registerOwner(registration);
 		await service.registerOwner({ ...registration, email: 'real@acme.com' });
 		expect(await usersDao.getByEmail('owner@acme.com')).toBeUndefined();
-		expect(companiesDao.company?.ownerEmail).toBe('real@acme.com');
+		expect(businessesDao.business?.ownerEmail).toBe('real@acme.com');
 	});
 
 	it('resends a code only to someone waiting for verification, answering the same either way', async () => {

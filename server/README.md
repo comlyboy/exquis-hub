@@ -53,26 +53,26 @@ publish the layer before the API, and raise `LAMBDA_LAYER_VERSION` in `cdk/lib/c
 Set up once, outside CDK, before the API can use them:
 
 - DynamoDB tables `exquis-hub-db-development` and `exquis-hub-db-production`: `npm run create-table -- development` (or `production`, which also gets deletion protection and point-in-time recovery). Only the development table exists for now: the production table was deleted on purpose and is created again with `npm run create-table -- production` before the first production deploy.
-- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity), and `COMPANY_ID` (optional, defaults to `exquis`).
+- Parameter Store, per stage under `/exquis-hub/<stage>/`: `SERVER_SECRET_KEY` (required, a SecureString from `openssl rand -hex 32`) and `MAIL_SENDER` (the SES "From" address once its domain is a verified SES identity), and `BUSINESS_ID` (optional, defaults to `exquis`).
 - Custom domain, certificate and DNS for `hub.exquisappfactory.com`, and the frontend bucket and CloudFront distribution.
 
 ## Data
 
 One DynamoDB table per stage (`exquis-hub-db-<development|production>`), key `id`, pay per request. Staging shares
-the development table. Two indexes, both used by queries only (the table is never scanned). `companyId` holds a pointer such as `user:::exquis` (`<entityName>:::<COMPANY_ID>`), built only by `companyKey()` in `src/helper/company-key.ts`, and it is set only on small list-style types, so that index is sparse and never holds tickets, messages or logs. `COMPANY_ID` is a fixed setting per deployment (default `exquis`) and must never change once data exists:
+the development table. Two indexes, both used by queries only (the table is never scanned). `businessId` holds a pointer such as `user:::exquis` (`<entityName>:::<BUSINESS_ID>`), built only by `businessKey()` in `src/helper/business-key.ts`, and it is set only on small list-style types, so that index is sparse and never holds tickets, messages or logs. `BUSINESS_ID` is a fixed setting per deployment (default `exquis`) and must never change once data exists:
 
 | Index | Key | Used for |
 | --- | --- | --- |
-| `entityNameCompany_createdAtDate_gsi` | `companyId`, `createdAtDate` | the small list-style types of one company (all users, all roles), oldest first |
+| `entityNameBusiness_createdAtDate_gsi` | `businessId`, `createdAtDate` | the small list-style types of one business (all users, all roles), oldest first |
 | `userByEmail_gsi` | `email` | sign in and forgot password |
 
-Entities: `user` (`src/core/users`), `role` (`src/core/roles`, keyed by a readable slug such as `it-support`) and `company` (`src/core/company`, one item with the fixed key `company:::<COMPANY_ID>`, read by key and never queried).
+Entities: `user` (`src/core/users`), `role` (`src/core/roles`, keyed by a readable slug such as `it-support`) and `business` (`src/core/business`, one item with the fixed key `business:::<BUSINESS_ID>`, read by key and never queried).
 
 A user is identified by their lowercased `email` only: there is no username. Statuses: `Pending verification` (the owner, before entering the emailed code), `Invited` (no password yet), `Active`, `Deactivated`.
 
-### Setting up a company
+### Setting up a business
 
-`POST /v1/auth/register` (`name`, `email`, `companyName`, `password`) creates the company and its owner with the `super-admin` role, puts in the default roles if the table has none, and emails a 6 digit code. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner and signs them in. `POST /v1/auth/resend-verification` sends a new code. Registration works only until an owner has verified: after that it answers 409 and people join by invitation. An owner who never verified is replaced by the next registration. The company's email domain is the owner's, and invitations must use it. Seeding also creates the company, so a seeded table is already set up.
+`POST /v1/auth/register` (`name`, `email`, `businessName`, `password`) creates the business and its owner with the `super-admin` role, puts in the default roles if the table has none, and emails a 6 digit code. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner and signs them in. `POST /v1/auth/resend-verification` sends a new code. Registration works only until an owner has verified: after that it answers 409 and people join by invitation. An owner who never verified is replaced by the next registration. The business's email domain is the owner's, and invitations must use it. Seeding also creates the business, so a seeded table is already set up.
 
 ```bash
 SEED_PASSWORD='Choose-A-Password-1' npm run seed        # default roles and the demo people (development)
@@ -94,7 +94,7 @@ Invite only, so there is no register endpoint. All routes are under `/v1`.
 | `POST /auth/reset-password` | the code | sets the password and signs every device out. Also how an invited person sets a first password and becomes Active |
 | `PATCH /auth/password` | signed in | needs the current password; signs other devices out |
 | `GET /users/me` | signed in | the person and their permissions |
-| `POST /users` | `user:add` | invites a person (company address only) and emails them a code |
+| `POST /users` | `user:add` | invites a person (business address only) and emails them a code |
 
 Passwords need 10 or more characters with a letter and a number. Login is rate limited per IP and per email. A person
 who is deactivated is turned away on their next request, not when their token ends. Permissions come from roles

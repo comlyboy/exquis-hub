@@ -1,7 +1,7 @@
 import { type UserPermission } from '../../../constant/index.js';
 
 export enum UserStatusEnum {
-	/** The company owner, who registered but has not yet entered the code sent to their email. */
+	/** The business owner, who registered but has not yet entered the code sent to their email. */
 	PENDING_VERIFICATION = 'Pending verification',
 	ACTIVE = 'Active',
 	INVITED = 'Invited',
@@ -18,9 +18,9 @@ export interface IUserStatusHistoryEntry {
 export interface IUser {
 	id: string;
 	entityName: 'user';
-	/** The list pointer `user:::<COMPANY_ID>`. Set by the DAO, never by callers. */
-	companyId: string;
-	/** Lowercased. Company addresses only. */
+	/** The list pointer `user:::<BUSINESS_ID>`. Set by the DAO, never by callers. */
+	businessId: string;
+	/** Lowercased. Business addresses only. */
 	email: string;
 	name: string;
 	department: string;

@@ -36,7 +36,7 @@ export class MailService {
 			code,
 			subject: 'Verify your Exquis Hub email',
 			heading: 'Verify your email',
-			lead: 'Enter this code to finish setting up your company workspace. It works for 15 minutes.',
+			lead: 'Enter this code to finish setting up your business workspace. It works for 15 minutes.',
 		});
 	}
 

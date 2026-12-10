@@ -17,7 +17,7 @@ export const authApi = {
 		name: string;
 		email: string;
 		password: string;
-		companyName: string;
+		businessName: string;
 	}) =>
 		apiRequest<{ email: string }>('/auth/register', {
 			method: 'POST',

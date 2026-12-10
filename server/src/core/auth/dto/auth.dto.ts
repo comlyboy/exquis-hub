@@ -50,7 +50,7 @@ export class RegisterOwnerDto extends EmailDto {
 	@Transform(({ value }: { value: unknown }) =>
 		typeof value === 'string' ? value.trim() : value,
 	)
-	companyName: string;
+	businessName: string;
 
 	@IsString()
 	@Matches(passwordPattern, { message: passwordRuleMessage })

@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 
 import { MailService } from '../../common/mail/mail.service.js';
-import { companyEmailDomain } from '../../constant/index.js';
-import { CompaniesDaoService } from '../../daos/companies-dao.service.js';
+import { businessEmailDomain } from '../../constant/index.js';
+import { BusinessesDaoService } from '../../daos/businesses-dao.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
 import { apiResult } from '../../utils/api-result.js';
@@ -23,7 +23,7 @@ export class UsersService {
 	constructor(
 		private readonly usersDao: UsersDaoService,
 		private readonly rolesDao: RolesDaoService,
-		private readonly companiesDao: CompaniesDaoService,
+		private readonly businessesDao: BusinessesDaoService,
 		private readonly authService: AuthService,
 		private readonly authHelper: AuthHelper,
 		private readonly mailService: MailService,
@@ -36,12 +36,12 @@ export class UsersService {
 
 	/** Creates an account with no password and emails a code. The person sets their password with it, like a reset. */
 	async invite(inviteUserDto: InviteUserDto, currentUser: ICurrentUser) {
-		// The company's own domain, from the owner's email. A table without a company record uses the built in one.
+		// The business's own domain, from the owner's email. A table without a business record uses the built in one.
 		const emailDomain =
-			(await this.companiesDao.get())?.emailDomain ?? companyEmailDomain;
+			(await this.businessesDao.get())?.emailDomain ?? businessEmailDomain;
 		if (!inviteUserDto.email.endsWith(emailDomain)) {
 			throw new BadRequestException(
-				`Use a company address ending in ${emailDomain}.`,
+				`Use a business address ending in ${emailDomain}.`,
 			);
 		}
 		if (await this.usersDao.getByEmail(inviteUserDto.email)) {

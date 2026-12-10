@@ -2,7 +2,7 @@
 # Creates the DynamoDB table for one stage. Run once by hand, never by CDK; safe to run again.
 #   scripts/create-table.sh development|production
 # Key design mirrors Workinance: one table, key `id`, pay per request. The indexes match DatabaseGsiNameEnum
-# in src/constant/index.ts. `companyId` holds `<entityName>:::<COMPANY_ID>` and exists only on the small list-style
+# in src/constant/index.ts. `businessId` holds `<entityName>:::<BUSINESS_ID>` and exists only on the small list-style
 # types (users, roles), so that index is sparse. Production also gets deletion protection and point-in-time recovery.
 set -euo pipefail
 STAGE="${1:?usage: create-table.sh development|production}"
@@ -18,11 +18,11 @@ PROTECT=--no-deletion-protection-enabled
 [ "$STAGE" = "production" ] && PROTECT=--deletion-protection-enabled
 
 aws dynamodb create-table --region "$REGION" --table-name "$TABLE" --billing-mode PAY_PER_REQUEST $PROTECT \
-	--attribute-definitions AttributeName=id,AttributeType=S AttributeName=companyId,AttributeType=S \
+	--attribute-definitions AttributeName=id,AttributeType=S AttributeName=businessId,AttributeType=S \
 		AttributeName=createdAtDate,AttributeType=S AttributeName=email,AttributeType=S \
 	--key-schema AttributeName=id,KeyType=HASH \
 	--global-secondary-indexes \
-		'IndexName=entityNameCompany_createdAtDate_gsi,KeySchema=[{AttributeName=companyId,KeyType=HASH},{AttributeName=createdAtDate,KeyType=RANGE}],Projection={ProjectionType=ALL}' \
+		'IndexName=entityNameBusiness_createdAtDate_gsi,KeySchema=[{AttributeName=businessId,KeyType=HASH},{AttributeName=createdAtDate,KeyType=RANGE}],Projection={ProjectionType=ALL}' \
 		'IndexName=userByEmail_gsi,KeySchema=[{AttributeName=email,KeyType=HASH}],Projection={ProjectionType=ALL}' \
 	--tags Key=exquis-hub,Value=exquis-hub >/dev/null
 aws dynamodb wait table-exists --table-name "$TABLE" --region "$REGION"

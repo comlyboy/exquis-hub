@@ -28,12 +28,12 @@ interface IAuthStore {
 		email: string,
 		password: string,
 	) => Promise<'signedIn' | 'unverified' | 'failed'>;
-	/** Sets up the company: the owner's account, pending the code emailed to them. Resolves false when refused. */
+	/** Sets up the business: the owner's account, pending the code emailed to them. Resolves false when refused. */
 	register: (values: {
 		name: string;
 		email: string;
 		password: string;
-		companyName: string;
+		businessName: string;
 	}) => Promise<boolean>;
 	/** The emailed code activates the owner and signs them in. Resolves false when refused. */
 	verifyEmail: (email: string, verificationCode: string) => Promise<boolean>;
@@ -91,7 +91,7 @@ export const useAuthStore = create<IAuthStore>((set) => {
 			} catch (error) {
 				useAlertStore
 					.getState()
-					.showError(error, 'Could not set up the company.');
+					.showError(error, 'Could not set up the business.');
 				return false;
 			}
 		},

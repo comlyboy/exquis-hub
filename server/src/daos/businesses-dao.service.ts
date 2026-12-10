@@ -2,37 +2,37 @@ import { Injectable } from '@nestjs/common';
 
 import { databaseTableName, enableDebug } from '../configuration/index.js';
 import { EntityNameEnum } from '../constant/index.js';
-import { type ICompany } from '../core/company/entities/company.interface.js';
-import { CompanySchema } from '../core/company/entities/company.schema.js';
-import { companyKey } from '../helper/company-key.js';
+import { type IBusiness } from '../core/business/entities/business.interface.js';
+import { BusinessSchema } from '../core/business/entities/business.schema.js';
+import { businessKey } from '../helper/business-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
 import { initDynamoDbClientWrapper } from '../utils/dynamo-db.js';
 
-/** The one company of this deployment. It is read by its key and carries no `companyId`, so no index holds it. */
+/** The one business of this deployment. It is read by its key and carries no `businessId`, so no index holds it. */
 @Injectable()
-export class CompaniesDaoService {
+export class BusinessesDaoService {
 	private readonly dynamoDbInstance = initDynamoDbClientWrapper<
-		ICompany,
+		IBusiness,
 		DatabaseGsiNameType
 	>({
 		tableName: databaseTableName,
-		schema: CompanySchema,
+		schema: BusinessSchema,
 		// The key is fixed, so the wrapper must not make up an id.
 		compositePrimaryKeyOptions: { primaryKeyIdType: 'none' },
-		options: { debugContext: CompaniesDaoService.name, enableDebug },
+		options: { debugContext: BusinessesDaoService.name, enableDebug },
 	});
 
-	private readonly id = companyKey(EntityNameEnum.COMPANY);
+	private readonly id = businessKey(EntityNameEnum.BUSINESS);
 
 	/** Undefined until the owner has registered. */
 	async get() {
 		return this.dynamoDbInstance.getOne({ key: { id: this.id } });
 	}
 
-	/** Creates the company, or replaces it while its owner has not yet verified their email. */
-	async save(company: Pick<ICompany, 'name' | 'emailDomain' | 'ownerEmail'>) {
+	/** Creates the business, or replaces it while its owner has not yet verified their email. */
+	async save(business: Pick<IBusiness, 'name' | 'emailDomain' | 'ownerEmail'>) {
 		return this.dynamoDbInstance.put({
-			data: { ...company, id: this.id, entityName: 'company' },
+			data: { ...business, id: this.id, entityName: 'business' },
 		});
 	}
 }

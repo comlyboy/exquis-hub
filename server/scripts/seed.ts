@@ -7,20 +7,20 @@
 // (`npm run seed -- --admin you@exquisappfactory.com "Your Name"`), which prints a code to set a password with.
 import { databaseTableName } from '../src/configuration/index.js';
 import {
-	companyEmailDomain,
+	businessEmailDomain,
 	defaultRoles,
 	passwordPattern,
 } from '../src/constant/index.js';
 import { UserStatusEnum } from '../src/core/users/entities/user.interface.js';
-import { CompaniesDaoService } from '../src/daos/companies-dao.service.js';
+import { BusinessesDaoService } from '../src/daos/businesses-dao.service.js';
 import { RolesDaoService } from '../src/daos/roles-dao.service.js';
 import { UsersDaoService } from '../src/daos/users-dao.service.js';
 import { hashWithBcrypt } from '../src/utils/bcrypt.js';
 
 const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();
-const companiesDao = new CompaniesDaoService();
-const email = (name: string) => `${name}${companyEmailDomain}`;
+const businessesDao = new BusinessesDaoService();
+const email = (name: string) => `${name}${businessEmailDomain}`;
 
 const demoPeople = [
 	{
@@ -123,15 +123,15 @@ async function seedRoles() {
 	}
 }
 
-/** The company record the owner would otherwise create by registering. Without it, anyone could register as owner. */
-async function seedCompany(name: string, ownerEmail: string) {
-	if (await companiesDao.get()) return;
-	await companiesDao.save({
+/** The business record the owner would otherwise create by registering. Without it, anyone could register as owner. */
+async function seedBusiness(name: string, ownerEmail: string) {
+	if (await businessesDao.get()) return;
+	await businessesDao.save({
 		name,
-		emailDomain: companyEmailDomain,
+		emailDomain: businessEmailDomain,
 		ownerEmail,
 	});
-	console.log(`company ${name} (created)`);
+	console.log(`business ${name} (created)`);
 }
 
 async function seedDemoPeople(password: string) {
@@ -159,8 +159,8 @@ async function seedDemoPeople(password: string) {
 }
 
 async function seedAdmin(adminEmail: string, name: string) {
-	if (!adminEmail.endsWith(companyEmailDomain))
-		throw new Error(`Use an address ending in ${companyEmailDomain}.`);
+	if (!adminEmail.endsWith(businessEmailDomain))
+		throw new Error(`Use an address ending in ${businessEmailDomain}.`);
 	if (await usersDao.getByEmail(adminEmail))
 		return console.log('That person already exists.');
 	const now = new Date().toISOString();
@@ -191,7 +191,7 @@ const adminFlag = process.argv.indexOf('--admin');
 if (adminFlag !== -1) {
 	const adminEmail = process.argv[adminFlag + 1] ?? '';
 	await seedAdmin(adminEmail, process.argv[adminFlag + 2] ?? 'Administrator');
-	await seedCompany('Exquis App Factory', adminEmail.toLowerCase());
+	await seedBusiness('Exquis App Factory', adminEmail.toLowerCase());
 } else {
 	const password = process.env.SEED_PASSWORD ?? '';
 	if (!passwordPattern.test(password))
@@ -199,6 +199,6 @@ if (adminFlag !== -1) {
 			'Set SEED_PASSWORD to at least 10 characters with a letter and a number.',
 		);
 	await seedDemoPeople(password);
-	await seedCompany('Exquis App Factory', email('cornelius.okeke'));
+	await seedBusiness('Exquis App Factory', email('cornelius.okeke'));
 }
 console.log('Done.');

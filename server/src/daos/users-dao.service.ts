@@ -4,7 +4,7 @@ import { databaseTableName, enableDebug } from '../configuration/index.js';
 import { DatabaseGsiNameEnum, EntityNameEnum } from '../constant/index.js';
 import { type IUser } from '../core/users/entities/user.interface.js';
 import { UserSchema } from '../core/users/entities/user.schema.js';
-import { companyKey } from '../helper/company-key.js';
+import { businessKey } from '../helper/business-key.js';
 import { type DatabaseGsiNameType } from '../types/index.js';
 import { initDynamoDbClientWrapper } from '../utils/dynamo-db.js';
 
@@ -19,9 +19,9 @@ export class UsersDaoService {
 		options: { debugContext: UsersDaoService.name, enableDebug },
 	});
 
-	async create(userData: Omit<Partial<IUser>, 'companyId'>) {
+	async create(userData: Omit<Partial<IUser>, 'businessId'>) {
 		return this.dynamoDbInstance.put({
-			data: { ...userData, companyId: companyKey(EntityNameEnum.USER) },
+			data: { ...userData, businessId: businessKey(EntityNameEnum.USER) },
 		});
 	}
 
@@ -30,25 +30,25 @@ export class UsersDaoService {
 	}
 
 	/**
-	 * Not a scan: the email is the partition key of its own index. The same email can exist in more than one company
-	 * once the table is shared, so only this company's person is returned.
+	 * Not a scan: the email is the partition key of its own index. The same email can exist in more than one business
+	 * once the table is shared, so only this business's person is returned.
 	 */
 	async getByEmail(email: string) {
 		const { data } = await this.dynamoDbInstance.query({
 			conditions: { email: email.trim().toLowerCase() },
-			filter: { companyId: companyKey(EntityNameEnum.USER) },
+			filter: { businessId: businessKey(EntityNameEnum.USER) },
 			indexName: DatabaseGsiNameEnum.GET_USER_BY_EMAIL_GSI,
 		});
 		return data.at(0);
 	}
 
-	/** Every user of this company, oldest first, from the company index. */
+	/** Every user of this business, oldest first, from the business index. */
 	async getAll() {
 		const { data } = await this.dynamoDbInstance.query({
-			conditions: { companyId: companyKey(EntityNameEnum.USER) },
+			conditions: { businessId: businessKey(EntityNameEnum.USER) },
 			filter: {},
 			indexName:
-				DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_COMPANY_nd_CREATED_DATE_GSI,
+				DatabaseGsiNameEnum.GET_BY_ENTITY_NAME_BUSINESS_nd_CREATED_DATE_GSI,
 			returnAll: true,
 		});
 		return data;
