@@ -3,17 +3,34 @@ import { PageShimmerComponent } from '@/components/ui/PageShimmerComponent';
 import { ShimmerComponent } from '@/components/ui/ShimmerComponent';
 import { shimmerFor } from '@/lib/shimmer';
 
-/** Shown while the saved session is read: the header's outline above the page's own placeholder. */
+/** Shown while the saved session is read: the sidebar's and the top bar's outline around the page's own placeholder. */
 export function LoadingScreenComponent() {
 	return (
-		<div className="min-h-dvh">
-			<div className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5">
-				<BrandWordmarkComponent />
-				<ShimmerComponent className="hidden h-11 w-1/2 lg:block" />
-				<ShimmerComponent className="size-12" />
-			</div>
-			<div className="px-4 pt-2 pb-12 sm:px-10">
-				<PageShimmerComponent variant={shimmerFor(window.location.pathname)} />
+		<div className="min-h-dvh lg:flex">
+			<aside className="hidden w-[272px] shrink-0 p-4 pr-0 lg:block">
+				<div className="flex h-[calc(100dvh-2rem)] flex-col gap-6 rounded-[32px] border border-rule bg-panel p-4">
+					<div className="px-3 pt-2">
+						<BrandWordmarkComponent />
+					</div>
+					<div className="flex flex-col gap-2">
+						{Array.from({ length: 8 }, (_, index) => (
+							<ShimmerComponent key={index} className="h-11 w-full" />
+						))}
+					</div>
+				</div>
+			</aside>
+			<div className="min-w-0 flex-1">
+				<div className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:justify-end lg:border-0 lg:bg-transparent lg:px-0">
+					<div className="lg:hidden">
+						<BrandWordmarkComponent />
+					</div>
+					<ShimmerComponent className="size-12" />
+				</div>
+				<div className="px-4 pt-2 pb-12 sm:px-10">
+					<PageShimmerComponent
+						variant={shimmerFor(window.location.pathname)}
+					/>
+				</div>
 			</div>
 		</div>
 	);

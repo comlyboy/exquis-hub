@@ -86,6 +86,10 @@ ticket form suggests articles while the title is typed, and the Home search find
 data in `src/data/knowledge.ts` until the server has article endpoints; the permissions already live on the server.
 Image uploads, version history, review dates and "was this helpful" are not built yet.
 
+## Layout
+
+Wide screens (1024px and up) have a sidebar on the left: the logo, every module the person may open as an icon and a label, and their profile at the bottom. It stays in view while the page scrolls. The top bar then only carries the theme switch and the notification bell. Below 1024px the sidebar becomes a menu button that opens the same list in a drawer. The list is `navigation` in `src/components/dashboard/navigation.ts`, drawn by `SideNavigationComponent`.
+
 ## Search engines and navigation
 
 This is a private app, so every search engine signal is off: `index.html` has `noindex, nofollow, noarchive,

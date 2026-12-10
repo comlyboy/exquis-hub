@@ -34,11 +34,12 @@ export const useAuthStore = create<IAuthStore>((set) => ({
 	},
 	signOut: async () => {
 		const savedTokens = await loadSavedTokens();
-		// Signed out here whatever the server says; the call only retires the refresh token over there.
+		// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
+		// it runs in the background and a slow or failed answer never keeps the person on the page.
 		set({ isAuthenticated: false, session: null });
 		await setTokens(null);
 		if (savedTokens) {
-			await authApi
+			void authApi
 				.signOut(savedTokens.refreshToken)
 				.catch((error) => console.warn('Sign out not recorded', error));
 		}
