@@ -31,6 +31,15 @@ export function LoginPageComponent() {
 						await signIn(email, password);
 						navigate('/');
 					} catch (error) {
+						// The owner who registered but never entered the emailed code goes on to do it.
+						if (
+							error instanceof ApiError &&
+							error.statusCode === 403 &&
+							error.message.startsWith('Verify your email first')
+						) {
+							void navigate(`/verify-email?email=${encodeURIComponent(email)}`);
+							return;
+						}
 						setErrorMessage(
 							error instanceof ApiError ? error.message : 'Could not sign in.',
 						);
@@ -64,6 +73,11 @@ export function LoginPageComponent() {
 			<p className="mt-5 text-center font-semibold">
 				<Link to="/forgot-password" className="text-link hover:underline">
 					I forgot my password
+				</Link>
+			</p>
+			<p className="mt-3 text-center font-semibold">
+				<Link to="/register" className="text-link hover:underline">
+					Set up a new company
 				</Link>
 			</p>
 			<p className="mt-3 text-center text-[13px] text-mute">

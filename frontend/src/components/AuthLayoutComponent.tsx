@@ -7,6 +7,8 @@ interface IAuthLayoutComponentProps {
 	title: string;
 	subtitle: string;
 	children: ReactNode;
+	/** The small line at the bottom of the form side. */
+	footer?: string;
 }
 
 const highlights = [
@@ -22,6 +24,7 @@ export function AuthLayoutComponent({
 	title,
 	subtitle,
 	children,
+	footer = 'By invitation only. Your administrator creates your account.',
 }: IAuthLayoutComponentProps) {
 	return (
 		<div className="grid min-h-dvh gap-5 p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -34,9 +37,7 @@ export function AuthLayoutComponent({
 					<p className="mt-3 mb-7 text-mute">{subtitle}</p>
 					{children}
 				</div>
-				<p className="text-sm text-mute">
-					By invitation only. Your administrator creates your account.
-				</p>
+				<p className="text-sm text-mute">{footer}</p>
 			</main>
 			<aside className="hidden lg:order-1 flex-col justify-between gap-8 rounded-[48px] bg-accent p-14 text-on-accent lg:flex">
 				<p className="max-w-130 text-[56px] leading-[1.08] font-light tracking-[-0.02em]">

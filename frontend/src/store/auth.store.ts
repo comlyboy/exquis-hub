@@ -20,6 +20,8 @@ interface IAuthStore {
 	session: ISession | null;
 	/** Throws an `ApiError` with the server's message when the sign-in is refused. */
 	signIn: (email: string, password: string) => Promise<void>;
+	/** Finishes setting up the company: the emailed code activates the owner and signs them in. */
+	verifyEmail: (email: string, verificationCode: string) => Promise<void>;
 	signOut: () => Promise<void>;
 	/** Used when the server sends back the person afresh, such as after a refresh. */
 	setSessionFromUser: (user: IApiUser) => void;
@@ -30,6 +32,12 @@ export const useAuthStore = create<IAuthStore>((set) => ({
 	session: null,
 	signIn: async (email, password) => {
 		const { data } = await authApi.signIn(email, password);
+		await setTokens({ token: data!.token, refreshToken: data!.refreshToken });
+		set({ isAuthenticated: true, session: buildSession(data!.user) });
+		void applyThemeForUser(data!.user.email);
+	},
+	verifyEmail: async (email, verificationCode) => {
+		const { data } = await authApi.verifyEmail(email, verificationCode);
 		await setTokens({ token: data!.token, refreshToken: data!.refreshToken });
 		set({ isAuthenticated: true, session: buildSession(data!.user) });
 		void applyThemeForUser(data!.user.email);

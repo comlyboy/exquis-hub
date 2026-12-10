@@ -15,6 +15,34 @@ export const loginSchema = z.object({
 	password: z.string().min(1, 'Enter your password'),
 });
 
+export const registerPersonalSchema = z.object({
+	name: z
+		.string()
+		.trim()
+		.min(2, 'Enter your full name')
+		.max(100, 'Keep it under 100 characters'),
+	email,
+	password: newPassword,
+});
+
+export const registerCompanySchema = z.object({
+	companyName: z
+		.string()
+		.trim()
+		.min(2, 'Enter your company name')
+		.max(100, 'Keep it under 100 characters'),
+});
+
+export const registerSchema = registerPersonalSchema.extend(
+	registerCompanySchema.shape,
+);
+
+export const verifyEmailSchema = z.object({
+	verificationCode: z
+		.string()
+		.regex(/^\d{6}$/, 'Enter the 6 digit code from the email'),
+});
+
 export const forgotPasswordSchema = z.object({ email });
 
 export const resetPasswordSchema = z
@@ -41,6 +69,8 @@ export const changePasswordSchema = z
 		message: 'The passwords do not match',
 	});
 
+export type RegisterValues = z.infer<typeof registerSchema>;
+export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;

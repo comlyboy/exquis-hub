@@ -13,6 +13,29 @@ export const authApi = {
 			body: { email, password },
 			isPublic: true,
 		}),
+	register: (values: {
+		name: string;
+		email: string;
+		password: string;
+		companyName: string;
+	}) =>
+		apiRequest<{ email: string }>('/auth/register', {
+			method: 'POST',
+			body: values,
+			isPublic: true,
+		}),
+	verifyEmail: (email: string, verificationCode: string) =>
+		apiRequest<ISignInAnswer>('/auth/verify-email', {
+			method: 'POST',
+			body: { email, verificationCode },
+			isPublic: true,
+		}),
+	resendVerification: (email: string) =>
+		apiRequest('/auth/resend-verification', {
+			method: 'POST',
+			body: { email },
+			isPublic: true,
+		}),
 	signOut: (refreshToken: string) =>
 		apiRequest('/auth/logout', {
 			method: 'POST',

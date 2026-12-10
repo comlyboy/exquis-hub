@@ -7,6 +7,8 @@ import { ProfilePageComponent } from '@/pages/account/ProfilePageComponent';
 import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
+import { RegisterPageComponent } from '@/pages/auth/RegisterPageComponent';
+import { VerifyEmailPageComponent } from '@/pages/auth/VerifyEmailPageComponent';
 import { EohPageComponent } from '@/pages/eoh/EohPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
 import { GuidelinePageComponent } from '@/pages/GuidelinePageComponent';
@@ -70,6 +72,18 @@ export const appRouter = createBrowserRouter([
 		// Blank while the saved sign-in is checked, so a signed-in person never sees the form flash.
 		HydrateFallback: () => null,
 		Component: LoginPageComponent,
+	},
+	{
+		path: '/register',
+		loader: redirectIfSignedInLoader,
+		HydrateFallback: () => null,
+		Component: RegisterPageComponent,
+	},
+	{
+		path: '/verify-email',
+		loader: redirectIfSignedInLoader,
+		HydrateFallback: () => null,
+		Component: VerifyEmailPageComponent,
 	},
 	{
 		path: '/forgot-password',
