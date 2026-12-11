@@ -62,6 +62,9 @@ export const AssetIcon = createIcon(
 export const ShieldIcon = createIcon(
 	<path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6z" />,
 );
+export const ExportIcon = createIcon(
+	<path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5" />,
+);
 export const FileIcon = createIcon(<path d="M6 3h8l5 5v13H6zM14 3v5h5" />);
 export const BookIcon = createIcon(
 	<>

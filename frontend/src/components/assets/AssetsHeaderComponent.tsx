@@ -31,17 +31,20 @@ export function AssetsHeaderComponent(props: IAssetsHeaderComponentProps) {
 		<>
 			<PageHeaderComponent {...props} />
 			{sections.length > 1 && (
-				<nav aria-label="Assets" className="flex flex-wrap gap-2.5">
+				<nav aria-label="Assets" className="flex flex-wrap gap-2">
 					{sections.map((section) => (
 						<NavLink
 							key={section.to}
 							to={section.to}
 							end={section.to === '/assets'}
 							className={({ isActive }) =>
-								parseClassnames('rounded-full border px-5 py-2.5 font-normal', {
-									'border-invert bg-invert text-on-invert': isActive,
-									'border-rule hover:border-ink': !isActive,
-								})
+								parseClassnames(
+									'rounded-full border px-4 py-2 text-sm font-normal',
+									{
+										'border-invert bg-invert text-on-invert': isActive,
+										'border-rule hover:border-ink': !isActive,
+									},
+								)
 							}
 						>
 							{section.label}

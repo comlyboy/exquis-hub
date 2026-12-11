@@ -6,7 +6,12 @@ import { ChipComponent } from '@/components/ui/ChipComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { FilterTabsComponent } from '@/components/ui/FilterTabsComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { CheckIcon, CloseIcon, FileIcon } from '@/components/ui/icons';
+import {
+	CheckIcon,
+	CloseIcon,
+	ExportIcon,
+	FileIcon,
+} from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RecordRowComponent } from '@/components/ui/RecordRowComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
@@ -71,7 +76,8 @@ export function ExpensesPageComponent() {
 				{canExport && (
 					<IconButtonComponent
 						label="Export for accounts"
-						icon={FileIcon}
+						size="small"
+						icon={ExportIcon}
 						onClick={() => notifyNotConnected('Export')}
 					/>
 				)}

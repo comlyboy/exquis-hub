@@ -13,8 +13,8 @@ export function SearchBarComponent({
 	onChange,
 }: ISearchBarComponentProps) {
 	return (
-		<label className="flex items-center gap-3 rounded-full border border-rule px-5 py-3 focus-within:border-ink">
-			<SearchIcon className="size-5 shrink-0 text-mute" />
+		<label className="flex h-10 items-center gap-2.5 rounded-full border border-rule px-4 text-sm focus-within:border-ink">
+			<SearchIcon className="size-4.5 shrink-0 text-mute" />
 			<input
 				type="search"
 				aria-label={label}
