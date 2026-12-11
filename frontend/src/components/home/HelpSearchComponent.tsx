@@ -69,7 +69,7 @@ export function HelpSearchComponent({
 					placeholder="Try: leave, password, travel"
 					value={searchTerm}
 					onChange={(event) => setSearchTerm(event.target.value)}
-					className="w-full bg-transparent outline-none placeholder:text-mute"
+					className="w-full bg-transparent outline-none focus-visible:outline-none! placeholder:text-mute"
 				/>
 			</label>
 			<ul aria-label="Results" className="flex flex-wrap gap-2.5">

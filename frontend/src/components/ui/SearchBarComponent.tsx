@@ -21,7 +21,7 @@ export function SearchBarComponent({
 				placeholder={label}
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
-				className="w-44 bg-transparent outline-none placeholder:text-mute"
+				className="w-44 bg-transparent outline-none focus-visible:outline-none! placeholder:text-mute"
 			/>
 		</label>
 	);
