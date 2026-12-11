@@ -100,18 +100,18 @@ export function DashboardLayoutComponent() {
 			</aside>
 
 			<div className="min-w-0 flex-1">
-				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-4xl border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:justify-end lg:border-0 lg:bg-transparent lg:px-0">
-					<div className="flex items-center gap-3 lg:hidden">
+				<header className="mx-4 mt-4 mb-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-4xl border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
+					<div className="flex">
 						<IconButtonComponent
 							label="Open menu"
 							icon={MenuIcon}
 							onClick={() => setIsMenuOpen(true)}
 						/>
-						<Link to="/">
-							<BrandWordmarkComponent />
-						</Link>
 					</div>
-					<div className="flex items-center gap-2">
+					<Link to="/" aria-label="Exquis Hub home">
+						<BrandWordmarkComponent />
+					</Link>
+					<div className="flex items-center justify-end gap-2">
 						<span className="hidden sm:block">
 							<NotificationsComponent />
 						</span>
@@ -119,7 +119,7 @@ export function DashboardLayoutComponent() {
 							to="/profile"
 							aria-label={`${session?.name ?? ''}, your profile`}
 							title="Your profile"
-							className="grid size-12 place-items-center rounded-full bg-accent font-medium text-on-accent lg:hidden"
+							className="grid size-12 place-items-center rounded-full bg-accent font-medium text-on-accent"
 						>
 							{session?.initials}
 						</Link>
@@ -128,7 +128,7 @@ export function DashboardLayoutComponent() {
 
 				<main
 					id="main-content"
-					className="flex flex-col gap-7 px-4 pt-2 pb-12 sm:px-10"
+					className="flex flex-col gap-6 px-4 pt-2 pb-12 sm:px-10 lg:pt-8"
 				>
 					{isLoading ? (
 						<PageShimmerComponent variant={shimmerFor(pathname)} />

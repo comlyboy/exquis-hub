@@ -20,13 +20,13 @@ export function LoadingScreenComponent() {
 				</div>
 			</aside>
 			<div className="min-w-0 flex-1">
-				<div className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:justify-end lg:border-0 lg:bg-transparent lg:px-0">
+				<div className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
 					<div className="lg:hidden">
 						<BrandWordmarkComponent />
 					</div>
 					<ShimmerComponent className="size-12" />
 				</div>
-				<div className="px-4 pt-2 pb-12 sm:px-10">
+				<div className="px-4 pt-2 pb-12 sm:px-10 lg:pt-8">
 					<PageShimmerComponent
 						variant={shimmerFor(window.location.pathname)}
 					/>

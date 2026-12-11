@@ -8,7 +8,11 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useCurrentUser } from '@/store/auth.store';
 import { useNoticesStore } from '@/store/notices.store';
 
-export function NotificationsComponent() {
+export function NotificationsComponent({
+	size = 'normal',
+}: {
+	size?: 'small' | 'normal';
+}) {
 	const currentUser = useCurrentUser();
 	const notifications = useNotifications();
 	const markAllRead = useNoticesStore((state) => state.markAllRead);
@@ -20,6 +24,7 @@ export function NotificationsComponent() {
 			<IconButtonComponent
 				label={hasNew ? 'Notifications, new items' : 'Notifications'}
 				icon={BellIcon}
+				size={size}
 				onClick={() => setIsOpen(true)}
 			/>
 			{hasNew && (

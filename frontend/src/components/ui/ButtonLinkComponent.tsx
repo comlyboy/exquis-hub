@@ -1,9 +1,14 @@
 import { Link, type LinkProps } from 'react-router';
 
-import { buttonClassNames, type ButtonVariant } from '@/utils/buttonClassNames';
+import {
+	buttonClassNames,
+	type ButtonSize,
+	type ButtonVariant,
+} from '@/utils/buttonClassNames';
 
 interface IButtonLinkComponentProps extends LinkProps {
 	variant?: ButtonVariant;
+	size?: ButtonSize;
 }
 
 /**
@@ -12,10 +17,14 @@ interface IButtonLinkComponentProps extends LinkProps {
  */
 export function ButtonLinkComponent({
 	variant = 'outline',
+	size = 'default',
 	className,
 	...linkProps
 }: IButtonLinkComponentProps) {
 	return (
-		<Link {...linkProps} className={buttonClassNames(variant, className)} />
+		<Link
+			{...linkProps}
+			className={buttonClassNames(variant, className, size)}
+		/>
 	);
 }

@@ -19,11 +19,12 @@ const cardGrid = 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4';
 function HeadingShimmerComponent({ actions }: { actions: number }) {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-4">
-			<ShimmerComponent className="h-11 w-64" />
-			<div className="flex flex-wrap gap-2.5">
+			<ShimmerComponent className="h-9 w-56" />
+			<div className="flex flex-wrap gap-2">
 				{range(actions).map((action) => (
-					<ShimmerComponent key={action} className="h-12 w-40" />
+					<ShimmerComponent key={action} className="h-10 w-32" />
 				))}
+				<ShimmerComponent className="hidden size-10 lg:block" />
 			</div>
 		</div>
 	);

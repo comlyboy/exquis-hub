@@ -43,10 +43,12 @@ export function HomePageComponent() {
 				actionTo="/help-desk?new=task"
 			>
 				{canRequestLeave && (
-					<ButtonLinkComponent to="/hr">Request leave</ButtonLinkComponent>
+					<ButtonLinkComponent size="compact" to="/hr">
+						Request leave
+					</ButtonLinkComponent>
 				)}
 				{canClaim && (
-					<ButtonLinkComponent to="/expenses">
+					<ButtonLinkComponent size="compact" to="/expenses">
 						Claim an expense
 					</ButtonLinkComponent>
 				)}

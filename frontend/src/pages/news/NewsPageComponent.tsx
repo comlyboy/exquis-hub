@@ -25,10 +25,10 @@ export function NewsPageComponent() {
 
 	return (
 		<>
-			<PageHeaderComponent title="News" />
-			<p className="-mt-3 max-w-2xl text-mute">
-				Announcements and updates from across the company.
-			</p>
+			<PageHeaderComponent
+				title="News"
+				subtitle="Announcements and updates from across the company."
+			/>
 
 			<nav aria-label="News categories" className="flex flex-wrap gap-2.5">
 				<Link

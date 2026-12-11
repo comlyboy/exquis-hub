@@ -9,7 +9,7 @@ interface IIconButtonComponentProps {
 	onClick: () => void;
 	/** `onAccent` is outlined and `solid` is filled, both for accent panels. */
 	variant?: 'outline' | 'onAccent' | 'solid';
-	size?: 'normal' | 'large';
+	size?: 'small' | 'normal' | 'large';
 }
 
 export function IconButtonComponent({
@@ -28,6 +28,7 @@ export function IconButtonComponent({
 			className={parseClassnames(
 				'grid shrink-0 cursor-pointer place-items-center rounded-full border',
 				{
+					'size-10': size === 'small',
 					'size-12': size === 'normal',
 					'size-[72px]': size === 'large',
 					'border-rule hover:border-ink': variant === 'outline',
