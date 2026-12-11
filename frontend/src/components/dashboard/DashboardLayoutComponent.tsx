@@ -51,9 +51,9 @@ export function DashboardLayoutComponent() {
 					>
 						<Link to="/" aria-label="Exquis Hub home">
 							{isCollapsed ? (
-								<BrandIconComponent isMono className="size-9" />
+								<BrandIconComponent className="size-9" />
 							) : (
-								<BrandWordmarkComponent isMono className="text-[19px]" />
+								<BrandWordmarkComponent className="text-[19px]" />
 							)}
 						</Link>
 					</div>
@@ -108,7 +108,7 @@ export function DashboardLayoutComponent() {
 							onClick={() => setIsMenuOpen(true)}
 						/>
 						<Link to="/">
-							<BrandWordmarkComponent isMono />
+							<BrandWordmarkComponent />
 						</Link>
 					</div>
 					<div className="flex items-center gap-2">

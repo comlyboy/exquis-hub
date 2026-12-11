@@ -17,7 +17,7 @@ export const brandColorsOnBackground: Record<keyof typeof brandColors, string> =
 	{
 		cyan: '#1a1a1a',
 		orange: '#1a1a1a',
-		pink: '#1a1a1a',
+		pink: '#ffffff',
 		teal: '#1a1a1a',
 		blue: '#ffffff',
 		purple: '#ffffff',
