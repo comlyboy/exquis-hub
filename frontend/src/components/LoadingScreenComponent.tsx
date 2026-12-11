@@ -10,7 +10,7 @@ export function LoadingScreenComponent() {
 			<aside className="hidden w-56 shrink-0 p-3 pr-0 lg:block">
 				<div className="flex h-[calc(100dvh-1.5rem)] flex-col gap-4 rounded-[28px] border border-rule bg-panel p-3">
 					<div className="px-3 pt-1.5">
-						<BrandWordmarkComponent className="text-[19px]" />
+						<BrandWordmarkComponent className="text-[16px]" />
 					</div>
 					<div className="flex flex-col gap-2">
 						{Array.from({ length: 8 }, (_, index) => (

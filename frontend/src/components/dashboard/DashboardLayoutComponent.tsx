@@ -51,9 +51,9 @@ export function DashboardLayoutComponent() {
 					>
 						<Link to="/" aria-label="Exquis Hub home">
 							{isCollapsed ? (
-								<BrandIconComponent className="size-9" />
+								<BrandIconComponent className="size-8" />
 							) : (
-								<BrandWordmarkComponent className="text-[19px]" />
+								<BrandWordmarkComponent className="text-[16px]" />
 							)}
 						</Link>
 					</div>
