@@ -16,8 +16,7 @@ body {
 	outline-offset: 2px;
 }
 
-/* The welcome tour's popup (driver.js) looks like the app's dialogs: the same corners, header rule, pill buttons,
-   and light or dark to match. Every rule is scoped to `.exquis-tour` (the tour's `popoverClass`) so it wins over
+/* The welcome tour's popup (driver.js) looks like the app's dialogs: the same corners, header rule, pill buttons, and light or dark to match. Every rule is scoped to `.exquis-tour` (the tour's `popoverClass`) so it wins over
    driver.js's own stylesheet, which resets the popup and its buttons. */
 .driver-popover.exquis-tour {
 	width: min(26rem, calc(100vw - 2rem));
