@@ -1,4 +1,9 @@
-import { brandColors, wordmarkLogo, type IBrandShape } from '@/data/brand';
+import {
+	brandColors,
+	brandColorsOnBackground,
+	wordmarkLogo,
+	type IBrandShape,
+} from '@/data/brand';
 import { parseClassnames } from '@/utils/parseClassnames';
 
 function WordmarkShapeComponent({
@@ -14,7 +19,7 @@ function WordmarkShapeComponent({
 }
 
 /**
- * The logo: the "exquis" wordmark and "hub" in a primary pill. Sized by its font size. Coloured by default; with
+ * The logo: the "exquis" wordmark and "hub" in a pill of the logo's orange. Sized by its font size. Coloured by default; with
  * `isMono` the wordmark takes the text colour, for places that should stay black and white.
  */
 export function BrandWordmarkComponent({
@@ -41,7 +46,13 @@ export function BrandWordmarkComponent({
 					<WordmarkShapeComponent key={index} shape={shape} isMono={isMono} />
 				))}
 			</svg>
-			<span className="rounded-full bg-accent px-[0.5em] pt-[0.1em] pb-[0.18em] font-medium text-on-accent">
+			<span
+				className="rounded-full px-[0.5em] pt-[0.1em] pb-[0.18em] font-medium"
+				style={{
+					backgroundColor: brandColors.orange,
+					color: brandColorsOnBackground.orange,
+				}}
+			>
 				hub
 			</span>
 		</span>

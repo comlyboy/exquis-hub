@@ -423,7 +423,7 @@ const moreTickets: ITicket[] = [
 		id: 'TKT-11',
 		title: 'Fix the login button contrast in the dark theme',
 		details:
-			'The orange button text fails the contrast check on the sign in page.',
+			'The blue button text fails the contrast check on the sign in page.',
 		type: 'Bug',
 		priority: 'High',
 		dueDate: daysFromNow(2),
