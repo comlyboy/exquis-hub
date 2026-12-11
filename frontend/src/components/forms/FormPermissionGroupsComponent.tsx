@@ -51,7 +51,7 @@ export function FormPermissionGroupsComponent<
 						{group.permissions.map((permission) => (
 							<label
 								key={permission.key}
-								className="flex cursor-pointer items-start gap-3 rounded-3xl border border-rule px-5 py-3 hover:border-ink"
+								className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-rule px-5 py-3 hover:border-ink"
 							>
 								<input
 									type="checkbox"

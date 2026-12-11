@@ -49,7 +49,7 @@ export function ComboboxOptionsComponent({
 			role="listbox"
 			aria-multiselectable={isMulti || undefined}
 			className={parseClassnames(
-				'z-20 mt-2 w-full overflow-hidden rounded-[24px] border border-rule bg-panel shadow-xl',
+				'z-20 mt-2 w-full overflow-hidden rounded-[14px] border border-rule bg-panel shadow-xl',
 				isInline ? 'relative' : 'absolute',
 			)}
 		>
@@ -79,7 +79,7 @@ export function ComboboxOptionsComponent({
 									onMouseDown={(event) => event.preventDefault()}
 									onClick={() => onPick(choice)}
 									className={parseClassnames(
-										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[18px] px-4 py-2.5 text-left',
+										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-4 py-2.5 text-left',
 										{
 											'bg-paper': index === highlightedIndex,
 											'font-medium text-link': selected,
@@ -102,7 +102,7 @@ export function ComboboxOptionsComponent({
 								onClick={create.onCreate}
 								disabled={create.isCreating}
 								className={parseClassnames(
-									'flex w-full cursor-pointer items-center gap-2 rounded-[18px] px-4 py-2.5 text-left font-medium text-link disabled:cursor-not-allowed disabled:opacity-60',
+									'flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-4 py-2.5 text-left font-medium text-link disabled:cursor-not-allowed disabled:opacity-60',
 									{ 'bg-paper': highlightedIndex === createRowIndex },
 								)}
 							>

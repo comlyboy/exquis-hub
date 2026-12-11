@@ -171,7 +171,7 @@ export function FormMultiSelectInputComponent<
 						inputRef.current?.focus();
 					}}
 					className={parseClassnames(
-						'flex min-h-[50px] w-full cursor-text flex-wrap items-center gap-2 rounded-[28px] border bg-paper px-5 py-1.5 pr-12 text-base focus-within:ring-2',
+						'flex min-h-[50px] w-full cursor-text flex-wrap items-center gap-2 rounded-[14px] border bg-paper px-5 py-1.5 pr-12 text-base focus-within:ring-2',
 						{
 							'border-danger focus-within:ring-danger/40': !!errorMessage,
 							'border-rule focus-within:border-ink focus-within:ring-ink/20':

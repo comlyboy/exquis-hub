@@ -114,7 +114,7 @@ export function FormPinInputComponent<TFieldValues extends FieldValues>({
 						aria-label={`Digit ${index + 1} of ${length}`}
 						aria-invalid={fieldState.invalid}
 						className={parseClassnames(
-							'size-13 min-w-0 flex-1 rounded-[20px] border bg-paper text-center text-lg font-medium text-ink outline-none focus:ring-2',
+							'size-13 min-w-0 flex-1 rounded-[14px] border bg-paper text-center text-lg font-medium text-ink outline-none focus:ring-2',
 							{
 								'border-danger focus:ring-danger/40': !!errorMessage,
 								'border-rule focus:border-ink focus:ring-ink/20': !errorMessage,

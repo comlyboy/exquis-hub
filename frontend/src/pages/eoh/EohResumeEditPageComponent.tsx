@@ -34,7 +34,7 @@ export function EohResumeEditPageComponent() {
 					Back to resumes
 				</ButtonLinkComponent>
 			</PageHeaderComponent>
-			<div className="max-w-3xl">
+			<div className="mx-auto w-full max-w-3xl">
 				<CardLayoutComponent className="p-5 sm:p-6">
 					<ResumeFormComponent
 						key={email ?? 'new'}
