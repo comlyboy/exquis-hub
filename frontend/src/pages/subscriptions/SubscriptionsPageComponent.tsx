@@ -62,16 +62,19 @@ export function SubscriptionsPageComponent() {
 				onChange={setTab}
 				tabs={tabs.map((value) => ({ value, count: countOf(value) }))}
 			/>
-			<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				{visible.map((subscription) => {
 					const state = renewalState(subscription);
 					return (
-						<CardLayoutComponent key={subscription.id}>
+						<CardLayoutComponent
+							key={subscription.id}
+							className="gap-3 rounded-[28px] p-5"
+						>
 							<div className="flex items-center justify-between gap-3 text-sm">
 								<span>{subscription.category}</span>
 								<StatusDotComponent label={state.label} tone={state.tone} />
 							</div>
-							<h2 className="text-[30px] leading-tight font-light">
+							<h2 className="text-[22px] leading-tight font-light">
 								<Link
 									to={`/assets/subscriptions/${subscription.id}`}
 									className="hover:underline"
@@ -79,12 +82,12 @@ export function SubscriptionsPageComponent() {
 									{subscription.vendor}
 								</Link>
 							</h2>
-							<p className="-mt-3 text-mute">{subscription.name}</p>
+							<p className="-mt-1 text-sm text-mute">{subscription.name}</p>
 							<div className="mt-auto flex items-end justify-between gap-3">
 								<span>
 									<span className="text-[13px] text-mute">Cost</span>
 									<br />
-									<span className="text-xl">{priceLabel(subscription)}</span>
+									<span className="text-lg">{priceLabel(subscription)}</span>
 								</span>
 								<span className="text-right text-[13px] text-mute">
 									Seats {subscription.seatEmails.length}/

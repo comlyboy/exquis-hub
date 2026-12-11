@@ -66,9 +66,12 @@ export function AssetsPageComponent() {
 				onChange={setTab}
 				tabs={tabs.map((value) => ({ value, count: countOf(value) }))}
 			/>
-			<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				{visible.map((asset) => (
-					<CardLayoutComponent key={asset.tag}>
+					<CardLayoutComponent
+						key={asset.tag}
+						className="gap-3 rounded-[28px] p-5"
+					>
 						<div className="flex items-center justify-between gap-3 text-sm">
 							<span>{asset.tag}</span>
 							<StatusDotComponent
@@ -76,14 +79,14 @@ export function AssetsPageComponent() {
 								tone={tones[asset.status]}
 							/>
 						</div>
-						<h2 className="text-[30px] leading-tight font-light">
+						<h2 className="text-[22px] leading-tight font-light">
 							{asset.name}
 						</h2>
 						<div className="mt-auto flex items-end justify-between gap-3">
 							<span>
 								<span className="text-[13px] text-mute">Held by</span>
 								<br />
-								<span className="text-xl">{asset.holder ?? 'Nobody'}</span>
+								<span className="text-lg">{asset.holder ?? 'Nobody'}</span>
 							</span>
 							{canReturn && asset.status === 'Assigned' && (
 								<ButtonComponent onClick={() => returnAsset(asset.tag)}>
