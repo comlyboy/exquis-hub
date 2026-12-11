@@ -1,7 +1,10 @@
 name: Deploy Applications
 
-# Manual only. Needs the repository variable AWS_ROLE_ARN (a GitHub OIDC role), and for the frontend the
-# S3 bucket and CloudFront id as variables, once those exist.
+# Manual only. Needs these repository variables:
+#   AWS_ROLE_ARN                  a GitHub OIDC role the jobs assume
+#   STAGING_S3_BUCKET / PRODUCTION_S3_BUCKET, STAGING_CLOUDFRONT_ID / PRODUCTION_CLOUDFRONT_ID   (frontend)
+#   STAGING_API_URL / PRODUCTION_API_URL   the API address baked into the frontend build, e.g. https://api.example.com/v1
+# The API reads its settings from Parameter Store, so it needs no secrets here.
 on:
   workflow_dispatch:
     inputs:
@@ -29,38 +32,182 @@ permissions:
   id-token: write
   contents: read
 
+run-name: >-
+  Deploy${{ format('{0}{1}{2}',
+  inputs.deploy_layer && ' layer' || '',
+  inputs.deploy_api && ' api' || '',
+  inputs.deploy_frontend && ' frontend' || '') }} to ${{ inputs.environment }} (${{ github.ref_name }})
+
+env:
+  AWS_REGION: us-east-1
+  CDK_TOOLKIT_STACK_NAME: exquis-hub-toolkit
+  LAYER_STACK: exquis-hub-api-layer
+  API_STACK: exquis-hub-api-${{ inputs.environment }}
+
 jobs:
+  # Publishes the API's runtime dependencies as a Lambda layer. Run it whenever server dependencies change.
   layer:
     if: inputs.deploy_layer
-    uses: comlyboy/ci-cd-workflow-templates/.github/workflows/publish-lambda-layer-aws-cdk.yml@main
-    with:
-      working_directory: server
-      cdk_stack: exquis-hub-api-layer
-      cdk_toolkit_stack_name: exquis-hub-toolkit
-      iam_role_to_assume: ${{ vars.AWS_ROLE_ARN }}
-    secrets: inherit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-layer-exquis-hub
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build the layer (production dependencies only)
+        run: |
+          npm run build:layer
+          SIZE=$(du -sm dist-layer/nodejs/node_modules | awk '{print $1}')
+          echo "Layer size: ${SIZE} MB"
+          if [ "$SIZE" -gt 250 ]; then
+            echo "The layer is over the 250 MB uncompressed AWS limit."
+            exit 1
+          fi
+
+      - name: Bootstrap CDK
+        run: npx cdk bootstrap -c cdk_stack=${{ env.LAYER_STACK }} --region ${{ env.AWS_REGION }} --toolkit-stack-name ${{ env.CDK_TOOLKIT_STACK_NAME }} --require-approval never
+
+      - name: Deploy the layer
+        run: npx cdk deploy ${{ env.LAYER_STACK }} -c cdk_stack=${{ env.LAYER_STACK }} --region ${{ env.AWS_REGION }} --toolkit-stack-name ${{ env.CDK_TOOLKIT_STACK_NAME }} --require-approval never
 
   api:
-    needs: layer
-    if: ${{ !cancelled() && !failure() && inputs.deploy_api }}
-    uses: comlyboy/ci-cd-workflow-templates/.github/workflows/deploy-lambda-aws-cdk.yml@main
-    with:
-      working_directory: server
-      node_environment: ${{ inputs.environment }}
-      cdk_stack: exquis-hub-api-${{ inputs.environment }}
-      cdk_toolkit_stack_name: exquis-hub-toolkit
-      iam_role_to_assume: ${{ vars.AWS_ROLE_ARN }}
-    secrets: inherit
+    if: inputs.deploy_api
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Two deploys of one stack race on CloudFormation's lock, and cancelling one mid-update can leave the stack
+    # stuck, so a newer run waits instead of interrupting.
+    concurrency:
+      group: deploy-api-${{ inputs.environment }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build the Lambda bundle
+        env:
+          NODE_ENV: ${{ inputs.environment }}
+        run: |
+          npm run build:dist
+          ls -lh dist
+
+      - name: Bootstrap CDK
+        run: npx cdk bootstrap -c cdk_stack=${{ env.API_STACK }} --region ${{ env.AWS_REGION }} --toolkit-stack-name ${{ env.CDK_TOOLKIT_STACK_NAME }} --require-approval never
+
+      - name: Deploy the API
+        run: npx cdk deploy ${{ env.API_STACK }} -c cdk_stack=${{ env.API_STACK }} --region ${{ env.AWS_REGION }} --toolkit-stack-name ${{ env.CDK_TOOLKIT_STACK_NAME }} --require-approval never
 
   frontend:
     if: inputs.deploy_frontend
-    uses: comlyboy/ci-cd-workflow-templates/.github/workflows/deploy-frontend-aws-s3.yml@main
-    with:
-      stage: ${{ inputs.environment }}
-      working_directory: frontend
-      build_output_path: dist
-      build_command: npm run build
-      s3_bucket_name: ${{ inputs.environment == 'production' && vars.PRODUCTION_S3_BUCKET || vars.STAGING_S3_BUCKET }}
-      cloudfront_id: ${{ inputs.environment == 'production' && vars.PRODUCTION_CLOUDFRONT_ID || vars.STAGING_CLOUDFRONT_ID }}
-      iam_role_to_assume: ${{ vars.AWS_ROLE_ARN }}
-    secrets: inherit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-frontend-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      S3_BUCKET: ${{ inputs.environment == 'production' && vars.PRODUCTION_S3_BUCKET || vars.STAGING_S3_BUCKET }}
+      CLOUDFRONT_ID: ${{ inputs.environment == 'production' && vars.PRODUCTION_CLOUDFRONT_ID || vars.STAGING_CLOUDFRONT_ID }}
+      VITE_API_URL: ${{ inputs.environment == 'production' && vars.PRODUCTION_API_URL || vars.STAGING_API_URL }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Check the settings this job needs
+        run: |
+          if [ -z "$S3_BUCKET" ] || [ -z "$VITE_API_URL" ]; then
+            echo "Set the S3 bucket and API URL repository variables for ${{ inputs.environment }}."
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --quiet
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: |
+          npm run build
+          echo "Build output: $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
+
+      # Hashed assets never change, so they cache for a year. HTML must be re-checked, so it caches for a minute.
+      - name: Upload to S3
+        run: |
+          aws s3 sync dist "s3://$S3_BUCKET" --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "*.html"
+          aws s3 sync dist "s3://$S3_BUCKET" --delete \
+            --cache-control "public, max-age=60, must-revalidate" \
+            --exclude "*" --include "*.html"
+
+      - name: Invalidate CloudFront
+        if: ${{ env.CLOUDFRONT_ID != '' }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_ID" \
+            --paths "/index.html"
