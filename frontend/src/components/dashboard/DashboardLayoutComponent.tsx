@@ -42,7 +42,7 @@ export function DashboardLayoutComponent() {
 					isCollapsed ? 'w-19' : 'w-46',
 				)}
 			>
-				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
+				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[20px] border border-rule bg-panel p-3">
 					<div className="flex items-center justify-center pt-1.5">
 						<Link
 							to="/"
@@ -99,7 +99,7 @@ export function DashboardLayoutComponent() {
 			</aside>
 
 			<div className="min-w-0 flex-1">
-				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-4xl border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
+				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[20px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
 					<div className="flex items-center gap-3">
 						<IconButtonComponent
 							label="Open menu"
