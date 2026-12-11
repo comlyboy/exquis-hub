@@ -1,5 +1,7 @@
-import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { CheckIcon, CloseIcon } from '@/components/ui/icons';
+import { useState } from 'react';
+
+import { AvatarComponent } from '@/components/ui/AvatarComponent';
+import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { dummyNewStarters, type ILeaveRequest } from '@/data/hr';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useLeaveScope } from '@/hooks/useLeaveScope';
@@ -7,6 +9,7 @@ import { formatDate } from '@/lib/format';
 import { dayCount, overlaps } from '@/lib/leave';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useLeaveStore } from '@/store/leave.store';
+import { buttonClassNames } from '@/utils/buttonClassNames';
 
 function rangeLabel(request: ILeaveRequest) {
 	return request.from === request.to
@@ -21,6 +24,7 @@ function rangeLabel(request: ILeaveRequest) {
  */
 export function NeedsAttentionComponent() {
 	const currentUser = useCurrentUser();
+	const [isShowingAll, setIsShowingAll] = useState(false);
 	const decide = useLeaveStore((state) => state.decide);
 	const { allRequests, canDecide, users } = useLeaveScope();
 	const canViewOnboarding = useCanView([
@@ -58,80 +62,122 @@ export function NeedsAttentionComponent() {
 			.map((other) => other.employee);
 	};
 
-	if (toDecide.length + rejectedMine.length + unfinishedStarters.length === 0) {
-		return null;
-	}
+	const total =
+		toDecide.length + rejectedMine.length + unfinishedStarters.length;
+	if (total === 0) return null;
+
+	/** Everything that needs the person, as rows in the order that matters: decisions first. */
+	const rows = [
+		...toDecide.map((request) => {
+			const clashes = clashWith(request);
+			const days = dayCount(request.from, request.to);
+			return (
+				<li
+					key={request.id}
+					className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
+				>
+					<AvatarComponent name={request.employee} />
+					<span className="min-w-0 flex-1">
+						<span className="block font-medium">{request.employee}</span>
+						<span className="block text-sm text-mute">
+							{request.type} leave · {rangeLabel(request)} · {days}{' '}
+							{days === 1 ? 'day' : 'days'}
+						</span>
+						{clashes.length > 0 && (
+							<span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink">
+								<span
+									aria-hidden="true"
+									className="size-1.5 rounded-full bg-dot-warn"
+								/>
+								Also off then: {clashes.join(', ')}
+							</span>
+						)}
+					</span>
+					<span className="flex gap-2">
+						<ButtonComponent
+							size="compact"
+							aria-label={`Reject ${request.employee}'s leave`}
+							onClick={() => decide(request.id, 'Rejected')}
+						>
+							Reject
+						</ButtonComponent>
+						<ButtonComponent
+							variant="primary"
+							size="compact"
+							aria-label={`Approve ${request.employee}'s leave`}
+							onClick={() => decide(request.id, 'Approved')}
+						>
+							Approve
+						</ButtonComponent>
+					</span>
+				</li>
+			);
+		}),
+		...unfinishedStarters.map((starter) => {
+			const done = starter.steps.filter((step) => step.isDone).length;
+			return (
+				<li
+					key={starter.name}
+					className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
+				>
+					<AvatarComponent name={starter.name} />
+					<span className="min-w-0 flex-1">
+						<span className="block font-medium">{starter.name}</span>
+						<span className="block text-sm text-mute">
+							Starts {formatDate(starter.startDate)} · {done} of{' '}
+							{starter.steps.length} onboarding steps done
+						</span>
+					</span>
+					<a
+						href="#new-starters"
+						className={buttonClassNames('outline', undefined, 'compact')}
+					>
+						See checklist
+					</a>
+				</li>
+			);
+		}),
+		...rejectedMine.map((request) => (
+			<li
+				key={request.id}
+				className="flex items-center gap-x-4 gap-y-2 py-3 text-sm"
+			>
+				<span
+					aria-hidden="true"
+					className="grid size-10 shrink-0 place-items-center"
+				>
+					<span className="size-2.5 rounded-full bg-dot-danger" />
+				</span>
+				<span>
+					Your {request.type.toLowerCase()} leave for {rangeLabel(request)} was
+					not approved.
+				</span>
+			</li>
+		)),
+	];
+	const shownRows = isShowingAll ? rows : rows.slice(0, 3);
 
 	return (
 		<section
 			aria-label="Needs your attention"
-			className="flex flex-col gap-2 rounded-[20px] bg-accent p-4 text-on-accent"
+			className="rounded-[20px] border border-rule bg-panel px-5 py-4"
 		>
-			<h2 className="px-2 text-base font-medium">Needs your attention</h2>
-			<ul className="flex flex-col gap-2">
-				{toDecide.map((request) => {
-					const clashes = clashWith(request);
-					return (
-						<li
-							key={request.id}
-							className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-on-accent px-4 py-2"
-						>
-							<span className="min-w-0 text-sm">
-								<b className="font-medium">{request.employee}</b> asks for{' '}
-								{dayCount(request.from, request.to)}{' '}
-								{dayCount(request.from, request.to) === 1 ? 'day' : 'days'} of{' '}
-								{request.type.toLowerCase()} leave, {rangeLabel(request)}
-								{clashes.length > 0 && (
-									<span className="block text-xs">
-										Also off then: {clashes.join(', ')}
-									</span>
-								)}
-							</span>
-							<span className="flex gap-2">
-								<IconButtonComponent
-									variant="onAccent"
-									size="small"
-									label={`Reject ${request.employee}'s leave`}
-									icon={CloseIcon}
-									onClick={() => decide(request.id, 'Rejected')}
-								/>
-								<IconButtonComponent
-									variant="solid"
-									size="small"
-									label={`Approve ${request.employee}'s leave`}
-									icon={CheckIcon}
-									onClick={() => decide(request.id, 'Approved')}
-								/>
-							</span>
-						</li>
-					);
-				})}
-				{unfinishedStarters.map((starter) => {
-					const done = starter.steps.filter((step) => step.isDone).length;
-					return (
-						<li
-							key={starter.name}
-							className="rounded-[14px] border border-on-accent px-4 py-2 text-sm"
-						>
-							<b className="font-medium">{starter.name}</b> starts{' '}
-							{formatDate(starter.startDate)}: {done} of {starter.steps.length}{' '}
-							onboarding steps done.{' '}
-							<a href="#new-starters" className="underline">
-								See the checklist
-							</a>
-						</li>
-					);
-				})}
-				{rejectedMine.map((request) => (
-					<li
-						key={request.id}
-						className="rounded-[14px] border border-on-accent px-4 py-2 text-sm"
-					>
-						Your {request.type.toLowerCase()} leave for {rangeLabel(request)}{' '}
-						was not approved.
-					</li>
-				))}
-			</ul>
+			<h2 className="flex items-center gap-2.5 text-lg font-light">
+				Needs your attention
+				<span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-on-accent">
+					{total}
+				</span>
+			</h2>
+			<ul className="mt-1 divide-y divide-rule">{shownRows}</ul>
+			{rows.length > 3 && (
+				<button
+					type="button"
+					onClick={() => setIsShowingAll(!isShowingAll)}
+					className="mt-1 cursor-pointer text-sm font-medium text-link hover:underline"
+				>
+					{isShowingAll ? 'Show fewer' : `Show ${rows.length - 3} more`}
+				</button>
+			)}
 		</section>
 	);
 }
