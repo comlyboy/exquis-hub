@@ -32,7 +32,7 @@ export function PageHeaderComponent({
 	return (
 		<header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
 			<div className="min-w-0">
-				<h1 className="text-[32px] leading-tight font-light tracking-[-0.01em]">
+				<h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em]">
 					{title}
 				</h1>
 				{subtitle && <p className="mt-0.5 max-w-2xl text-mute">{subtitle}</p>}

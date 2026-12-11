@@ -7,7 +7,7 @@ body {
 	background: var(--paper);
 	color: var(--ink);
 	font-family: var(--font-sans);
-	font-weight: 300;
+	font-weight: 400;
 	line-height: 1.5;
 }
 
