@@ -113,7 +113,7 @@ export function EohResumesPageComponent() {
 						<li key={person.email}>
 							<CardLayoutComponent className="h-full gap-3 p-5">
 								<div className="flex items-center gap-3">
-									<AvatarComponent name={person.name} />
+									<AvatarComponent name={person.name} tone="accent" />
 									<div className="min-w-0">
 										<h2 className="truncate font-medium">{person.name}</h2>
 										<p className="truncate text-sm text-mute">
@@ -123,11 +123,6 @@ export function EohResumesPageComponent() {
 								</div>
 								{resume ? (
 									<>
-										<p className="line-clamp-1 text-sm text-mute">
-											{resume.summary ||
-												resume.experiences[0]?.bullets[0] ||
-												'No summary yet.'}
-										</p>
 										<p className="text-xs text-mute">
 											{resume.experiences.length}{' '}
 											{resume.experiences.length === 1 ? 'job' : 'jobs'} ·{' '}

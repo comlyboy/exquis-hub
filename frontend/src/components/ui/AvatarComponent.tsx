@@ -5,6 +5,8 @@ interface IAvatarComponentProps {
 	size?: 'small' | 'large';
 	/** Shows a presence dot when set. */
 	isOnline?: boolean;
+	/** `accent` is the primary colour with white initials, like the signed-in person's own avatar. */
+	tone?: 'chip' | 'accent';
 }
 
 /** Initials stand in for a photo until pictures can be uploaded. */
@@ -12,6 +14,7 @@ export function AvatarComponent({
 	name,
 	size = 'small',
 	isOnline,
+	tone = 'chip',
 }: IAvatarComponentProps) {
 	const initials = name
 		.split(' ')
@@ -25,10 +28,12 @@ export function AvatarComponent({
 			<span
 				aria-hidden="true"
 				className={parseClassnames(
-					'grid place-items-center rounded-full bg-chip text-on-chip',
+					'grid place-items-center rounded-full font-medium',
 					{
 						'size-10 text-sm': size === 'small',
 						'size-16 text-xl': size === 'large',
+						'bg-chip text-on-chip': tone === 'chip',
+						'bg-accent text-on-accent': tone === 'accent',
 					},
 				)}
 			>
