@@ -30,16 +30,16 @@ export function TicketCardComponent({ ticket }: { ticket: ITicket }) {
 				event.dataTransfer.setData('text/plain', ticket.id);
 				event.dataTransfer.effectAllowed = 'move';
 			}}
-			className="flex flex-col gap-3 rounded-3xl border border-rule bg-paper p-4"
+			className="flex flex-col gap-2 rounded-[22px] border border-rule bg-paper p-3"
 		>
 			<Link
 				to={`/help-desk/tickets/${ticket.id}`}
 				className="flex flex-col gap-1 hover:text-link"
 			>
-				<span className="text-[13px] text-mute">
+				<span className="text-xs text-mute">
 					{ticket.id} · {ticket.type}
 				</span>
-				<span className="text-[17px] leading-snug">{ticket.title}</span>
+				<span className="text-[15px] leading-snug">{ticket.title}</span>
 			</Link>
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-1">
 				<StatusDotComponent

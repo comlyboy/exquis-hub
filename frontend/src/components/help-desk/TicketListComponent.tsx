@@ -16,20 +16,20 @@ export function TicketListComponent({ tickets }: { tickets: ITicket[] }) {
 	if (!tickets.length) return <p className="text-mute">No tickets to show.</p>;
 
 	return (
-		<ul className="flex flex-col gap-2.5">
+		<ul className="flex flex-col gap-2">
 			{tickets.map((ticket) => {
 				const isCreator = ticket.creatorEmail === currentUser.email;
 				return (
 					<li key={ticket.id}>
 						<Link
 							to={`/help-desk/tickets/${ticket.id}`}
-							className="flex items-center gap-4 rounded-[40px] border border-rule bg-panel px-6 py-4 hover:border-ink"
+							className="flex items-center gap-3 rounded-[32px] border border-rule bg-panel px-5 py-2.5 hover:border-ink"
 						>
-							<span className="hidden w-16 shrink-0 text-mute sm:block">
+							<span className="hidden w-16 shrink-0 text-sm text-mute sm:block">
 								{ticket.id}
 							</span>
 							<span className="flex min-w-0 flex-1 flex-col">
-								<span className="truncate text-lg">{ticket.title}</span>
+								<span className="truncate text-base">{ticket.title}</span>
 								<span className="truncate text-[13px] text-mute">
 									{isCreator
 										? `For ${nameOf(ticket.assigneeEmail)}`

@@ -42,7 +42,7 @@ export function HelpDeskHeaderComponent({
 	return (
 		<>
 			<PageHeaderComponent {...props}>{children}</PageHeaderComponent>
-			<nav aria-label="Help desk" className="flex flex-wrap gap-2.5">
+			<nav aria-label="Help desk" className="flex flex-wrap gap-2">
 				{sections.map((section) => (
 					<NavLink
 						key={section.to}
@@ -50,7 +50,7 @@ export function HelpDeskHeaderComponent({
 						end
 						className={({ isActive }) =>
 							parseClassnames(
-								'flex items-center gap-2 rounded-full border px-5 py-2.5 font-normal',
+								'flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-normal',
 								{
 									'border-invert bg-invert text-on-invert': isActive,
 									'border-rule hover:border-ink': !isActive,

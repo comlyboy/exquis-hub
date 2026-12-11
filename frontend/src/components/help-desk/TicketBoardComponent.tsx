@@ -54,18 +54,18 @@ export function TicketBoardComponent({ tickets }: { tickets: ITicket[] }) {
 							drop(status, event.dataTransfer.getData('text/plain'));
 						}}
 						className={parseClassnames(
-							'flex min-h-40 min-w-0 flex-col gap-3 rounded-[32px] border bg-panel p-4',
+							'flex min-h-32 min-w-0 flex-col gap-2 rounded-[28px] border bg-panel p-3',
 							{
 								'border-accent': overColumn === status,
 								'border-rule': overColumn !== status,
 							},
 						)}
 					>
-						<h2 className="flex items-center justify-between px-2 text-lg font-light">
+						<h2 className="flex items-center justify-between px-2 text-base font-light">
 							{status}
 							<span className="text-[13px] text-mute">{inColumn.length}</span>
 						</h2>
-						<ul className="flex flex-col gap-3">
+						<ul className="flex flex-col gap-2">
 							{inColumn.map((ticket) => (
 								<TicketCardComponent key={ticket.id} ticket={ticket} />
 							))}

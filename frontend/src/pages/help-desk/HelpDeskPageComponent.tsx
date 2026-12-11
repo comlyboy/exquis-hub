@@ -55,6 +55,7 @@ export function HelpDeskPageComponent() {
 			/>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<FilterTabsComponent
+					size="compact"
 					label="Which tickets"
 					value={scope}
 					onChange={setScope}
@@ -79,7 +80,7 @@ export function HelpDeskPageComponent() {
 								aria-pressed={viewMode === value}
 								onClick={() => setViewMode(value)}
 								className={parseClassnames(
-									'cursor-pointer rounded-full border px-5 py-3 font-normal',
+									'cursor-pointer rounded-full border px-4 py-2 text-sm font-normal',
 									{
 										'border-invert bg-invert text-on-invert':
 											viewMode === value,
