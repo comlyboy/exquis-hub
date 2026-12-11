@@ -39,14 +39,21 @@ export function EohResumesPageComponent() {
 	const [searchTerm, setSearchTerm] = useState('');
 	const [dialog, setDialog] = useState<OpenDialog>(null);
 
-	const people = users.filter(
-		(user) =>
-			user.status !== 'Deactivated' &&
-			(canManage || user.email === currentUser.email) &&
-			matchesSearch(searchTerm, user.name, user.jobTitle, user.department),
-	);
 	const resumeOf = (email: string): IResume | undefined =>
 		resumes.find((resume) => resume.email === email);
+	// People with a resume come first, the most recently changed at the top; those without follow in the usual order.
+	const people = users
+		.filter(
+			(user) =>
+				user.status !== 'Deactivated' &&
+				(canManage || user.email === currentUser.email) &&
+				matchesSearch(searchTerm, user.name, user.jobTitle, user.department),
+		)
+		.sort((first, second) => {
+			const firstUpdated = resumeOf(first.email)?.updatedAt ?? '';
+			const secondUpdated = resumeOf(second.email)?.updatedAt ?? '';
+			return secondUpdated.localeCompare(firstUpdated);
+		});
 	const nameOf = (email: string) =>
 		users.find((user) => user.email === email)?.name ?? email;
 	const dialogResume =

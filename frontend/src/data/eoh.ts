@@ -111,7 +111,7 @@ export const dummyResumes: IResume[] = [
 				year: '2016',
 			},
 		],
-		updatedAt: '2026-12-05T10:20:00.000Z',
+		updatedAt: '2026-12-09T10:20:00.000Z',
 		updatedByEmail: email('grace'),
 	},
 	{
@@ -172,7 +172,7 @@ export const dummyResumes: IResume[] = [
 				year: '2015',
 			},
 		],
-		updatedAt: '2026-11-27T15:05:00.000Z',
+		updatedAt: '2026-12-08T15:05:00.000Z',
 		updatedByEmail: email('damola'),
 	},
 	{
@@ -231,7 +231,7 @@ export const dummyResumes: IResume[] = [
 				year: '2018',
 			},
 		],
-		updatedAt: '2026-12-08T09:40:00.000Z',
+		updatedAt: '2026-12-10T09:40:00.000Z',
 		updatedByEmail: email('adeleke'),
 	},
 	{
