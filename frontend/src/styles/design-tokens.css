@@ -55,6 +55,8 @@
 	}
 	--color-accent: #0080ff;
 	--color-on-accent: #ffffff;
+	/* The logo's pink: the partner of the blue primary, for small marks that should stand out beside it. */
+	--color-secondary: #f73366;
 	/* Dark fills inside accent panels: selected rows and solid round buttons. */
 	--color-deep: #111112;
 	--color-chip: #ffffff;

@@ -30,7 +30,7 @@ export function NotificationsComponent({
 			{hasNew && (
 				<span
 					aria-hidden="true"
-					className="absolute top-1 right-1 size-3 rounded-full bg-accent"
+					className="absolute top-1 right-1 size-3 rounded-full bg-secondary"
 				/>
 			)}
 			<DialogLayoutComponent
