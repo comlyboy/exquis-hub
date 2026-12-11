@@ -1,4 +1,5 @@
 import { type IPersonFit, type IResume } from '@/data/eoh';
+import { type ResumeValues } from '@/schemas/help-desk.schema';
 
 export interface IMatchResult {
 	/** 0 to 100. */
@@ -128,10 +129,77 @@ export function rankPeople(
 		.map(({ email, resume }) => ({
 			email,
 			...analyseMatch(
-				resume.text,
+				resumeToText(resume),
 				description,
 				email === viewerEmail ? 'own' : 'other',
 			),
 		}))
 		.sort((a, b) => b.score - a.score);
+}
+
+/** Everything a resume says as one block of text, for the keyword comparison and the word count. */
+export function resumeToText(resume: IResume) {
+	return [
+		resume.headline,
+		resume.summary,
+		resume.skills.join(', '),
+		...resume.experiences.flatMap((experience) => [
+			experience.title,
+			experience.company,
+			...experience.bullets,
+		]),
+		...resume.education.flatMap((item) => [
+			item.qualification,
+			item.institution,
+		]),
+	]
+		.filter(Boolean)
+		.join('\n');
+}
+
+const splitLines = (text: string) =>
+	text
+		.split('\n')
+		.map((line) => line.replace(/^[-*\u2022]\s*/, '').trim())
+		.filter(Boolean);
+
+/** A saved resume as the form shows it: lists become the text they are typed as. */
+export function resumeToFormValues(
+	email: string,
+	resume?: IResume,
+): ResumeValues {
+	return {
+		email,
+		headline: resume?.headline ?? '',
+		summary: resume?.summary ?? '',
+		skills: resume?.skills.join(', ') ?? '',
+		experiences: (resume?.experiences ?? []).map((experience) => ({
+			...experience,
+			bullets: experience.bullets.join('\n'),
+		})),
+		education: resume?.education ?? [],
+	};
+}
+
+/** What the form holds, as the lists a resume is made of. */
+export function formValuesToResume(
+	values: ResumeValues,
+): Pick<
+	IResume,
+	'email' | 'headline' | 'summary' | 'skills' | 'experiences' | 'education'
+> {
+	return {
+		email: values.email,
+		headline: values.headline,
+		summary: values.summary,
+		skills: values.skills
+			.split(',')
+			.map((skill) => skill.trim())
+			.filter(Boolean),
+		experiences: values.experiences.map((experience) => ({
+			...experience,
+			bullets: splitLines(experience.bullets),
+		})),
+		education: values.education,
+	};
 }

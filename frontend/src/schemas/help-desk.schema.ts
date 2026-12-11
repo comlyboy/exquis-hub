@@ -56,11 +56,38 @@ export const discordSchema = z.object({
 });
 export type DiscordValues = z.infer<typeof discordSchema>;
 
-export const resumeSchema = z.object({
-	email: z.string().min(1, 'Choose whose resume this is'),
-	headline: z.string().trim().max(100, 'Keep it under 100 characters'),
-	text: z.string().trim().min(50, 'Paste the resume, at least a few lines'),
+export const experienceSchema = z.object({
+	title: z.string().trim().min(1, 'Enter the job title').max(100),
+	company: z.string().trim().max(100),
+	from: z.string().min(1, 'Choose the month it started'),
+	to: z.string(),
+	/** One point per line, turned into a list when saved. */
+	bullets: z.string().trim().max(2000, 'Keep it under 2000 characters'),
 });
+
+export const educationSchema = z.object({
+	qualification: z.string().trim().min(1, 'Enter the qualification').max(100),
+	institution: z.string().trim().max(100),
+	year: z.string().trim().max(30),
+});
+
+export const resumeSchema = z
+	.object({
+		email: z.string().min(1, 'Choose whose resume this is'),
+		headline: z.string().trim().max(100, 'Keep it under 100 characters'),
+		summary: z.string().trim().max(800, 'Keep it under 800 characters'),
+		/** Separated by commas, turned into a list when saved. */
+		skills: z.string().trim().max(500, 'Keep it under 500 characters'),
+		experiences: z.array(experienceSchema),
+		education: z.array(educationSchema),
+	})
+	.refine(
+		(values) => values.summary.length >= 30 || values.experiences.length > 0,
+		{
+			path: ['summary'],
+			message: 'Write a short summary, or add at least one job',
+		},
+	);
 export type ResumeValues = z.infer<typeof resumeSchema>;
 
 export const jobCheckSchema = z.object({

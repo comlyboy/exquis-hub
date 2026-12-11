@@ -9,7 +9,7 @@ interface IEohStore {
 	checks: IJobCheck[];
 	/** Adds a resume, or replaces the one the person already has. */
 	saveResume: (
-		resume: Pick<IResume, 'email' | 'headline' | 'text'>,
+		resume: Omit<IResume, 'updatedAt' | 'updatedByEmail'>,
 		changedByEmail: string,
 	) => void;
 	removeResume: (email: string) => void;
@@ -26,11 +26,10 @@ export const useEohStore = create<IEohStore>((set, get) => {
 	return {
 		resumes: dummyResumes,
 		checks: [],
-		saveResume: ({ email, headline, text }, changedByEmail) => {
+		saveResume: (details, changedByEmail) => {
+			const { email } = details;
 			const resume: IResume = {
-				email,
-				headline,
-				text,
+				...details,
 				updatedAt: new Date().toISOString(),
 				updatedByEmail: changedByEmail,
 			};
@@ -53,12 +52,32 @@ export const useEohStore = create<IEohStore>((set, get) => {
 	};
 });
 
+/** A resume saved before resumes had parts was one block of text: it becomes the summary. */
+function upgradeResume(
+	stored: IResume | (IResume & { text?: string }),
+): IResume {
+	if ('experiences' in stored && Array.isArray(stored.experiences)) {
+		return stored;
+	}
+	const legacy = stored as IResume & { text?: string };
+	return {
+		...legacy,
+		summary: legacy.text ?? '',
+		skills: [],
+		experiences: [],
+		education: [],
+	};
+}
+
 /** Await this before the app renders, so the resumes kept in this browser are there from the first paint. */
 export async function initEoh() {
 	try {
 		const stored = await getEohData();
 		if (stored) {
-			useEohStore.setState({ resumes: stored.resumes, checks: stored.checks });
+			useEohStore.setState({
+				resumes: stored.resumes.map(upgradeResume),
+				checks: stored.checks,
+			});
 		}
 	} catch (error) {
 		console.warn('Saved resumes not read', error);

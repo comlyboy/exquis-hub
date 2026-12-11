@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { EohHeaderComponent } from '@/components/eoh/EohHeaderComponent';
 import { ResumeFormComponent } from '@/components/eoh/ResumeFormComponent';
+import { ResumeViewComponent } from '@/components/eoh/ResumeViewComponent';
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
@@ -9,6 +10,7 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
 import { type IResume } from '@/data/eoh';
 import { DefinedUserPermissions } from '@/data/permissions';
+import { resumeToText } from '@/lib/eoh';
 import { formatDate } from '@/lib/format';
 import { matchesSearch } from '@/lib/search';
 import { useAlertStore } from '@/store/alert.store';
@@ -102,10 +104,14 @@ export function EohResumesPageComponent() {
 								{resume ? (
 									<>
 										<p className="line-clamp-3 text-sm text-mute">
-											{resume.text}
+											{resume.summary ||
+												resume.experiences[0]?.bullets[0] ||
+												'No summary yet.'}
 										</p>
 										<p className="text-xs text-mute">
-											{wordCount(resume.text)} words · updated{' '}
+											{resume.experiences.length}{' '}
+											{resume.experiences.length === 1 ? 'job' : 'jobs'} ·{' '}
+											{wordCount(resumeToText(resume))} words · updated{' '}
 											{formatDate(resume.updatedAt.slice(0, 10))}
 											{resume.updatedByEmail !== person.email &&
 												` by ${nameOf(resume.updatedByEmail)}`}
@@ -156,12 +162,9 @@ export function EohResumesPageComponent() {
 			>
 				{dialog?.kind === 'view' && dialogResume && (
 					<div className="flex flex-col gap-4">
-						{dialogResume.headline && (
-							<p className="text-mute">{dialogResume.headline}</p>
-						)}
-						<p className="max-h-[50dvh] overflow-y-auto text-[15px] leading-relaxed whitespace-pre-wrap">
-							{dialogResume.text}
-						</p>
+						<div className="max-h-[55dvh] overflow-y-auto pr-1">
+							<ResumeViewComponent resume={dialogResume} />
+						</div>
 						<div className="flex flex-wrap gap-2">
 							<ButtonComponent
 								size="compact"

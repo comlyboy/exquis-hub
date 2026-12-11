@@ -180,13 +180,15 @@ export const appRouter = createBrowserRouter([
 			{
 				path: 'eoh',
 				loader: requirePermissionLoader([eoh.use]),
-				Component: EohPageComponent,
-			},
-			{
-				path: 'eoh/resumes',
-				loader: requirePermissionLoader([eoh.use]),
 				Component: EohResumesPageComponent,
 			},
+			{
+				path: 'eoh/match',
+				loader: requirePermissionLoader([eoh.use]),
+				Component: EohPageComponent,
+			},
+			// The resumes used to be at /eoh/resumes. Old links still land.
+			{ path: 'eoh/resumes', loader: () => redirect('/eoh') },
 			{
 				path: 'upskill',
 				loader: requirePermissionLoader([learning.view]),
