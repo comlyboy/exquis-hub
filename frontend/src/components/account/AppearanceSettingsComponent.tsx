@@ -15,7 +15,7 @@ export function AppearanceSettingsComponent() {
 	const { theme, setTheme } = useThemeStore();
 
 	return (
-		<CardLayoutComponent>
+		<CardLayoutComponent dataTour="appearance">
 			<h2 className="text-2xl font-light">Appearance</h2>
 			<p className="text-sm text-mute">
 				Choose the look you prefer. It is saved to your profile.

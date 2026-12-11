@@ -251,7 +251,7 @@ listenToSession({
  * can be opened without the server. It is compiled out of production builds (`import.meta.env.DEV`), and calls to
  * the server still fail, since there is no real token.
  */
-const isAuthBypassed =
+export const isAuthBypassed =
 	import.meta.env.DEV && import.meta.env.VITE_BYPASS_AUTH === 'true';
 
 /** Await this before the app renders, so route guards know whether someone is signed in. */

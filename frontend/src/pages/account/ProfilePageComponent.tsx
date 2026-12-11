@@ -12,6 +12,7 @@ import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { type IUser } from '@/data/users';
+import { useProductTour } from '@/hooks/useProductTour';
 import { toOptions } from '@/lib/options';
 import { profileSchema, type ProfileValues } from '@/schemas/upskill.schema';
 import { useAlertStore } from '@/store/alert.store';
@@ -107,6 +108,7 @@ function ProfileFormComponent({ user }: { user: IUser }) {
 
 export function ProfilePageComponent() {
 	const navigate = useNavigate();
+	const startTour = useProductTour();
 	const currentUser = useCurrentUser();
 	const signOut = useAuthStore((state) => state.signOut);
 	const users = useUsersStore((state) => state.users);
@@ -116,6 +118,9 @@ export function ProfilePageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title="Your profile">
+				<ButtonComponent size="compact" onClick={() => void startTour()}>
+					Take a tour
+				</ButtonComponent>
 				<ButtonComponent
 					size="compact"
 					onClick={async () => {

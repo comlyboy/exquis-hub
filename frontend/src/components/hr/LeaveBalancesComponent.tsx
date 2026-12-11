@@ -19,7 +19,7 @@ export function LeaveBalancesComponent() {
 	const upcoming = nextLeave(requests, currentUser.name, today);
 
 	return (
-		<CardLayoutComponent className="gap-3 p-5">
+		<CardLayoutComponent dataTour="leave-balance" className="gap-3 p-5">
 			<h2 className="text-xl font-light">Your leave</h2>
 			<ul className="flex flex-col gap-3">
 				{balances.map((balance) => {

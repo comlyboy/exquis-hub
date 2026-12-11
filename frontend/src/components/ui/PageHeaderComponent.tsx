@@ -37,7 +37,10 @@ export function PageHeaderComponent({
 				</h1>
 				{subtitle && <p className="mt-0.5 max-w-2xl text-mute">{subtitle}</p>}
 			</div>
-			<div className="flex flex-wrap items-center gap-2">
+			<div
+				data-tour="page-actions"
+				className="flex flex-wrap items-center gap-2"
+			>
 				{children}
 				{actionLabel && actionTo && (
 					<ButtonLinkComponent variant="primary" size="compact" to={actionTo}>
@@ -49,7 +52,7 @@ export function PageHeaderComponent({
 						{actionLabel}
 					</ButtonComponent>
 				)}
-				<span className="hidden lg:block">
+				<span data-tour="notifications" className="hidden lg:block">
 					<NotificationsComponent size="small" />
 				</span>
 			</div>

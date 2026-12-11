@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 
 import { navigation } from '@/components/dashboard/navigation';
@@ -8,11 +8,13 @@ import { BrandIconComponent } from '@/components/ui/BrandIconComponent';
 import { BrandWordmarkComponent } from '@/components/ui/BrandWordmarkComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { MenuIcon, SidebarIcon } from '@/components/ui/icons';
+import { MenuIcon, SidebarIcon, TourIcon } from '@/components/ui/icons';
 import { PageShimmerComponent } from '@/components/ui/PageShimmerComponent';
+import { getTourSeen } from '@/database/preferences.db';
+import { useProductTour } from '@/hooks/useProductTour';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { shimmerFor } from '@/lib/shimmer';
-import { hasPermission, useSession } from '@/store/auth.store';
+import { hasPermission, isAuthBypassed, useSession } from '@/store/auth.store';
 import { useSidebarStore } from '@/store/sidebar.store';
 import { parseClassnames } from '@/utils/parseClassnames';
 
@@ -23,6 +25,24 @@ export function DashboardLayoutComponent() {
 	const isLoading = useSimulatedLoading(pathname);
 	const session = useSession();
 	const { isCollapsed, toggle } = useSidebarStore();
+	const startTour = useProductTour();
+	const email = session?.email;
+
+	// A person who has never seen the tour gets it once, the first time they open the app.
+	useEffect(() => {
+		if (!email || isAuthBypassed) return;
+		let isCancelled = false;
+		getTourSeen(email)
+			.then((hasSeen) => {
+				if (!hasSeen && !isCancelled) void startTour();
+			})
+			.catch((error) => console.warn('Tour choice not read', error));
+		return () => {
+			isCancelled = true;
+		};
+		// Starts on who signed in, not on every change of the tour's own callback.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [email]);
 	const visibleNavigation = navigation.filter((item) =>
 		hasPermission(session, item.requiredPermissions),
 	);
@@ -56,13 +76,27 @@ export function DashboardLayoutComponent() {
 							)}
 						</Link>
 					</div>
-					<div className="flex-1">
+					<div data-tour="sidebar-nav" className="flex-1">
 						<SideNavigationComponent
 							items={visibleNavigation}
 							size="compact"
 							isCollapsed={isCollapsed}
 						/>
 					</div>
+					<button
+						type="button"
+						data-tour="take-tour"
+						onClick={() => void startTour()}
+						aria-label="Take a tour"
+						title="Take a tour"
+						className={parseClassnames(
+							'flex cursor-pointer items-center rounded-full py-2 text-mute hover:bg-rule/60 hover:text-ink',
+							isCollapsed ? 'justify-center' : 'gap-2.5 px-3',
+						)}
+					>
+						<TourIcon className="size-4.5 shrink-0" />
+						{!isCollapsed && 'Take a tour'}
+					</button>
 					<button
 						type="button"
 						onClick={toggle}
@@ -101,11 +135,13 @@ export function DashboardLayoutComponent() {
 			<div className="min-w-0 flex-1">
 				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[20px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
 					<div className="flex items-center gap-3">
-						<IconButtonComponent
-							label="Open menu"
-							icon={MenuIcon}
-							onClick={() => setIsMenuOpen(true)}
-						/>
+						<span data-tour="menu-button" className="flex">
+							<IconButtonComponent
+								label="Open menu"
+								icon={MenuIcon}
+								onClick={() => setIsMenuOpen(true)}
+							/>
+						</span>
 						<Link
 							to="/"
 							aria-label="Exquis Hub home"
@@ -115,7 +151,7 @@ export function DashboardLayoutComponent() {
 						</Link>
 					</div>
 					<div className="flex items-center gap-2">
-						<span className="hidden sm:block">
+						<span data-tour="notifications" className="hidden sm:block">
 							<NotificationsComponent />
 						</span>
 						<Link

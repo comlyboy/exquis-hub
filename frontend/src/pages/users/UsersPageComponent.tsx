@@ -68,7 +68,7 @@ export function UsersPageComponent() {
 				/>
 			</PageHeaderComponent>
 			<UsersTabsComponent />
-			<ul className="flex flex-col gap-2.5">
+			<ul data-tour="users-list" className="flex flex-col gap-2.5">
 				{visible.map((user) => (
 					<li
 						key={user.email}

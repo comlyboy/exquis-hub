@@ -95,6 +95,9 @@ export const BellIcon = createIcon(
 );
 export const PlusIcon = createIcon(<path d="M12 5v14M5 12h14" />);
 export const SidebarIcon = createIcon(<path d="M4 5h16v14H4zM9 5v14" />);
+export const TourIcon = createIcon(
+	<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z" />,
+);
 export const MenuIcon = createIcon(<path d="M4 7h16M4 12h16M4 17h16" />);
 export const CloseIcon = createIcon(<path d="M6 6l12 12M18 6 6 18" />);
 export const SunIcon = createIcon(

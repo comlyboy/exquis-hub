@@ -37,7 +37,10 @@ export function TicketBoardComponent({ tickets }: { tickets: ITicket[] }) {
 	};
 
 	return (
-		<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+		<div
+			data-tour="ticket-board"
+			className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+		>
 			{ticketStatuses.map((status) => {
 				const inColumn = tickets.filter((ticket) => ticket.status === status);
 				return (

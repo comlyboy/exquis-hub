@@ -94,7 +94,7 @@ export function ExpensesPageComponent() {
 				}))}
 			/>
 			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-				<ul className="flex flex-col gap-2">
+				<ul data-tour="expense-list" className="flex flex-col gap-2">
 					{visible.map((claim) => (
 						<RecordRowComponent
 							key={claim.id}

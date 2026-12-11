@@ -62,7 +62,7 @@ export function LeaveCalendarComponent({
 		setMonthStart(new Date(year, month + change, 1));
 
 	return (
-		<CardLayoutComponent className="gap-3 p-5">
+		<CardLayoutComponent dataTour="leave-calendar" className="gap-3 p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h2 className="text-xl font-light">

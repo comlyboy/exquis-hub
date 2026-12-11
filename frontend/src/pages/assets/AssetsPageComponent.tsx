@@ -66,7 +66,10 @@ export function AssetsPageComponent() {
 				onChange={setTab}
 				tabs={tabs.map((value) => ({ value, count: countOf(value) }))}
 			/>
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+			<div
+				data-tour="asset-cards"
+				className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+			>
 				{visible.map((asset) => (
 					<CardLayoutComponent key={asset.tag} className="gap-3 p-5">
 						<div className="flex items-center justify-between gap-3 text-sm">
