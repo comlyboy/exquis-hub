@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { type IJobCheck, type IPersonFit } from '@/data/eoh';
+import { type IJobMatch, type IPersonFit } from '@/data/eoh';
 import { parseClassnames } from '@/utils/parseClassnames';
 
 function WordListComponent({
@@ -34,7 +34,7 @@ function WordListComponent({
 }
 
 interface IFitResultsComponentProps {
-	check: IJobCheck;
+	check: IJobMatch;
 	/** Shows a person's name and what they do, from their email. */
 	describePerson: (email: string) => { name: string; headline: string };
 }

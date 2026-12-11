@@ -43,14 +43,9 @@ export interface IPersonFit {
 	advice: string[];
 }
 
-/** One job description checked against some people. Kept, so the answer can be read again. */
-export interface IJobCheck {
-	id: string;
+/** One job description checked against some people: best fit first. Shown once, not kept. */
+export interface IJobMatch {
 	jobTitle: string;
-	description: string;
-	createdAt: string;
-	createdByEmail: string;
-	/** Best fit first. */
 	results: IPersonFit[];
 }
 

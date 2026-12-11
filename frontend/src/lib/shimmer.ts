@@ -26,7 +26,6 @@ const exactPaths: Record<string, ShimmerVariant> = {
 	'/team/people': 'upskill-cards',
 	'/news': 'upskill-cards',
 	'/eoh': 'upskill-cards',
-	'/eoh/match': 'upskill-form',
 	'/knowledge': 'upskill-cards',
 	'/knowledge/new': 'upskill-form',
 	'/upskill': 'upskill',

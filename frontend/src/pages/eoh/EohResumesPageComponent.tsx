@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-import { EohHeaderComponent } from '@/components/eoh/EohHeaderComponent';
+import { MatchJobComponent } from '@/components/eoh/MatchJobComponent';
 import { ResumeFormComponent } from '@/components/eoh/ResumeFormComponent';
 import { ResumeViewComponent } from '@/components/eoh/ResumeViewComponent';
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
+import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
 import { type IResume } from '@/data/eoh';
 import { DefinedUserPermissions } from '@/data/permissions';
@@ -22,6 +23,8 @@ type OpenDialog =
 	| { kind: 'view'; email: string }
 	| { kind: 'edit'; email: string }
 	| { kind: 'add' }
+	/** Check resumes against a job: one person's, or anyone's the person chooses. */
+	| { kind: 'match'; email?: string }
 	| null;
 
 const wordCount = (text: string) => text.trim().split(/\s+/).length;
@@ -55,7 +58,7 @@ export function EohResumesPageComponent() {
 
 	return (
 		<>
-			<EohHeaderComponent
+			<PageHeaderComponent
 				title="EOH"
 				subtitle={
 					canManage
@@ -84,7 +87,21 @@ export function EohResumesPageComponent() {
 						onChange={setSearchTerm}
 					/>
 				)}
-			</EohHeaderComponent>
+				{(canManage ? resumes.length > 0 : myResume) && (
+					<ButtonComponent
+						size="compact"
+						onClick={() =>
+							setDialog(
+								canManage
+									? { kind: 'match' }
+									: { kind: 'match', email: currentUser.email },
+							)
+						}
+					>
+						Match job
+					</ButtonComponent>
+				)}
+			</PageHeaderComponent>
 
 			<ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				{people.map((person) => {
@@ -122,14 +139,24 @@ export function EohResumesPageComponent() {
 								)}
 								<div className="mt-auto flex flex-wrap gap-2">
 									{resume && (
-										<ButtonComponent
-											size="compact"
-											onClick={() =>
-												setDialog({ kind: 'view', email: person.email })
-											}
-										>
-											Read
-										</ButtonComponent>
+										<>
+											<ButtonComponent
+												size="compact"
+												onClick={() =>
+													setDialog({ kind: 'view', email: person.email })
+												}
+											>
+												Read
+											</ButtonComponent>
+											<ButtonComponent
+												size="compact"
+												onClick={() =>
+													setDialog({ kind: 'match', email: person.email })
+												}
+											>
+												Match job
+											</ButtonComponent>
+										</>
 									)}
 									<ButtonComponent
 										size="compact"
@@ -157,7 +184,7 @@ export function EohResumesPageComponent() {
 								? `Resume: ${nameOf(dialog.email)}`
 								: ''
 				}
-				isOpen={dialog !== null}
+				isOpen={dialog !== null && dialog.kind !== 'match'}
 				onClose={close}
 			>
 				{dialog?.kind === 'view' && dialogResume && (
@@ -198,6 +225,19 @@ export function EohResumesPageComponent() {
 					/>
 				)}
 				{dialog?.kind === 'add' && <ResumeFormComponent onDone={close} />}
+			</DialogLayoutComponent>
+			<DialogLayoutComponent
+				variant="drawer-end"
+				title="Match a job"
+				isOpen={dialog?.kind === 'match'}
+				onClose={close}
+			>
+				{dialog?.kind === 'match' && (
+					<MatchJobComponent
+						key={dialog.email ?? 'anyone'}
+						fixedEmails={dialog.email ? [dialog.email] : undefined}
+					/>
+				)}
 			</DialogLayoutComponent>
 		</>
 	);
