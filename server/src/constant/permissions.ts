@@ -5,7 +5,7 @@
 export const DefinedUserPermissions = {
 	ticket: { view: 'ticket:view', add: 'ticket:add' },
 	chat: { use: 'chat:use' },
-	eoh: { use: 'eoh:use' },
+	eoh: { use: 'eoh:use', manage: 'eoh:manage' },
 	knowledge: {
 		view: 'knowledge:view',
 		add: 'knowledge:add',

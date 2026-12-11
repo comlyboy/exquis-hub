@@ -1,3 +1,5 @@
+import { type IPersonFit, type IResume } from '@/data/eoh';
+
 export interface IMatchResult {
 	/** 0 to 100. */
 	score: number;
@@ -31,6 +33,8 @@ function wordsOf(text: string) {
 export function analyseMatch(
 	resume: string,
 	description: string,
+	/** Whose point of view the advice is written from: the resume's owner, or someone else reading it. */
+	perspective: 'own' | 'other' = 'own',
 ): IMatchResult {
 	const resumeStems = new Set(wordsOf(resume).map(stem));
 	const counts = new Map<string, { word: string; count: number }>();
@@ -60,22 +64,33 @@ export function analyseMatch(
 		.map(([, { word }]) => word);
 	const matched = matchedEntries.map(([, { word }]) => word);
 
+	const isOwn = perspective === 'own';
 	const advice: string[] = [];
-	if (missing.length)
+	if (missing.length) {
+		const topMissing = missing.slice(0, 3).join(', ');
 		advice.push(
-			`If you have real experience with ${missing.slice(0, 3).join(', ')}, say so in your resume.`,
+			isOwn
+				? `If you have real experience with ${topMissing}, say so in your resume.`
+				: `If they have real experience with ${topMissing}, it should be in the resume.`,
 		);
+	}
 	if (resume.trim().split(/\s+/).length < 150)
 		advice.push(
-			'Your resume is short. Add detail on what you did and the results.',
+			isOwn
+				? 'Your resume is short. Add detail on what you did and the results.'
+				: 'The resume is short. It would help to add detail on what they did and the results.',
 		);
 	if (score >= 75)
 		advice.push(
-			'This is a strong match. Tailor your summary to the role and apply.',
+			isOwn
+				? 'This is a strong match. Tailor your summary to the role and apply.'
+				: 'This is a strong match. Worth talking to them about the role.',
 		);
 	else if (score < 35)
 		advice.push(
-			"Few of the role's key words appear in your resume. Check this role is the right target.",
+			isOwn
+				? "Few of the role's key words appear in your resume. Check this role is the right target."
+				: "Few of the role's key words appear in the resume. This may not be the right role for them.",
 		);
 
 	return {
@@ -92,4 +107,31 @@ export function analyseMatch(
 		missing,
 		advice,
 	};
+}
+
+/** Checks each person's resume against the job, best fit first. People with no resume are left out. */
+export function rankPeople(
+	resumes: IResume[],
+	emails: string[],
+	description: string,
+	viewerEmail: string,
+): IPersonFit[] {
+	return emails
+		.map((email) => ({
+			email,
+			resume: resumes.find((item) => item.email === email),
+		}))
+		.filter(
+			(entry): entry is { email: string; resume: IResume } =>
+				entry.resume !== undefined,
+		)
+		.map(({ email, resume }) => ({
+			email,
+			...analyseMatch(
+				resume.text,
+				description,
+				email === viewerEmail ? 'own' : 'other',
+			),
+		}))
+		.sort((a, b) => b.score - a.score);
 }

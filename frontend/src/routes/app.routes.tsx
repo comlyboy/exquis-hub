@@ -11,6 +11,7 @@ import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { RegisterPageComponent } from '@/pages/auth/RegisterPageComponent';
 import { VerifyEmailPageComponent } from '@/pages/auth/VerifyEmailPageComponent';
 import { EohPageComponent } from '@/pages/eoh/EohPageComponent';
+import { EohResumesPageComponent } from '@/pages/eoh/EohResumesPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
 import { GuidelinePageComponent } from '@/pages/GuidelinePageComponent';
 import { AuditLogPageComponent } from '@/pages/help-desk/AuditLogPageComponent';
@@ -180,6 +181,11 @@ export const appRouter = createBrowserRouter([
 				path: 'eoh',
 				loader: requirePermissionLoader([eoh.use]),
 				Component: EohPageComponent,
+			},
+			{
+				path: 'eoh/resumes',
+				loader: requirePermissionLoader([eoh.use]),
+				Component: EohResumesPageComponent,
 			},
 			{
 				path: 'upskill',

@@ -71,6 +71,7 @@ export const defaultRoles: IRole[] = [
 			leave.viewAll,
 			leave.approve,
 			onboarding.view,
+			eoh.manage,
 			learning.assign,
 			user.view,
 			knowledge.add,

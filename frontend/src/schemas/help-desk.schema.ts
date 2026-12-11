@@ -56,12 +56,19 @@ export const discordSchema = z.object({
 });
 export type DiscordValues = z.infer<typeof discordSchema>;
 
-export const eohSchema = z.object({
+export const resumeSchema = z.object({
+	email: z.string().min(1, 'Choose whose resume this is'),
+	headline: z.string().trim().max(100, 'Keep it under 100 characters'),
+	text: z.string().trim().min(50, 'Paste the resume, at least a few lines'),
+});
+export type ResumeValues = z.infer<typeof resumeSchema>;
+
+export const jobCheckSchema = z.object({
 	jobTitle: z.string().trim().max(100, 'Keep it under 100 characters'),
-	resume: z.string().trim().min(50, 'Paste your resume, at least a few lines'),
 	description: z
 		.string()
 		.trim()
 		.min(50, 'Paste the job description, at least a few lines'),
+	emails: z.array(z.string()).min(1, 'Choose at least one person'),
 });
-export type EohValues = z.infer<typeof eohSchema>;
+export type JobCheckValues = z.infer<typeof jobCheckSchema>;

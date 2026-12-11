@@ -56,4 +56,5 @@ export const database = initIndexDatabase('exquis-hub', [
 	'preferences',
 	'auth',
 	'drafts',
+	'eoh',
 ]);
