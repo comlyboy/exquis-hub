@@ -2,6 +2,9 @@ import { useState } from 'react';
 
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
+import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
+import { AlertIcon } from '@/components/ui/icons';
 import { dummyNewStarters, type ILeaveRequest } from '@/data/hr';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useLeaveScope } from '@/hooks/useLeaveScope';
@@ -18,13 +21,13 @@ function rangeLabel(request: ILeaveRequest) {
 }
 
 /**
- * What the person has to act on or know about, at the top because it is what they came for. It shows nothing when
- * nothing needs them: approvals for whoever may decide, unfinished onboarding for HR, and an answer that went against
- * their own request.
+ * What the person has to act on or know about: a button in the page header with a count, which opens the list in a
+ * drawer on the right. It shows nothing when nothing needs them. The list holds approvals for whoever may decide,
+ * unfinished onboarding for HR, and an answer that went against their own request.
  */
 export function NeedsAttentionComponent() {
 	const currentUser = useCurrentUser();
-	const [isShowingAll, setIsShowingAll] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const decide = useLeaveStore((state) => state.decide);
 	const { allRequests, canDecide, users } = useLeaveScope();
 	const canViewOnboarding = useCanView([
@@ -155,29 +158,31 @@ export function NeedsAttentionComponent() {
 			</li>
 		)),
 	];
-	const shownRows = isShowingAll ? rows : rows.slice(0, 3);
 
 	return (
-		<section
-			aria-label="Needs your attention"
-			className="rounded-[20px] border border-rule bg-panel px-5 py-4"
-		>
-			<h2 className="flex items-center gap-2.5 text-lg font-light">
-				Needs your attention
-				<span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-on-accent">
+		<>
+			<span className="relative">
+				<IconButtonComponent
+					label={`Needs your attention, ${total} ${total === 1 ? 'item' : 'items'}`}
+					size="small"
+					icon={AlertIcon}
+					onClick={() => setIsOpen(true)}
+				/>
+				<span
+					aria-hidden="true"
+					className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-secondary px-1 text-[11px] leading-5 font-medium text-on-accent"
+				>
 					{total}
 				</span>
-			</h2>
-			<ul className="mt-1 divide-y divide-rule">{shownRows}</ul>
-			{rows.length > 3 && (
-				<button
-					type="button"
-					onClick={() => setIsShowingAll(!isShowingAll)}
-					className="mt-1 cursor-pointer text-sm font-medium text-link hover:underline"
-				>
-					{isShowingAll ? 'Show fewer' : `Show ${rows.length - 3} more`}
-				</button>
-			)}
-		</section>
+			</span>
+			<DialogLayoutComponent
+				variant="drawer-end"
+				title="Needs your attention"
+				isOpen={isOpen}
+				onClose={() => setIsOpen(false)}
+			>
+				<ul className="divide-y divide-rule">{rows}</ul>
+			</DialogLayoutComponent>
+		</>
 	);
 }

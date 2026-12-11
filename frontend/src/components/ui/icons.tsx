@@ -90,6 +90,9 @@ export const MailIcon = createIcon(
 	</>,
 );
 export const EditIcon = createIcon(<path d="M4 20h16M6 16l1-4 9-9 3 3-9 9z" />);
+export const AlertIcon = createIcon(
+	<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5v5.5M12 16.5v.01" />,
+);
 export const BellIcon = createIcon(
 	<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />,
 );

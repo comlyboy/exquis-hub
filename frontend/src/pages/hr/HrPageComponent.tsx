@@ -65,6 +65,7 @@ export function HrPageComponent() {
 				actionLabel={canAdd ? 'Request leave' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
+				<NeedsAttentionComponent />
 				{scope !== 'me' && (
 					<SearchBarComponent
 						label="Search people"
@@ -73,8 +74,6 @@ export function HrPageComponent() {
 					/>
 				)}
 			</PageHeaderComponent>
-
-			<NeedsAttentionComponent />
 
 			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
 				<LeaveCalendarComponent

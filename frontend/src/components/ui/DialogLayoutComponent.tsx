@@ -8,8 +8,8 @@ interface IDialogLayoutComponentProps {
 	isOpen: boolean;
 	onClose: () => void;
 	title: string;
-	/** `drawer` slides in from the left edge, for the phone menu. */
-	variant?: 'modal' | 'drawer';
+	/** `drawer` is a panel on the left edge, for the phone menu. `drawer-end` is a wider one on the right edge, for a list to work through. */
+	variant?: 'modal' | 'drawer' | 'drawer-end';
 	children: ReactNode;
 }
 
@@ -51,9 +51,11 @@ export function DialogLayoutComponent({
 				}
 			}}
 			className={parseClassnames('bg-panel text-ink backdrop:bg-overlay', {
-				'm-auto w-[min(30rem,calc(100vw-2rem))] rounded-[24px] border border-rule':
+				'm-auto w-[min(30rem,calc(100vw-2rem))] rounded-3xl border border-rule':
 					variant === 'modal',
 				'm-0 h-dvh max-h-dvh w-72 rounded-r-4xl': variant === 'drawer',
+				'm-0 mr-0 ml-auto h-dvh max-h-dvh w-[min(30rem,100vw)] rounded-l-[20px] border-l border-rule':
+					variant === 'drawer-end',
 			})}
 		>
 			{isOpen && (
