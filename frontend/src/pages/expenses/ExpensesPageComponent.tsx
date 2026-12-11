@@ -77,6 +77,7 @@ export function ExpensesPageComponent() {
 				)}
 			</PageHeaderComponent>
 			<FilterTabsComponent
+				size="compact"
 				label="Claim status"
 				value={tab}
 				onChange={setTab}
@@ -87,7 +88,7 @@ export function ExpensesPageComponent() {
 					).length,
 				}))}
 			/>
-			<div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
 				<ul className="flex flex-col gap-2.5">
 					{visible.map((claim) => (
 						<RecordRowComponent
@@ -110,11 +111,14 @@ export function ExpensesPageComponent() {
 					)}
 				</ul>
 				{open && (
-					<CardLayoutComponent variant="accent">
+					<CardLayoutComponent
+						variant="accent"
+						className="gap-3 rounded-[28px] p-5"
+					>
 						<div className="flex justify-between gap-3">
 							<div>
 								<span>{open.id}</span>
-								<h2 className="text-[32px] leading-[1.15] font-normal">
+								<h2 className="text-[24px] leading-[1.15] font-normal">
 									{open.purpose}
 								</h2>
 							</div>
@@ -145,14 +149,12 @@ export function ExpensesPageComponent() {
 									<span className="flex gap-2.5">
 										<IconButtonComponent
 											variant="onAccent"
-											size="large"
 											label="Reject claim"
 											icon={CloseIcon}
 											onClick={() => setStatus(open.id, 'Rejected')}
 										/>
 										<IconButtonComponent
 											variant="solid"
-											size="large"
 											label="Approve claim"
 											icon={CheckIcon}
 											onClick={() => setStatus(open.id, 'Approved')}
@@ -162,7 +164,6 @@ export function ExpensesPageComponent() {
 							{canPay && open.status === 'Approved' && (
 								<IconButtonComponent
 									variant="solid"
-									size="large"
 									label="Mark claim paid"
 									icon={CheckIcon}
 									onClick={() => setStatus(open.id, 'Paid')}
