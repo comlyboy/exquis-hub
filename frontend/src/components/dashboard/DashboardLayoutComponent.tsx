@@ -39,7 +39,7 @@ export function DashboardLayoutComponent() {
 			<aside
 				className={parseClassnames(
 					'hidden shrink-0 p-3 pr-0 lg:block',
-					isCollapsed ? 'w-[76px]' : 'w-46',
+					isCollapsed ? 'w-19' : 'w-46',
 				)}
 			>
 				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
@@ -112,7 +112,7 @@ export function DashboardLayoutComponent() {
 							aria-label="Exquis Hub home"
 							className="flex items-center"
 						>
-							<BrandWordmarkComponent />
+							<BrandWordmarkComponent className="text-[16px]" />
 						</Link>
 					</div>
 					<div className="flex items-center gap-2">
