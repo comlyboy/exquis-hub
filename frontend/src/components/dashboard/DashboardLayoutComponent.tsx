@@ -35,7 +35,7 @@ export function DashboardLayoutComponent() {
 			<aside className="hidden w-46 shrink-0 p-3 pr-0 lg:block">
 				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
 					<Link to="/" className="px-3 pt-1.5">
-						<BrandWordmarkComponent className="text-[19px]" />
+						<BrandWordmarkComponent isMono className="text-[19px]" />
 					</Link>
 					<div className="flex-1">
 						<SideNavigationComponent items={visibleNavigation} size="compact" />
@@ -66,7 +66,7 @@ export function DashboardLayoutComponent() {
 							onClick={() => setIsMenuOpen(true)}
 						/>
 						<Link to="/">
-							<BrandWordmarkComponent />
+							<BrandWordmarkComponent isMono />
 						</Link>
 					</div>
 					<div className="flex items-center gap-2">

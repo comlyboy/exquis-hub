@@ -29,7 +29,7 @@ export function AuthLayoutComponent({
 	return (
 		<div className="grid min-h-dvh gap-5 p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
 			<main className="flex flex-col lg:order-2 px-[clamp(4px,3vw,40px)] py-4">
-				<BrandWordmarkComponent />
+				<BrandWordmarkComponent className="text-[26px]" />
 				<div className="mx-auto my-auto w-full max-w-100 py-12">
 					<h1 className="text-[56px] leading-[1.05] font-extralight tracking-[-0.02em]">
 						{title}

@@ -1,15 +1,39 @@
+import { wordmarkLogo } from '@/data/brand';
 import { parseClassnames } from '@/utils/parseClassnames';
 
-/** The logo: "exquis" in the text colour, "hub" in a primary pill. Sized by its font size. */
-export function BrandWordmarkComponent({ className }: { className?: string }) {
+/**
+ * The logo: the "exquis" wordmark and "hub" in a primary pill. Sized by its font size. Coloured by default; with
+ * `isMono` the wordmark takes the text colour, for places that should stay black and white.
+ */
+export function BrandWordmarkComponent({
+	isMono = false,
+	className,
+}: {
+	isMono?: boolean;
+	className?: string;
+}) {
 	return (
 		<span
 			className={parseClassnames(
-				'inline-flex items-center gap-[0.2em] text-[22px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap',
+				'inline-flex items-center gap-[0.35em] text-[22px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap',
 				className,
 			)}
 		>
-			exquis{' '}
+			<svg
+				viewBox={wordmarkLogo.viewBox}
+				role="img"
+				aria-label="exquis"
+				className="h-[1.7em] w-auto"
+			>
+				{wordmarkLogo.layers.map((layer) => (
+					<path
+						key={layer.color}
+						d={layer.d}
+						transform={layer.transform}
+						fill={isMono ? 'currentColor' : layer.color}
+					/>
+				))}
+			</svg>
 			<span className="rounded-full bg-accent px-[0.5em] pt-[0.1em] pb-[0.18em] font-medium text-on-accent">
 				hub
 			</span>
