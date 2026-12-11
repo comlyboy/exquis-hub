@@ -8,16 +8,16 @@ name: Deploy Applications
 on:
   workflow_dispatch:
     inputs:
-      deploy_layer:
-        description: Publish lambda layer (API dependencies)
+      deploy_frontend:
+        description: Deploy frontend (S3 + CloudFront)
         type: boolean
         default: false
       deploy_api:
         description: Deploy API (AWS Lambda via CDK)
         type: boolean
         default: false
-      deploy_frontend:
-        description: Deploy frontend (S3 + CloudFront)
+      deploy_layer:
+        description: Publish lambda layer (API dependencies)
         type: boolean
         default: false
       environment:
