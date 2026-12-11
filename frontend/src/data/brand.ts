@@ -39,9 +39,9 @@ function roundedRectangle(
 
 const stroke = (width: number) => ({
 	fill: 'none',
-	'stroke-width': width,
-	'stroke-linecap': 'round',
-	'stroke-linejoin': 'round',
+	strokeWidth: width,
+	strokeLinecap: 'round',
+	strokeLinejoin: 'round',
 });
 
 /** The wordmark, letter by letter. */
@@ -88,7 +88,7 @@ export const wordmarkLogo: { viewBox: string; shapes: IBrandShape[] } = {
 			attributes: {
 				d: 'M86.8 13V30.5A10.75 11.2 0 0 0 108.3 30.5V13',
 				...stroke(5.6),
-				'stroke-linecap': 'butt',
+				strokeLinecap: 'butt',
 			},
 		},
 		{

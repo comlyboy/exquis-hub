@@ -9,6 +9,8 @@ interface ISideNavigationComponentProps {
 	onNavigate?: () => void;
 	/** `compact` for the sidebar, `comfortable` (bigger touch targets) for the phone drawer. */
 	size?: 'compact' | 'comfortable';
+	/** Icons only, with the name as a tooltip, for the narrow sidebar. */
+	isCollapsed?: boolean;
 }
 
 /** The modules as a vertical list with icons, used by the sidebar and by the phone drawer. */
@@ -16,6 +18,7 @@ export function SideNavigationComponent({
 	items,
 	onNavigate,
 	size = 'comfortable',
+	isCollapsed = false,
 }: ISideNavigationComponentProps) {
 	return (
 		<nav
@@ -31,11 +34,14 @@ export function SideNavigationComponent({
 					to={to}
 					end={to === '/'}
 					onClick={onNavigate}
+					title={isCollapsed ? label : undefined}
+					aria-label={isCollapsed ? label : undefined}
 					className={({ isActive }) =>
 						parseClassnames(
 							'flex items-center rounded-full whitespace-nowrap',
 							{
-								'gap-2.5 px-3 py-2': size === 'compact',
+								'gap-2.5 px-3 py-2': size === 'compact' && !isCollapsed,
+								'justify-center py-2.5': isCollapsed,
 								'gap-3 px-4 py-2.5': size === 'comfortable',
 								'bg-invert font-medium text-on-invert': isActive,
 								'hover:bg-rule/60': !isActive,
@@ -49,7 +55,7 @@ export function SideNavigationComponent({
 							'size-5': size === 'comfortable',
 						})}
 					/>
-					{label}
+					{!isCollapsed && label}
 				</NavLink>
 			))}
 		</nav>

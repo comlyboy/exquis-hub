@@ -4,14 +4,17 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { navigation } from '@/components/dashboard/navigation';
 import { NotificationsComponent } from '@/components/dashboard/NotificationsComponent';
 import { SideNavigationComponent } from '@/components/dashboard/SideNavigationComponent';
+import { BrandIconComponent } from '@/components/ui/BrandIconComponent';
 import { BrandWordmarkComponent } from '@/components/ui/BrandWordmarkComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { MenuIcon } from '@/components/ui/icons';
+import { MenuIcon, SidebarIcon } from '@/components/ui/icons';
 import { PageShimmerComponent } from '@/components/ui/PageShimmerComponent';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { shimmerFor } from '@/lib/shimmer';
 import { hasPermission, useSession } from '@/store/auth.store';
+import { useSidebarStore } from '@/store/sidebar.store';
+import { parseClassnames } from '@/utils/parseClassnames';
 
 /** A sidebar on wide screens (1024px and up), a top bar with a drawer menu on smaller ones. */
 export function DashboardLayoutComponent() {
@@ -19,6 +22,7 @@ export function DashboardLayoutComponent() {
 	const { pathname } = useLocation();
 	const isLoading = useSimulatedLoading(pathname);
 	const session = useSession();
+	const { isCollapsed, toggle } = useSidebarStore();
 	const visibleNavigation = navigation.filter((item) =>
 		hasPermission(session, item.requiredPermissions),
 	);
@@ -32,27 +36,65 @@ export function DashboardLayoutComponent() {
 				Skip to content
 			</a>
 
-			<aside className="hidden w-46 shrink-0 p-3 pr-0 lg:block">
+			<aside
+				className={parseClassnames(
+					'hidden shrink-0 p-3 pr-0 lg:block',
+					isCollapsed ? 'w-[76px]' : 'w-46',
+				)}
+			>
 				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
-					<Link to="/" className="px-3 pt-1.5">
-						<BrandWordmarkComponent isMono className="text-[19px]" />
-					</Link>
-					<div className="flex-1">
-						<SideNavigationComponent items={visibleNavigation} size="compact" />
+					<div
+						className={parseClassnames('flex items-center pt-1.5', {
+							'justify-center': isCollapsed,
+							'justify-between px-3': !isCollapsed,
+						})}
+					>
+						<Link to="/" aria-label="Exquis Hub home">
+							{isCollapsed ? (
+								<BrandIconComponent isMono className="size-9" />
+							) : (
+								<BrandWordmarkComponent isMono className="text-[19px]" />
+							)}
+						</Link>
 					</div>
+					<div className="flex-1">
+						<SideNavigationComponent
+							items={visibleNavigation}
+							size="compact"
+							isCollapsed={isCollapsed}
+						/>
+					</div>
+					<button
+						type="button"
+						onClick={toggle}
+						aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+						title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+						className={parseClassnames(
+							'flex cursor-pointer items-center rounded-full py-2 text-mute hover:bg-rule/60 hover:text-ink',
+							isCollapsed ? 'justify-center' : 'gap-2.5 px-3',
+						)}
+					>
+						<SidebarIcon className="size-4.5 shrink-0" />
+						{!isCollapsed && 'Collapse'}
+					</button>
 					<Link
 						to="/profile"
 						aria-label={`${session?.name ?? ''}, your profile`}
 						title="Your profile"
-						className="flex items-center gap-2.5 rounded-full border border-rule p-1.5 pr-3 hover:border-ink"
+						className={parseClassnames(
+							'flex items-center rounded-full border border-rule hover:border-ink',
+							isCollapsed ? 'justify-center p-1.5' : 'gap-2.5 p-1.5 pr-3',
+						)}
 					>
 						<span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-medium text-on-accent">
 							{session?.initials}
 						</span>
-						<span className="flex min-w-0 flex-col">
-							<span className="truncate text-sm">{session?.name}</span>
-							<span className="text-[11px] text-mute">Your profile</span>
-						</span>
+						{!isCollapsed && (
+							<span className="flex min-w-0 flex-col">
+								<span className="truncate text-sm">{session?.name}</span>
+								<span className="text-[11px] text-mute">Your profile</span>
+							</span>
+						)}
 					</Link>
 				</div>
 			</aside>

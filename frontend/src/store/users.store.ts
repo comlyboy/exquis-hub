@@ -32,7 +32,9 @@ export const useUsersStore = create<IUsersStore>((set) => ({
 			}));
 			useAlertStore
 				.getState()
-				.showSuccess(typeof message === 'string' ? message : 'Invitation sent!');
+				.showSuccess(
+					typeof message === 'string' ? message : 'Invitation sent!',
+				);
 			return true;
 		} catch (error) {
 			useAlertStore.getState().showError(error, 'Could not invite them.');
