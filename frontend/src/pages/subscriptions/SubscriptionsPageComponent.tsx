@@ -57,7 +57,6 @@ export function SubscriptionsPageComponent() {
 				/>
 			</AssetsHeaderComponent>
 			<FilterTabsComponent
-				size="compact"
 				label="Subscription category"
 				value={tab}
 				onChange={setTab}

@@ -83,7 +83,6 @@ export function ExpensesPageComponent() {
 				)}
 			</PageHeaderComponent>
 			<FilterTabsComponent
-				size="compact"
 				label="Claim status"
 				value={tab}
 				onChange={setTab}

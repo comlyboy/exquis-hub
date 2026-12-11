@@ -1,10 +1,9 @@
 import { type ReactNode } from 'react';
-import { NavLink } from 'react-router';
 
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
+import { SectionTabsComponent } from '@/components/ui/SectionTabsComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useCanView } from '@/store/auth.store';
-import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IHelpDeskHeaderComponentProps {
 	title: string;
@@ -42,26 +41,7 @@ export function HelpDeskHeaderComponent({
 	return (
 		<>
 			<PageHeaderComponent {...props}>{children}</PageHeaderComponent>
-			<nav aria-label="Help desk" className="flex flex-wrap gap-2">
-				{sections.map((section) => (
-					<NavLink
-						key={section.to}
-						to={section.to}
-						end
-						className={({ isActive }) =>
-							parseClassnames(
-								'flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-normal',
-								{
-									'border-invert bg-invert text-on-invert': isActive,
-									'border-rule hover:border-ink': !isActive,
-								},
-							)
-						}
-					>
-						{section.label}
-					</NavLink>
-				))}
-			</nav>
+			<SectionTabsComponent label="Help desk" sections={sections} />
 		</>
 	);
 }

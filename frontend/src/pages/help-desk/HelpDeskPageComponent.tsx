@@ -13,7 +13,7 @@ import { matchesSearch } from '@/lib/search';
 import { canSeeTicket } from '@/lib/tickets';
 import { useCanView, useCurrentUser } from '@/store/auth.store';
 import { useTicketsStore } from '@/store/tickets.store';
-import { parseClassnames } from '@/utils/parseClassnames';
+import { pillClassNames, pillRowClassNames } from '@/utils/pillClassNames';
 
 type Scope = 'All mine' | 'Assigned to me' | 'Created by me';
 type ViewMode = 'Board' | 'List';
@@ -55,7 +55,6 @@ export function HelpDeskPageComponent() {
 			/>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<FilterTabsComponent
-					size="compact"
 					label="Which tickets"
 					value={scope}
 					onChange={setScope}
@@ -72,21 +71,14 @@ export function HelpDeskPageComponent() {
 						value={search}
 						onChange={setSearch}
 					/>
-					<div role="group" aria-label="View" className="flex gap-2">
+					<div role="group" aria-label="View" className={pillRowClassNames}>
 						{(['Board', 'List'] as const).map((value) => (
 							<button
 								key={value}
 								type="button"
 								aria-pressed={viewMode === value}
 								onClick={() => setViewMode(value)}
-								className={parseClassnames(
-									'cursor-pointer rounded-full border px-4 py-2 text-sm font-normal',
-									{
-										'border-invert bg-invert text-on-invert':
-											viewMode === value,
-										'border-rule hover:border-ink': viewMode !== value,
-									},
-								)}
+								className={pillClassNames(viewMode === value)}
 							>
 								{value}
 							</button>

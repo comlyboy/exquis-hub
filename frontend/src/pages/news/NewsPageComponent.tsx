@@ -6,7 +6,7 @@ import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { dummyNews, newsCategories } from '@/data/news';
 import { formatDate } from '@/lib/format';
-import { parseClassnames } from '@/utils/parseClassnames';
+import { pillClassNames, pillRowClassNames } from '@/utils/pillClassNames';
 
 /** The company newsroom: announcements and updates, newest first, with the latest story featured. */
 export function NewsPageComponent() {
@@ -17,12 +17,6 @@ export function NewsPageComponent() {
 		.filter((story) => !category || story.category === category);
 	const [featured, ...rest] = stories;
 
-	const pill = (active: boolean) =>
-		parseClassnames('rounded-full border px-5 py-2.5 font-normal', {
-			'border-invert bg-invert text-on-invert': active,
-			'border-rule hover:border-ink': !active,
-		});
-
 	return (
 		<>
 			<PageHeaderComponent
@@ -30,11 +24,11 @@ export function NewsPageComponent() {
 				subtitle="Announcements and updates from across the company."
 			/>
 
-			<nav aria-label="News categories" className="flex flex-wrap gap-2.5">
+			<nav aria-label="News categories" className={pillRowClassNames}>
 				<Link
 					to="/news"
 					aria-current={!category ? 'page' : undefined}
-					className={pill(!category)}
+					className={pillClassNames(!category)}
 				>
 					All news
 				</Link>
@@ -43,7 +37,7 @@ export function NewsPageComponent() {
 						key={item}
 						to={`/news?category=${encodeURIComponent(item)}`}
 						aria-current={category === item ? 'page' : undefined}
-						className={pill(category === item)}
+						className={pillClassNames(category === item)}
 					>
 						{item}
 					</Link>

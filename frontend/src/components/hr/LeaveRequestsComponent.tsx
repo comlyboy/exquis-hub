@@ -46,7 +46,6 @@ export function LeaveRequestsComponent({
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<h2 className="text-xl font-light">{title}</h2>
 				<FilterTabsComponent
-					size="compact"
 					label="Leave status"
 					value={tab}
 					onChange={setTab}

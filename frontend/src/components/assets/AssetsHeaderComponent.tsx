@@ -1,9 +1,7 @@
-import { NavLink } from 'react-router';
-
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
+import { SectionTabsComponent } from '@/components/ui/SectionTabsComponent';
 import { DefinedUserPermissions } from '@/data/permissions';
 import { useCanView } from '@/store/auth.store';
-import { parseClassnames } from '@/utils/parseClassnames';
 
 interface IAssetsHeaderComponentProps {
 	title: string;
@@ -31,26 +29,7 @@ export function AssetsHeaderComponent(props: IAssetsHeaderComponentProps) {
 		<>
 			<PageHeaderComponent {...props} />
 			{sections.length > 1 && (
-				<nav aria-label="Assets" className="flex flex-wrap gap-2">
-					{sections.map((section) => (
-						<NavLink
-							key={section.to}
-							to={section.to}
-							end={section.to === '/assets'}
-							className={({ isActive }) =>
-								parseClassnames(
-									'rounded-full border px-4 py-2 text-sm font-normal',
-									{
-										'border-invert bg-invert text-on-invert': isActive,
-										'border-rule hover:border-ink': !isActive,
-									},
-								)
-							}
-						>
-							{section.label}
-						</NavLink>
-					))}
-				</nav>
+				<SectionTabsComponent label="Assets" sections={sections} />
 			)}
 		</>
 	);

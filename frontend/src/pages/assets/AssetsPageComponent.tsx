@@ -61,7 +61,6 @@ export function AssetsPageComponent() {
 				/>
 			</AssetsHeaderComponent>
 			<FilterTabsComponent
-				size="compact"
 				label="Asset status"
 				value={tab}
 				onChange={setTab}

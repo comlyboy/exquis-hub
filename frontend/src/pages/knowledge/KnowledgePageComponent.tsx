@@ -8,7 +8,7 @@ import { DefinedUserPermissions } from '@/data/permissions';
 import { canReadArticle, searchArticles } from '@/lib/knowledge';
 import { useCanView, useSession } from '@/store/auth.store';
 import { useKnowledgeStore } from '@/store/knowledge.store';
-import { parseClassnames } from '@/utils/parseClassnames';
+import { pillClassNames, pillRowClassNames } from '@/utils/pillClassNames';
 
 export function KnowledgePageComponent() {
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -61,21 +61,11 @@ export function KnowledgePageComponent() {
 				/>
 			</PageHeaderComponent>
 
-			<div
-				role="group"
-				aria-label="Categories"
-				className="flex flex-wrap gap-2.5"
-			>
+			<div role="group" aria-label="Categories" className={pillRowClassNames}>
 				<Link
 					to="/knowledge"
 					aria-current={!category ? 'page' : undefined}
-					className={parseClassnames(
-						'cursor-pointer rounded-full border px-5 py-2.5 font-normal',
-						{
-							'border-invert bg-invert text-on-invert': !category,
-							'border-rule hover:border-ink': !!category,
-						},
-					)}
+					className={pillClassNames(!category)}
 				>
 					All
 				</Link>
@@ -84,14 +74,7 @@ export function KnowledgePageComponent() {
 						key={item.name}
 						to={`/knowledge?category=${encodeURIComponent(item.name)}`}
 						aria-current={category === item.name ? 'page' : undefined}
-						className={parseClassnames(
-							'cursor-pointer rounded-full border px-5 py-2.5 font-normal',
-							{
-								'border-invert bg-invert text-on-invert':
-									category === item.name,
-								'border-rule hover:border-ink': category !== item.name,
-							},
-						)}
+						className={pillClassNames(category === item.name)}
 					>
 						{item.name}
 					</Link>
