@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router';
 
 import { type INavigationItem } from '@/components/dashboard/navigation';
+import { brandColors, brandColorsOnBackground } from '@/data/brand';
 import { parseClassnames } from '@/utils/parseClassnames';
 
 interface ISideNavigationComponentProps {
@@ -28,11 +29,19 @@ export function SideNavigationComponent({
 				'gap-1': size === 'comfortable',
 			})}
 		>
-			{items.map(({ label, to, icon: Icon }) => (
+			{items.map(({ label, to, icon: Icon, color }) => (
 				<NavLink
 					key={to}
 					to={to}
 					end={to === '/'}
+					style={({ isActive }) =>
+						isActive
+							? {
+									backgroundColor: brandColors[color],
+									color: brandColorsOnBackground[color],
+								}
+							: undefined
+					}
 					onClick={onNavigate}
 					title={isCollapsed ? label : undefined}
 					aria-label={isCollapsed ? label : undefined}
@@ -43,19 +52,28 @@ export function SideNavigationComponent({
 								'gap-2.5 px-3 py-2': size === 'compact' && !isCollapsed,
 								'justify-center py-2.5': isCollapsed,
 								'gap-3 px-4 py-2.5': size === 'comfortable',
-								'bg-invert font-medium text-on-invert': isActive,
+								'font-medium': isActive,
 								'hover:bg-rule/60': !isActive,
 							},
 						)
 					}
 				>
-					<Icon
-						className={parseClassnames('shrink-0', {
-							'size-4.5': size === 'compact',
-							'size-5': size === 'comfortable',
-						})}
-					/>
-					{!isCollapsed && label}
+					{({ isActive }) => (
+						<>
+							<span
+								className="flex shrink-0"
+								style={isActive ? undefined : { color: brandColors[color] }}
+							>
+								<Icon
+									className={parseClassnames('shrink-0', {
+										'size-4.5': size === 'compact',
+										'size-5': size === 'comfortable',
+									})}
+								/>
+							</span>
+							{!isCollapsed && label}
+						</>
+					)}
 				</NavLink>
 			))}
 		</nav>

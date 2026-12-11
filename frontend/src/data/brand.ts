@@ -12,6 +12,17 @@ export const brandColors = {
 	purple: '#595acd',
 } as const;
 
+/** Text and icon colour that stays readable when a brand colour is used as a background. */
+export const brandColorsOnBackground: Record<keyof typeof brandColors, string> =
+	{
+		cyan: '#1a1a1a',
+		orange: '#1a1a1a',
+		pink: '#1a1a1a',
+		teal: '#1a1a1a',
+		blue: '#ffffff',
+		purple: '#ffffff',
+	};
+
 export interface IBrandShape {
 	tag: 'path' | 'rect' | 'ellipse' | 'circle';
 	attributes: Record<string, string | number>;
