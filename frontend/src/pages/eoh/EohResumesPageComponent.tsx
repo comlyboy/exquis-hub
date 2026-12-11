@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 import { MatchJobComponent } from '@/components/eoh/MatchJobComponent';
-import { ResumeFormComponent } from '@/components/eoh/ResumeFormComponent';
 import { ResumeViewComponent } from '@/components/eoh/ResumeViewComponent';
 import { AvatarComponent } from '@/components/ui/AvatarComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
@@ -21,8 +21,6 @@ import { useUsersStore } from '@/store/users.store';
 
 type OpenDialog =
 	| { kind: 'view'; email: string }
-	| { kind: 'edit'; email: string }
-	| { kind: 'add' }
 	/** Check resumes against a job: one person's, or anyone's the person chooses. */
 	| { kind: 'match'; email?: string }
 	| null;
@@ -52,9 +50,7 @@ export function EohResumesPageComponent() {
 	const nameOf = (email: string) =>
 		users.find((user) => user.email === email)?.name ?? email;
 	const dialogResume =
-		dialog && (dialog.kind === 'view' || dialog.kind === 'edit')
-			? resumeOf(dialog.email)
-			: undefined;
+		dialog?.kind === 'view' ? resumeOf(dialog.email) : undefined;
 	const close = () => setDialog(null);
 	const myResume = resumeOf(currentUser.email);
 
@@ -74,12 +70,10 @@ export function EohResumesPageComponent() {
 							? 'Edit my resume'
 							: 'Add my resume'
 				}
-				onAction={() =>
-					setDialog(
-						canManage
-							? { kind: 'add' }
-							: { kind: 'edit', email: currentUser.email },
-					)
+				actionTo={
+					canManage
+						? '/eoh/new'
+						: `/eoh/${encodeURIComponent(currentUser.email)}/edit`
 				}
 			>
 				{canManage && (
@@ -160,14 +154,12 @@ export function EohResumesPageComponent() {
 											</ButtonComponent>
 										</>
 									)}
-									<ButtonComponent
+									<ButtonLinkComponent
 										size="compact"
-										onClick={() =>
-											setDialog({ kind: 'edit', email: person.email })
-										}
+										to={`/eoh/${encodeURIComponent(person.email)}/edit`}
 									>
 										{resume ? 'Edit' : 'Add resume'}
-									</ButtonComponent>
+									</ButtonLinkComponent>
 								</div>
 							</CardLayoutComponent>
 						</li>
@@ -177,16 +169,8 @@ export function EohResumesPageComponent() {
 			</ul>
 
 			<DialogLayoutComponent
-				title={
-					dialog?.kind === 'view' && dialogResume
-						? nameOf(dialogResume.email)
-						: dialog?.kind === 'add'
-							? 'Add a resume'
-							: dialog?.kind === 'edit'
-								? `Resume: ${nameOf(dialog.email)}`
-								: ''
-				}
-				isOpen={dialog !== null && dialog.kind !== 'match'}
+				title={dialogResume ? nameOf(dialogResume.email) : ''}
+				isOpen={dialog?.kind === 'view'}
 				onClose={close}
 			>
 				{dialog?.kind === 'view' && dialogResume && (
@@ -195,14 +179,12 @@ export function EohResumesPageComponent() {
 							<ResumeViewComponent resume={dialogResume} />
 						</div>
 						<div className="flex flex-wrap gap-2">
-							<ButtonComponent
+							<ButtonLinkComponent
 								size="compact"
-								onClick={() =>
-									setDialog({ kind: 'edit', email: dialogResume.email })
-								}
+								to={`/eoh/${encodeURIComponent(dialogResume.email)}/edit`}
 							>
 								Edit
-							</ButtonComponent>
+							</ButtonLinkComponent>
 							{(canManage || dialogResume.email === currentUser.email) && (
 								<ButtonComponent
 									size="compact"
@@ -218,15 +200,6 @@ export function EohResumesPageComponent() {
 						</div>
 					</div>
 				)}
-				{dialog?.kind === 'edit' && (
-					<ResumeFormComponent
-						key={dialog.email}
-						resume={dialogResume}
-						fixedEmail={dialog.email}
-						onDone={close}
-					/>
-				)}
-				{dialog?.kind === 'add' && <ResumeFormComponent onDone={close} />}
 			</DialogLayoutComponent>
 			<DialogLayoutComponent
 				variant="drawer-end"

@@ -10,6 +10,7 @@ import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComp
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { RegisterPageComponent } from '@/pages/auth/RegisterPageComponent';
 import { VerifyEmailPageComponent } from '@/pages/auth/VerifyEmailPageComponent';
+import { EohResumeEditPageComponent } from '@/pages/eoh/EohResumeEditPageComponent';
 import { EohResumesPageComponent } from '@/pages/eoh/EohResumesPageComponent';
 import { ExpensesPageComponent } from '@/pages/expenses/ExpensesPageComponent';
 import { GuidelinePageComponent } from '@/pages/GuidelinePageComponent';
@@ -49,6 +50,7 @@ import {
 	requireAuthLoader,
 	requireNoBusinessLoader,
 	requirePermissionLoader,
+	requireResumeAccessLoader,
 } from '@/routes/route-guards';
 
 const {
@@ -180,6 +182,16 @@ export const appRouter = createBrowserRouter([
 				path: 'eoh',
 				loader: requirePermissionLoader([eoh.use]),
 				Component: EohResumesPageComponent,
+			},
+			{
+				path: 'eoh/new',
+				loader: requirePermissionLoader([eoh.manage]),
+				Component: EohResumeEditPageComponent,
+			},
+			{
+				path: 'eoh/:email/edit',
+				loader: requireResumeAccessLoader,
+				Component: EohResumeEditPageComponent,
 			},
 			// The resumes used to be at /eoh/resumes. Old links still land.
 			{ path: 'eoh/resumes', loader: () => redirect('/eoh') },

@@ -57,5 +57,6 @@ export function shimmerFor(pathname: string): ShimmerVariant {
 	if (pathname.startsWith('/help-desk/tickets/')) return 'profile';
 	if (pathname.startsWith('/assets/subscriptions/')) return 'profile';
 	if (pathname.startsWith('/users/roles/')) return 'role-detail';
+	if (pathname.startsWith('/eoh/')) return 'upskill-form';
 	return 'none';
 }

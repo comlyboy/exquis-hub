@@ -1,6 +1,9 @@
 import { redirect } from 'react-router';
 
-import { type UserPermission } from '@/data/permissions';
+import {
+	DefinedUserPermissions,
+	type UserPermission,
+} from '@/data/permissions';
 import {
 	getSession,
 	hasPermission,
@@ -47,4 +50,19 @@ export function requirePermissionLoader(requiredPermissions: UserPermission[]) {
 		if (!session.hasBusiness) return redirect('/create-business');
 		return hasPermission(session, requiredPermissions) ? null : redirect('/');
 	};
+}
+
+/** A resume may be changed by whoever manages resumes, and by its owner. Anyone else goes back to the list. */
+export async function requireResumeAccessLoader({
+	params,
+}: {
+	params: { email?: string };
+}) {
+	const session = await restoredSession();
+	if (!session) return redirect('/login');
+	if (!session.hasBusiness) return redirect('/create-business');
+	const isOwner = params.email === session.email;
+	return isOwner || hasPermission(session, [DefinedUserPermissions.eoh.manage])
+		? null
+		: redirect('/eoh');
 }
