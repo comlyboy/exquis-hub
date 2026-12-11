@@ -1,5 +1,17 @@
-import { wordmarkLogo } from '@/data/brand';
+import { brandColors, wordmarkLogo, type IBrandShape } from '@/data/brand';
 import { parseClassnames } from '@/utils/parseClassnames';
+
+function WordmarkShapeComponent({
+	shape,
+	isMono,
+}: {
+	shape: IBrandShape;
+	isMono: boolean;
+}) {
+	const Tag = shape.tag;
+	const colour = isMono ? 'currentColor' : brandColors[shape.color];
+	return <Tag {...shape.attributes} {...{ [shape.paint]: colour }} />;
+}
 
 /**
  * The logo: the "exquis" wordmark and "hub" in a primary pill. Sized by its font size. Coloured by default; with
@@ -25,13 +37,8 @@ export function BrandWordmarkComponent({
 				aria-label="exquis"
 				className="h-[1.7em] w-auto"
 			>
-				{wordmarkLogo.layers.map((layer) => (
-					<path
-						key={layer.color}
-						d={layer.d}
-						transform={layer.transform}
-						fill={isMono ? 'currentColor' : layer.color}
-					/>
+				{wordmarkLogo.shapes.map((shape, index) => (
+					<WordmarkShapeComponent key={index} shape={shape} isMono={isMono} />
 				))}
 			</svg>
 			<span className="rounded-full bg-accent px-[0.5em] pt-[0.1em] pb-[0.18em] font-medium text-on-accent">

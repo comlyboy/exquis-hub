@@ -1,4 +1,4 @@
-import { iconLogo, iconTile } from '@/data/brand';
+import { brandColors, iconLogo } from '@/data/brand';
 
 /**
  * The Exquis icon. Coloured by default, on its own white tile so it reads on any surface. With `isMono` it is one
@@ -18,24 +18,60 @@ export function BrandIconComponent({
 			aria-label="Exquis"
 			className={className ?? 'size-8'}
 		>
-			{!isMono && (
-				<rect
-					x={iconTile.x}
-					y={iconTile.y}
-					width={iconTile.width}
-					height={iconTile.height}
-					rx={iconTile.radius}
-					fill="#fff"
-				/>
+			{isMono ? (
+				<>
+					<path
+						d={iconLogo.frameOutline}
+						fillRule="evenodd"
+						fill="currentColor"
+					/>
+					<path
+						d={iconLogo.letterPath}
+						fill="none"
+						stroke="currentColor"
+						strokeWidth={iconLogo.letterWidth}
+						strokeLinecap="round"
+					/>
+				</>
+			) : (
+				<>
+					<defs>
+						{Object.entries(iconLogo.clips).map(([id, points]) => (
+							<clipPath key={id} id={`exquis-${id}`}>
+								<polygon points={points} />
+							</clipPath>
+						))}
+					</defs>
+					<rect
+						x={iconLogo.tile.x}
+						y={iconLogo.tile.y}
+						width={iconLogo.tile.width}
+						height={iconLogo.tile.height}
+						rx={iconLogo.tile.radius}
+						fill="#fff"
+					/>
+					{iconLogo.frameParts.map((part) => (
+						<path
+							key={part.clip}
+							d={iconLogo.frameOutline}
+							fillRule="evenodd"
+							fill={brandColors[part.color]}
+							clipPath={`url(#exquis-${part.clip})`}
+						/>
+					))}
+					{iconLogo.letterParts.map((part) => (
+						<path
+							key={part.clip}
+							d={iconLogo.letterPath}
+							fill="none"
+							stroke={brandColors[part.color]}
+							strokeWidth={iconLogo.letterWidth}
+							strokeLinecap="round"
+							clipPath={`url(#exquis-${part.clip})`}
+						/>
+					))}
+				</>
 			)}
-			{iconLogo.layers.map((layer) => (
-				<path
-					key={layer.color}
-					d={layer.d}
-					transform={layer.transform}
-					fill={isMono ? 'currentColor' : layer.color}
-				/>
-			))}
 		</svg>
 	);
 }
