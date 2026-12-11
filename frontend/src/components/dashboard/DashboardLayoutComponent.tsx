@@ -100,18 +100,22 @@ export function DashboardLayoutComponent() {
 			</aside>
 
 			<div className="min-w-0 flex-1">
-				<header className="mx-4 mt-4 mb-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-4xl border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
-					<div className="flex">
+				<header className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-4xl border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
+					<div className="flex items-center gap-3">
 						<IconButtonComponent
 							label="Open menu"
 							icon={MenuIcon}
 							onClick={() => setIsMenuOpen(true)}
 						/>
+						<Link
+							to="/"
+							aria-label="Exquis Hub home"
+							className="flex items-center"
+						>
+							<BrandWordmarkComponent />
+						</Link>
 					</div>
-					<Link to="/" aria-label="Exquis Hub home">
-						<BrandWordmarkComponent />
-					</Link>
-					<div className="flex items-center justify-end gap-2">
+					<div className="flex items-center gap-2">
 						<span className="hidden sm:block">
 							<NotificationsComponent />
 						</span>

@@ -35,7 +35,7 @@ export function BrandWordmarkComponent({
 				viewBox={wordmarkLogo.viewBox}
 				role="img"
 				aria-label="exquis"
-				className="h-[1.7em] w-auto"
+				className="h-[1.7em] w-auto translate-y-[0.07em]"
 			>
 				{wordmarkLogo.shapes.map((shape, index) => (
 					<WordmarkShapeComponent key={index} shape={shape} isMono={isMono} />

@@ -21,7 +21,8 @@ export function LoadingScreenComponent() {
 			</aside>
 			<div className="min-w-0 flex-1">
 				<div className="mx-4 mt-4 mb-5 flex items-center justify-between gap-3 rounded-[32px] border border-rule bg-panel px-3 py-2.5 sm:mx-10 sm:px-5 lg:hidden">
-					<div className="lg:hidden">
+					<div className="flex items-center gap-3">
+						<ShimmerComponent className="size-12" />
 						<BrandWordmarkComponent />
 					</div>
 					<ShimmerComponent className="size-12" />
