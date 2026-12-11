@@ -5,6 +5,8 @@ interface IFilterTabsComponentProps<TValue extends string> {
 	tabs: { value: TValue; count: number }[];
 	value: TValue;
 	onChange: (value: TValue) => void;
+	/** `compact` for pages whose cards are compact too. */
+	size?: 'default' | 'compact';
 }
 
 export function FilterTabsComponent<TValue extends string>({
@@ -12,9 +14,17 @@ export function FilterTabsComponent<TValue extends string>({
 	tabs,
 	value,
 	onChange,
+	size = 'default',
 }: IFilterTabsComponentProps<TValue>) {
 	return (
-		<div role="group" aria-label={label} className="flex flex-wrap gap-2.5">
+		<div
+			role="group"
+			aria-label={label}
+			className={parseClassnames(
+				'flex flex-wrap',
+				size === 'compact' ? 'gap-2' : 'gap-2.5',
+			)}
+		>
 			{tabs.map((tab) => {
 				const isSelected = tab.value === value;
 				return (
@@ -24,8 +34,10 @@ export function FilterTabsComponent<TValue extends string>({
 						aria-pressed={isSelected}
 						onClick={() => onChange(tab.value)}
 						className={parseClassnames(
-							'flex cursor-pointer items-center gap-3 rounded-full border px-6 py-3.5 font-normal',
+							'flex cursor-pointer items-center rounded-full border font-normal',
 							{
+								'gap-3 px-6 py-3.5': size === 'default',
+								'gap-2 px-4 py-2 text-sm': size === 'compact',
 								'border-invert bg-invert text-on-invert': isSelected,
 								'border-rule hover:border-ink': !isSelected,
 							},

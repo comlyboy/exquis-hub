@@ -61,6 +61,7 @@ export function AssetsPageComponent() {
 				/>
 			</AssetsHeaderComponent>
 			<FilterTabsComponent
+				size="compact"
 				label="Asset status"
 				value={tab}
 				onChange={setTab}
@@ -89,7 +90,10 @@ export function AssetsPageComponent() {
 								<span className="text-lg">{asset.holder ?? 'Nobody'}</span>
 							</span>
 							{canReturn && asset.status === 'Assigned' && (
-								<ButtonComponent onClick={() => returnAsset(asset.tag)}>
+								<ButtonComponent
+									className="px-4 py-2 text-sm"
+									onClick={() => returnAsset(asset.tag)}
+								>
 									Return
 								</ButtonComponent>
 							)}
