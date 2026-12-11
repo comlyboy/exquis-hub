@@ -106,4 +106,4 @@ who is deactivated is turned away on their next request, not when their token en
 (`src/constant/roles.ts`, seeded into the table) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
 The permission list in `src/constant/permissions.ts` is the one the frontend imports.
 
-On a developer machine codes are printed in the server log instead of emailed. Once deployed, mail goes out through SES from `mailSender` in `src/constant/index.ts`, whose domain must be a verified SES identity.
+Email is switched off for now (`isMailEnabled` in `src/constant/index.ts`), so nothing calls SES: on a developer machine the code is printed in the server log, and a deployed stage cannot deliver codes yet. To turn it on, set `isMailEnabled` to true once `mailSender` has a verified SES identity (and SES is out of sandbox).

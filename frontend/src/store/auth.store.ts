@@ -1,20 +1,27 @@
 import { create } from 'zustand';
 
 import {
+	DefinedUserPermissionsArray,
+	type UserPermission,
+} from '@/data/permissions';
+import {
 	ApiError,
 	listenToSession,
 	loadSavedTokens,
 	refreshTokens,
+	sendHttpRequest,
 	setTokens,
 	type IApiUser,
-} from '@/api/api-client';
-import { authApi, type ISignInAnswer } from '@/api/auth.api';
-import {
-	DefinedUserPermissionsArray,
-	type UserPermission,
-} from '@/data/permissions';
+} from '@/lib/http';
 import { useAlertStore } from '@/store/alert.store';
 import { applyThemeForUser } from '@/store/theme.store';
+
+/** What sign in and verifying an email answer with. */
+interface ISignInAnswer {
+	token: string;
+	refreshToken: string;
+	user: IApiUser;
+}
 
 interface IAuthStore {
 	/** True while someone is signed in. Set from the server's answer, never assumed. */
@@ -70,7 +77,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		session: null,
 		signIn: async (email, password) => {
 			try {
-				const { data } = await authApi.signIn(email, password);
+				const { data } = await sendHttpRequest<ISignInAnswer>({
+					url: '/auth/login',
+					method: 'POST',
+					data: { email, password },
+					isPublic: true,
+				});
 				await startSession(data!);
 				return 'signedIn';
 			} catch (error) {
@@ -87,7 +99,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		register: async (values) => {
 			try {
-				await authApi.register(values);
+				await sendHttpRequest({
+					url: '/auth/register',
+					method: 'POST',
+					data: values,
+					isPublic: true,
+				});
 				return true;
 			} catch (error) {
 				useAlertStore
@@ -98,7 +115,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		verifyEmail: async (email, verificationCode) => {
 			try {
-				const { data } = await authApi.verifyEmail(email, verificationCode);
+				const { data } = await sendHttpRequest<ISignInAnswer>({
+					url: '/auth/verify-email',
+					method: 'POST',
+					data: { email, verificationCode },
+					isPublic: true,
+				});
 				await startSession(data!);
 				return true;
 			} catch (error) {
@@ -108,7 +130,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		resendVerification: async (email) => {
 			try {
-				await authApi.resendVerification(email);
+				await sendHttpRequest({
+					url: '/auth/resend-verification',
+					method: 'POST',
+					data: { email },
+					isPublic: true,
+				});
 				useAlertStore.getState().showSuccess('A new code is on its way');
 				return true;
 			} catch (error) {
@@ -118,7 +145,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		requestPasswordReset: async (email) => {
 			try {
-				await authApi.forgotPassword(email);
+				await sendHttpRequest({
+					url: '/auth/forgot-password',
+					method: 'POST',
+					data: { email },
+					isPublic: true,
+				});
 				return true;
 			} catch (error) {
 				useAlertStore.getState().showError(error, 'Could not send a code.');
@@ -127,7 +159,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		resetPassword: async (values) => {
 			try {
-				await authApi.resetPassword(values);
+				await sendHttpRequest({
+					url: '/auth/reset-password',
+					method: 'POST',
+					data: values,
+					isPublic: true,
+				});
 				useAlertStore
 					.getState()
 					.showSuccess('Password set. Sign in with it now.');
@@ -141,10 +178,14 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		changePassword: async (currentPassword, newPassword) => {
 			try {
-				const { data } = await authApi.changePassword(
-					currentPassword,
-					newPassword,
-				);
+				const { data } = await sendHttpRequest<{
+					token: string;
+					refreshToken: string;
+				}>({
+					url: '/auth/password',
+					method: 'PATCH',
+					data: { currentPassword, newPassword },
+				});
 				await setTokens({
 					token: data!.token,
 					refreshToken: data!.refreshToken,
@@ -162,7 +203,11 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		createBusiness: async (name) => {
 			try {
-				const { data } = await authApi.createBusiness(name);
+				const { data } = await sendHttpRequest<{ user: IApiUser }>({
+					url: '/businesses',
+					method: 'POST',
+					data: { name },
+				});
 				set({ session: buildSession(data!.user) });
 				return true;
 			} catch (error) {
@@ -179,9 +224,12 @@ export const useAuthStore = create<IAuthStore>((set) => {
 			set({ isAuthenticated: false, session: null });
 			await setTokens(null);
 			if (savedTokens) {
-				void authApi
-					.signOut(savedTokens.refreshToken)
-					.catch((error) => console.warn('Sign out not recorded', error));
+				void sendHttpRequest({
+					url: '/auth/logout',
+					method: 'POST',
+					data: { refreshToken: savedTokens.refreshToken },
+					isPublic: true,
+				}).catch((error) => console.warn('Sign out not recorded', error));
 			}
 		},
 		setSessionFromUser: (user) => {

@@ -64,9 +64,12 @@ export class RolesDaoService {
 				)
 			).map((role) => role.id),
 		);
-		for (const role of defaultRoles) {
-			if (!existing.has(role.id)) await this.create(businessId, role);
-		}
+		// In parallel: each write is a round trip to DynamoDB, and doing the eight one after another took seconds.
+		await Promise.all(
+			defaultRoles
+				.filter((role) => !existing.has(role.id))
+				.map((role) => this.create(businessId, role)),
+		);
 	}
 
 	/** Patches the given fields of one role. */

@@ -1,7 +1,7 @@
 import { Global, Injectable } from '@nestjs/common';
 
 import { isDeployed } from '../../configuration/index.js';
-import { mailSender } from '../../constant/index.js';
+import { isMailEnabled, mailSender } from '../../constant/index.js';
 import { type IUser } from '../../core/users/entities/user.interface.js';
 import { initCustomLogger } from '../../utils/logger.js';
 import { initSesClientWrapper } from '../../utils/ses.js';
@@ -10,14 +10,14 @@ const escapeHtml = (text: string) =>
 	text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /**
- * App email through SES, once deployed. On a developer machine nothing is sent: the code is printed in the server
- * log instead, so no AWS mail setup is needed to work locally.
+ * App email through SES, once `isMailEnabled` is on. While it is off nothing is sent: a developer machine prints the
+ * code in the server log, and a deployed stage logs that mail was not sent, without the code.
  */
 @Global()
 @Injectable()
 export class MailService {
 	private readonly logger = initCustomLogger(MailService.name);
-	private readonly sesInstance = isDeployed
+	private readonly sesInstance = isMailEnabled
 		? initSesClientWrapper({ sourceEmail: mailSender })
 		: null;
 
@@ -65,9 +65,13 @@ export class MailService {
 		lead: string;
 	}) {
 		if (!this.sesInstance) {
-			this.logger.log(
-				`[mail not sent, local] ${subject} for ${user.email}: code ${code}`,
-			);
+			if (isDeployed) {
+				this.logger.error(`Mail is switched off: "${subject}" not sent.`);
+			} else {
+				this.logger.log(
+					`[mail not sent, local] ${subject} for ${user.email}: code ${code}`,
+				);
+			}
 			return;
 		}
 		const html = `<div style="font-family:sans-serif;max-width:480px;margin:auto"><h2>${escapeHtml(heading)}</h2><p>Hi ${escapeHtml(user.name.split(' ')[0] ?? user.name)},</p><p>${escapeHtml(lead)}</p><p style="font-size:32px;letter-spacing:6px;font-weight:600">${escapeHtml(code)}</p><p style="color:#666">If you did not expect this, ignore this email.</p></div>`;

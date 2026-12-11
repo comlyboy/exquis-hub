@@ -132,29 +132,34 @@ function refreshTokens() {
 }
 
 /**
- * Calls the server. A protected call that gets 401 is retried once after a refresh, so an expired access
- * token (15 minutes) is invisible to the person using the app.
+ * Calls the server: `sendHttpRequest({ url: '/auth/login', method: 'POST', data: { ... }, isPublic: true })`. A
+ * protected call that gets 401 is retried once after a refresh, so an expired access token (15 minutes) is
+ * invisible to the person using the app. Resolves with the server's envelope, so the payload is `.data`.
  */
-export async function apiRequest<TData = undefined>(
-	path: string,
-	{
-		method = 'GET',
-		body,
-		isPublic = false,
-	}: { method?: string; body?: unknown; isPublic?: boolean } = {},
-): Promise<IApiEnvelope<TData>> {
+export async function sendHttpRequest<TData = undefined>({
+	url,
+	method = 'GET',
+	data,
+	isPublic = false,
+}: {
+	url: string;
+	method?: string;
+	data?: unknown;
+	/** True for calls made before sign in, which carry no access token. */
+	isPublic?: boolean;
+}): Promise<IApiEnvelope<TData>> {
 	try {
 		return await send<TData>(
-			path,
+			url,
 			method,
-			body,
+			data,
 			isPublic ? null : (tokens?.token ?? null),
 		);
 	} catch (error) {
 		const isExpiredToken =
 			!isPublic && error instanceof ApiError && error.statusCode === 401;
 		if (!isExpiredToken || !(await refreshTokens())) throw error;
-		return send<TData>(path, method, body, tokens?.token ?? null);
+		return send<TData>(url, method, data, tokens?.token ?? null);
 	}
 }
 

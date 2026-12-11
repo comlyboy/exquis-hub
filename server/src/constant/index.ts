@@ -34,6 +34,13 @@ export enum DatabaseGsiNameEnum {
 	GET_USER_BY_EMAIL_GSI = 'userByEmail_gsi',
 }
 
+/**
+ * Whether app email is sent. Off for now: nothing calls SES, so no SES setup is needed yet. Locally the code is
+ * printed in the server log instead; once deployed it is not printed anywhere. Turn it on when the sender below is
+ * a verified SES identity.
+ */
+export const isMailEnabled = false;
+
 /** Who app email comes from. Its domain must be a verified SES identity. */
 export const mailSender = 'Exquis Hub <noreply@mail.exquisappfactory.com>';
 
