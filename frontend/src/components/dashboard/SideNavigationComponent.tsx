@@ -66,8 +66,8 @@ export function SideNavigationComponent({
 							>
 								<Icon
 									className={parseClassnames('shrink-0', {
-										'size-4.5': size === 'compact',
-										'size-5': size === 'comfortable',
+										'size-5.5': size === 'compact',
+										'size-6': size === 'comfortable',
 									})}
 								/>
 							</span>

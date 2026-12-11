@@ -62,7 +62,7 @@ export function HelpSearchComponent({
 		<CardLayoutComponent className="gap-4">
 			<h2 className="text-2xl font-light">How can we help?</h2>
 			<label className="flex items-center gap-3 rounded-full border border-rule bg-paper px-5 py-3.5 focus-within:border-ink">
-				<SearchIcon className="size-5 shrink-0 text-mute" />
+				<SearchIcon className="size-5.5 shrink-0 text-mute" />
 				<input
 					type="search"
 					aria-label="Search for help"

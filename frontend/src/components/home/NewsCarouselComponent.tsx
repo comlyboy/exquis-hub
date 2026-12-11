@@ -68,7 +68,7 @@ export function NewsCarouselComponent({ news }: { news: INewsItem[] }) {
 						onClick={() => step(-1)}
 						className={arrowClasses}
 					>
-						<ArrowIcon className="size-4 -rotate-135" />
+						<ArrowIcon className="size-5 -rotate-135" />
 					</button>
 					<button
 						type="button"
@@ -76,7 +76,7 @@ export function NewsCarouselComponent({ news }: { news: INewsItem[] }) {
 						onClick={() => step(1)}
 						className={arrowClasses}
 					>
-						<ArrowIcon className="size-4 rotate-45" />
+						<ArrowIcon className="size-5 rotate-45" />
 					</button>
 				</div>
 			</div>

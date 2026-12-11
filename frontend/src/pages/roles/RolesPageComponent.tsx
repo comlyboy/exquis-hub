@@ -41,7 +41,7 @@ export function RolesPageComponent() {
 									aria-label={`Open role ${role.name}`}
 									className="grid size-10 shrink-0 place-items-center rounded-full border border-rule hover:border-ink"
 								>
-									<ArrowIcon className="size-4.5" />
+									<ArrowIcon className="size-5" />
 								</Link>
 							</div>
 							<p className="text-sm text-mute">

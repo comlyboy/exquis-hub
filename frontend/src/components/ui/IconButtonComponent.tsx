@@ -38,7 +38,7 @@ export function IconButtonComponent({
 				},
 			)}
 		>
-			<Icon className="size-5" />
+			<Icon className="size-5.5" />
 		</button>
 	);
 }

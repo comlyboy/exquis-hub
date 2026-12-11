@@ -32,7 +32,9 @@ export function HomeListComponent({
 							<span className="text-[13px] text-mute">{item.detail}</span>
 						</span>
 						{item.aside ??
-							(item.to && <ArrowIcon className="size-5 shrink-0 text-mute" />)}
+							(item.to && (
+								<ArrowIcon className="size-5.5 shrink-0 text-mute" />
+							))}
 					</>
 				);
 				return (

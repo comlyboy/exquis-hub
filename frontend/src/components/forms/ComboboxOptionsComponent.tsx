@@ -87,7 +87,7 @@ export function ComboboxOptionsComponent({
 									)}
 								>
 									{choice.label}
-									{selected && <CheckIcon className="size-4 shrink-0" />}
+									{selected && <CheckIcon className="size-4.5 shrink-0" />}
 								</button>
 							);
 						})}
@@ -106,7 +106,7 @@ export function ComboboxOptionsComponent({
 									{ 'bg-paper': highlightedIndex === createRowIndex },
 								)}
 							>
-								<PlusIcon className="size-4 shrink-0" />
+								<PlusIcon className="size-4.5 shrink-0" />
 								{create.label}
 							</button>
 						)}

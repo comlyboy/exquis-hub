@@ -14,7 +14,7 @@ export function SearchBarComponent({
 }: ISearchBarComponentProps) {
 	return (
 		<label className="flex h-10 items-center gap-2.5 rounded-full border border-rule px-4 text-sm focus-within:border-ink">
-			<SearchIcon className="size-4.5 shrink-0 text-mute" />
+			<SearchIcon className="size-5 shrink-0 text-mute" />
 			<input
 				type="search"
 				aria-label={label}

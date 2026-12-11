@@ -94,7 +94,7 @@ export function DashboardLayoutComponent() {
 							isCollapsed ? 'justify-center' : 'gap-2.5 px-3',
 						)}
 					>
-						<TourIcon className="size-4.5 shrink-0" />
+						<TourIcon className="size-5.5 shrink-0" />
 						{!isCollapsed && 'Take a tour'}
 					</button>
 					<button
@@ -107,7 +107,7 @@ export function DashboardLayoutComponent() {
 							isCollapsed ? 'justify-center' : 'gap-2.5 px-3',
 						)}
 					>
-						<SidebarIcon className="size-4.5 shrink-0" />
+						<SidebarIcon className="size-5.5 shrink-0" />
 						{!isCollapsed && 'Collapse'}
 					</button>
 					<Link

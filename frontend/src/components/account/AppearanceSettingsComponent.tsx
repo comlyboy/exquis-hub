@@ -29,7 +29,7 @@ export function AppearanceSettingsComponent() {
 						onClick={() => setTheme(value, currentUser.email)}
 						className={pillClassNames(theme === value)}
 					>
-						<Icon className="size-4" />
+						<Icon className="size-5" />
 						{label}
 					</button>
 				))}
