@@ -43,13 +43,12 @@ export function DashboardLayoutComponent() {
 				)}
 			>
 				<div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[28px] border border-rule bg-panel p-3">
-					<div
-						className={parseClassnames('flex items-center pt-1.5', {
-							'justify-center': isCollapsed,
-							'justify-between px-3': !isCollapsed,
-						})}
-					>
-						<Link to="/" aria-label="Exquis Hub home">
+					<div className="flex items-center justify-center pt-1.5">
+						<Link
+							to="/"
+							aria-label="Exquis Hub home"
+							className="flex items-center"
+						>
 							{isCollapsed ? (
 								<BrandIconComponent className="size-8" />
 							) : (

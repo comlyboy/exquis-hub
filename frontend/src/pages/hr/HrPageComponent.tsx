@@ -57,17 +57,17 @@ export function HrPageComponent() {
 					onChange={setSearchTerm}
 				/>
 			</PageHeaderComponent>
-			<section className="grid rounded-[40px] border-2 border-accent bg-accent lg:grid-cols-2">
-				<div className="rounded-[38px] bg-paper p-7">
+			<section className="grid rounded-[32px] border-2 border-accent bg-accent lg:grid-cols-2">
+				<div className="rounded-[30px] bg-paper p-5">
 					{open ? (
 						<LeaveCalendarComponent from={open.from} to={open.to} />
 					) : (
 						<p className="text-mute">No leave to show.</p>
 					)}
 				</div>
-				<div className="flex flex-col justify-between gap-5 p-7 text-on-accent">
-					<h2 className="text-[28px] font-normal">Leave requests</h2>
-					<ul className="flex flex-col gap-2.5">
+				<div className="flex flex-col justify-between gap-3 p-5 text-on-accent">
+					<h2 className="text-[22px] font-normal">Leave requests</h2>
+					<ul className="flex flex-col gap-2">
 						{visible.map((request) => (
 							<li key={request.id}>
 								<button
@@ -75,7 +75,7 @@ export function HrPageComponent() {
 									aria-current={request.id === open?.id}
 									onClick={() => setOpenId(request.id)}
 									className={parseClassnames(
-										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[34px] border border-on-accent px-6 py-3.5 text-left',
+										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[28px] border border-on-accent px-5 py-2.5 text-left',
 										{ 'bg-deep text-chip': request.id === open?.id },
 									)}
 								>
@@ -107,14 +107,12 @@ export function HrPageComponent() {
 									<span className="flex gap-2.5">
 										<IconButtonComponent
 											variant="onAccent"
-											size="large"
 											label="Reject leave"
 											icon={CloseIcon}
 											onClick={() => decide(open.id, 'Rejected')}
 										/>
 										<IconButtonComponent
 											variant="solid"
-											size="large"
 											label="Approve leave"
 											icon={CheckIcon}
 											onClick={() => decide(open.id, 'Approved')}
@@ -125,14 +123,17 @@ export function HrPageComponent() {
 					)}
 				</div>
 			</section>
-			<div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 				{canViewOnboarding &&
 					dummyNewStarters
 						.filter((starter) => matchesSearch(searchTerm, starter.name))
 						.map((starter) => (
-							<CardLayoutComponent key={starter.name}>
+							<CardLayoutComponent
+								key={starter.name}
+								className="gap-3 rounded-[28px] p-5"
+							>
 								<div>
-									<h2 className="text-[26px] font-light">
+									<h2 className="text-[22px] font-light">
 										{starter.name}, onboarding
 									</h2>
 									<p className="text-mute">

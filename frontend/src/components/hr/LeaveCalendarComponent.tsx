@@ -23,15 +23,15 @@ export function LeaveCalendarComponent({
 
 	return (
 		<div>
-			<h2 className="mb-4 text-[26px] font-light">
+			<h2 className="mb-2 text-xl font-light">
 				{first.toLocaleDateString(undefined, {
 					month: 'long',
 					year: 'numeric',
 				})}
 			</h2>
-			<div className="grid grid-cols-7 gap-y-2 text-center">
+			<div className="grid grid-cols-7 gap-y-1 text-center">
 				{weekdays.map((weekday) => (
-					<span key={weekday} className="text-[13px] text-mute">
+					<span key={weekday} className="text-xs text-mute">
 						{weekday}
 					</span>
 				))}
@@ -48,7 +48,7 @@ export function LeaveCalendarComponent({
 							key={day}
 							data-on-leave={isOnLeave || undefined}
 							className={parseClassnames(
-								'flex h-11 items-center justify-center',
+								'flex h-8 items-center justify-center text-sm',
 								{
 									'bg-accent text-on-accent': isOnLeave,
 									'rounded-l-full':
