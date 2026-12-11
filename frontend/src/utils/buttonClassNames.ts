@@ -1,7 +1,7 @@
 import { parseClassnames } from '@/utils/parseClassnames';
 
 export type ButtonVariant = 'primary' | 'outline' | 'onAccent' | 'link';
-export type ButtonSize = 'default' | 'compact';
+export type ButtonSize = 'default' | 'compact' | 'small';
 
 /** Padding and text size per variant and size. The `link` variant has no box, so it ignores the size. */
 const sizeClassNames: Record<ButtonSize, Record<ButtonVariant, string>> = {
@@ -10,6 +10,12 @@ const sizeClassNames: Record<ButtonSize, Record<ButtonVariant, string>> = {
 		outline: 'px-6 py-3',
 		onAccent: 'px-6 py-3',
 		link: 'py-2',
+	},
+	small: {
+		primary: 'px-4 py-1.5 text-[13px]',
+		outline: 'px-3.5 py-1 text-[13px]',
+		onAccent: 'px-3.5 py-1 text-[13px]',
+		link: 'py-1',
 	},
 	compact: {
 		primary: 'px-5 py-2.5 text-sm',

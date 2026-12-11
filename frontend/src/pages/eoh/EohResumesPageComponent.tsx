@@ -123,7 +123,7 @@ export function EohResumesPageComponent() {
 								</div>
 								{resume ? (
 									<>
-										<p className="line-clamp-3 text-sm text-mute">
+										<p className="line-clamp-1 text-sm text-mute">
 											{resume.summary ||
 												resume.experiences[0]?.bullets[0] ||
 												'No summary yet.'}
@@ -144,7 +144,7 @@ export function EohResumesPageComponent() {
 									{resume && (
 										<>
 											<ButtonComponent
-												size="compact"
+												size="small"
 												onClick={() =>
 													setDialog({ kind: 'view', email: person.email })
 												}
@@ -152,7 +152,7 @@ export function EohResumesPageComponent() {
 												Read
 											</ButtonComponent>
 											<ButtonComponent
-												size="compact"
+												size="small"
 												onClick={() =>
 													setDialog({ kind: 'match', email: person.email })
 												}
@@ -162,7 +162,7 @@ export function EohResumesPageComponent() {
 										</>
 									)}
 									<ButtonLinkComponent
-										size="compact"
+										size="small"
 										to={`/eoh/${encodeURIComponent(person.email)}/edit`}
 									>
 										{resume ? 'Edit' : 'Add resume'}
