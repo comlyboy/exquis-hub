@@ -52,7 +52,9 @@ export function EohResumesPageComponent() {
 	const nameOf = (email: string) =>
 		users.find((user) => user.email === email)?.name ?? email;
 	const dialogResume =
-		dialog && dialog.kind !== 'add' ? resumeOf(dialog.email) : undefined;
+		dialog && (dialog.kind === 'view' || dialog.kind === 'edit')
+			? resumeOf(dialog.email)
+			: undefined;
 	const close = () => setDialog(null);
 	const myResume = resumeOf(currentUser.email);
 

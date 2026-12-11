@@ -1,10 +1,17 @@
-import { useFieldArray, type Control } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import {
+	useFieldArray,
+	useWatch,
+	type Control,
+	type FieldErrors,
+} from 'react-hook-form';
 
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextareaInputComponent } from '@/components/forms/FormTextareaInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
+import { ExpandableCardComponent } from '@/components/ui/ExpandableCardComponent';
 import { type IResume } from '@/data/eoh';
 import { formValuesToResume, resumeToFormValues } from '@/lib/eoh';
 import { resumeSchema, type ResumeValues } from '@/schemas/help-desk.schema';
@@ -24,65 +31,91 @@ interface IResumeFormComponentProps {
 
 function ExperiencesFieldsComponent({
 	control,
+	errors,
 }: {
 	control: Control<ResumeValues>;
+	errors: FieldErrors<ResumeValues>;
 }) {
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name: 'experiences',
 	});
+	const watched = useWatch({ control, name: 'experiences' });
+	// A saved resume opens with its jobs closed, so a long one is easy to scan. A job just added opens at once.
+	const [openIds, setOpenIds] = useState<Set<string>>(new Set());
+	const isAdding = useRef(false);
+	useEffect(() => {
+		const lastId = fields.at(-1)?.id;
+		if (isAdding.current && lastId) {
+			isAdding.current = false;
+			setOpenIds((current) => new Set(current).add(lastId));
+		}
+	}, [fields]);
+	const toggle = (id: string) =>
+		setOpenIds((current) => {
+			const next = new Set(current);
+			if (!next.delete(id)) next.add(id);
+			return next;
+		});
 
 	return (
-		<fieldset className="mb-4 flex flex-col gap-3">
+		<fieldset className="mb-4 flex flex-col gap-2">
 			<legend className="mb-1 px-2 text-sm text-mute">Experience</legend>
-			{fields.map((field, index) => (
-				<div
-					key={field.id}
-					className="rounded-[16px] border border-rule p-4 pb-1"
-				>
-					<FormTextInputComponent
-						control={control}
-						name={`experiences.${index}.title`}
-						label="Job title"
-					/>
-					<FormTextInputComponent
-						control={control}
-						name={`experiences.${index}.company`}
-						label="Company"
-					/>
-					<div className="grid grid-cols-2 gap-3">
+			{fields.map((field, index) => {
+				const current = watched?.[index];
+				const hasError = Boolean(errors.experiences?.[index]);
+				return (
+					<ExpandableCardComponent
+						key={field.id}
+						// A job with something to fix stays open, so the problem is in view.
+						isOpen={openIds.has(field.id) || hasError}
+						onToggle={() => toggle(field.id)}
+						title={current?.title || 'New job'}
+						subtitle={current?.company || undefined}
+					>
 						<FormTextInputComponent
 							control={control}
-							name={`experiences.${index}.from`}
-							label="From"
-							type="month"
+							name={`experiences.${index}.title`}
+							label="Job title"
 						/>
 						<FormTextInputComponent
 							control={control}
-							name={`experiences.${index}.to`}
-							label="To (empty if now)"
-							type="month"
+							name={`experiences.${index}.company`}
+							label="Company"
 						/>
-					</div>
-					<FormTextareaInputComponent
-						control={control}
-						name={`experiences.${index}.bullets`}
-						label="What they did, one point per line"
-						rows={4}
-					/>
-					<div className="mb-3">
+						<div className="grid grid-cols-2 gap-3">
+							<FormTextInputComponent
+								control={control}
+								name={`experiences.${index}.from`}
+								label="From"
+								type="month"
+							/>
+							<FormTextInputComponent
+								control={control}
+								name={`experiences.${index}.to`}
+								label="To (empty if now)"
+								type="month"
+							/>
+						</div>
+						<FormTextareaInputComponent
+							control={control}
+							name={`experiences.${index}.bullets`}
+							label="What they did, one point per line"
+							rows={4}
+						/>
 						<ButtonComponent size="compact" onClick={() => remove(index)}>
 							Remove this job
 						</ButtonComponent>
-					</div>
-				</div>
-			))}
+					</ExpandableCardComponent>
+				);
+			})}
 			<div>
 				<ButtonComponent
 					size="compact"
-					onClick={() =>
-						append({ title: '', company: '', from: '', to: '', bullets: '' })
-					}
+					onClick={() => {
+						isAdding.current = true;
+						append({ title: '', company: '', from: '', to: '', bullets: '' });
+					}}
 				>
 					Add a job
 				</ButtonComponent>
@@ -201,7 +234,7 @@ export function ResumeFormComponent({
 				name="skills"
 				label="Skills, separated by commas"
 			/>
-			<ExperiencesFieldsComponent control={control} />
+			<ExperiencesFieldsComponent control={control} errors={formState.errors} />
 			<EducationFieldsComponent control={control} />
 			<SubmitButtonComponent
 				textContent="Save resume"

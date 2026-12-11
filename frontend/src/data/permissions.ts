@@ -116,12 +116,12 @@ export const permissionCatalog: IPermissionGroup[] = [
 			item(
 				eoh.use,
 				'Use EOH',
-				'Keep their own resume and see how well it fits a job description.',
+				'Keep their own resume and check it against a job description.',
 			),
 			item(
 				eoh.manage,
 				"Manage everyone's resumes",
-				"Add, edit and remove anyone's resume, and check people against a job.",
+				"Add, edit and remove anyone's resume, and match people to a job.",
 			),
 		],
 	},
