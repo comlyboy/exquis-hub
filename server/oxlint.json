@@ -1,14 +1,34 @@
 {
-  "plugins": ["import", "typescript"],
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "import",
+    "typescript"
+  ],
   "rules": {
     "typescript/no-explicit-any": "off",
     "typescript/no-floating-promises": "warn",
-    "no-unused-vars": ["warn", { "args": "none", "vars": "all" }],
+    "no-unused-vars": [
+      "warn",
+      {
+        "args": "none",
+        "vars": "all"
+      }
+    ],
     "import/first": "warn",
     "import/newline-after-import": "warn",
     "import/no-duplicates": "warn"
   },
   "env": {
     "node": true
-  }
+  },
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "dist",
+    "dist-layer",
+    "cdk.out",
+    "node_modules",
+    "coverage"
+  ]
 }

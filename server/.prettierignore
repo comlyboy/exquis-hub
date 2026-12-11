@@ -1,0 +1,6 @@
+dist
+dist-layer
+cdk.out
+coverage
+node_modules
+package-lock.json

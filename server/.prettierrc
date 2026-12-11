@@ -9,8 +9,6 @@
     "",
     "<THIRD_PARTY_MODULES>",
     "",
-    "^@incloodsolutions/(.*)$",
-    "",
     "^[.]"
   ],
   "importOrderParserPlugins": ["typescript", "decorators-legacy"],

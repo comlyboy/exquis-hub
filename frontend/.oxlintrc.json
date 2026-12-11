@@ -1,14 +1,36 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": ["react", "typescript", "oxc", "import"],
-	"categories": { "correctness": "error" },
+	"plugins": [
+		"react",
+		"typescript",
+		"oxc",
+		"import"
+	],
+	"categories": {
+		"correctness": "error"
+	},
 	"rules": {
-		"no-unused-vars": ["warn", { "args": "none", "vars": "all" }],
+		"no-unused-vars": [
+			"warn",
+			{
+				"args": "none",
+				"vars": "all"
+			}
+		],
 		"import/first": "warn",
 		"import/newline-after-import": "warn",
 		"import/no-duplicates": "warn",
 		"react/rules-of-hooks": "error",
 		"react/exhaustive-deps": "warn",
-		"react/only-export-components": ["warn", { "allowConstantExport": true }]
-	}
+		"react/only-export-components": [
+			"warn",
+			{
+				"allowConstantExport": true
+			}
+		]
+	},
+	"ignorePatterns": [
+		"dist",
+		"node_modules"
+	]
 }
