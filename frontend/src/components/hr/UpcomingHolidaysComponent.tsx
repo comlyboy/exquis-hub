@@ -11,7 +11,7 @@ export function UpcomingHolidaysComponent() {
 		.slice(0, 4);
 
 	return (
-		<CardLayoutComponent className="gap-3 rounded-[28px] p-5">
+		<CardLayoutComponent className="gap-3 p-5">
 			<h2 className="text-xl font-light">Coming holidays</h2>
 			{upcoming.length === 0 ? (
 				<p className="text-sm text-mute">No holidays listed.</p>

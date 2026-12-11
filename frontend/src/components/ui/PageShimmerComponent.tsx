@@ -104,10 +104,10 @@ const layouts: Record<ShimmerVariant, () => ReactNode> = {
 		<>
 			<HeadingShimmerComponent actions={3} />
 			<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-				<ShimmerComponent className="h-80 rounded-[32px]" />
+				<ShimmerComponent className="h-80 rounded-[20px]" />
 				<div className="flex flex-col gap-5">
-					<ShimmerComponent className="h-38 rounded-[32px]" />
-					<ShimmerComponent className="h-38 rounded-[32px]" />
+					<ShimmerComponent className="h-38 rounded-[20px]" />
+					<ShimmerComponent className="h-38 rounded-[20px]" />
 				</div>
 			</div>
 			<div className={mainWithSide}>

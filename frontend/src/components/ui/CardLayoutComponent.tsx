@@ -17,7 +17,7 @@ export function CardLayoutComponent({
 	return (
 		<section
 			className={parseClassnames(
-				'flex min-w-0 flex-col gap-5 rounded-[32px] p-7',
+				'flex min-w-0 flex-col gap-5 rounded-[20px] p-6',
 				{
 					'border border-rule bg-panel': variant === 'panel',
 					'bg-accent text-on-accent': variant === 'accent',

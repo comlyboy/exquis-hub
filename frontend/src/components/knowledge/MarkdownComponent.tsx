@@ -36,7 +36,7 @@ export function MarkdownComponent({ children }: { children: string }) {
 					),
 					blockquote: (props) => (
 						<blockquote
-							className="rounded-[24px] border border-rule bg-paper px-5 py-3 text-mute"
+							className="rounded-[16px] border border-rule bg-paper px-5 py-3 text-mute"
 							{...props}
 						/>
 					),
@@ -52,12 +52,12 @@ export function MarkdownComponent({ children }: { children: string }) {
 					),
 					pre: (props) => (
 						<pre
-							className="overflow-x-auto rounded-[24px] border border-rule bg-paper p-5"
+							className="overflow-x-auto rounded-[16px] border border-rule bg-paper p-5"
 							{...props}
 						/>
 					),
 					table: (props) => (
-						<div className="overflow-x-auto rounded-[24px] border border-rule">
+						<div className="overflow-x-auto rounded-[16px] border border-rule">
 							<table
 								className="w-full border-collapse text-left [&_tr:last-child_td]:border-b-0"
 								{...props}

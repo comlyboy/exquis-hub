@@ -51,7 +51,7 @@ export function DialogLayoutComponent({
 				}
 			}}
 			className={parseClassnames('bg-panel text-ink backdrop:bg-overlay', {
-				'm-auto w-[min(30rem,calc(100vw-2rem))] rounded-[36px] border border-rule':
+				'm-auto w-[min(30rem,calc(100vw-2rem))] rounded-[24px] border border-rule':
 					variant === 'modal',
 				'm-0 h-dvh max-h-dvh w-72 rounded-r-4xl': variant === 'drawer',
 			})}

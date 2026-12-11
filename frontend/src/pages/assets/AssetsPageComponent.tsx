@@ -68,10 +68,7 @@ export function AssetsPageComponent() {
 			/>
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				{visible.map((asset) => (
-					<CardLayoutComponent
-						key={asset.tag}
-						className="gap-3 rounded-[28px] p-5"
-					>
+					<CardLayoutComponent key={asset.tag} className="gap-3 p-5">
 						<div className="flex items-center justify-between gap-3 text-sm">
 							<span>{asset.tag}</span>
 							<StatusDotComponent

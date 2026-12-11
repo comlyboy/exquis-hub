@@ -111,7 +111,7 @@ export function ArticleFormComponent({
 				))}
 			</div>
 			{isPreviewing ? (
-				<div className="mb-4 min-h-48 rounded-[28px] border border-rule bg-paper p-6">
+				<div className="mb-4 min-h-48 rounded-[20px] border border-rule bg-paper p-6">
 					{body?.trim() ? (
 						<MarkdownComponent>{body}</MarkdownComponent>
 					) : (

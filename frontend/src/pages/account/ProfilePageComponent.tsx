@@ -117,6 +117,7 @@ export function ProfilePageComponent() {
 		<>
 			<PageHeaderComponent title="Your profile">
 				<ButtonComponent
+					size="compact"
 					onClick={async () => {
 						await signOut();
 						navigate('/login');

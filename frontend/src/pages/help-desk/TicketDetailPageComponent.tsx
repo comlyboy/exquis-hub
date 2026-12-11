@@ -137,7 +137,7 @@ export function TicketDetailPageComponent() {
 								event.kind === 'comment' ? (
 									<li
 										key={event.id}
-										className="flex flex-col gap-1 rounded-[24px] border border-rule bg-paper p-4"
+										className="flex flex-col gap-1 rounded-[16px] border border-rule bg-paper p-4"
 									>
 										<span className="text-sm text-mute">
 											{nameOf(event.byEmail)} · {timeAgo(event.at)}

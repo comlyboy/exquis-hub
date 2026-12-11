@@ -42,7 +42,7 @@ export function LeaveRequestsComponent({
 	);
 
 	return (
-		<CardLayoutComponent className="gap-3 rounded-[28px] p-5">
+		<CardLayoutComponent className="gap-3 p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<h2 className="text-xl font-light">{title}</h2>
 				<FilterTabsComponent
@@ -67,7 +67,7 @@ export function LeaveRequestsComponent({
 						return (
 							<li
 								key={request.id}
-								className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-rule px-5 py-2.5"
+								className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-rule px-5 py-2.5"
 							>
 								<span className="min-w-0">
 									<b className="font-medium">

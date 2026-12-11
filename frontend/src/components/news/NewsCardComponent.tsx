@@ -9,7 +9,7 @@ export function NewsCardComponent({ story }: { story: INewsItem }) {
 	return (
 		<Link
 			to={`/news/${story.id}`}
-			className="group flex h-full flex-col overflow-hidden rounded-[32px] border border-rule bg-panel hover:border-ink"
+			className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-rule bg-panel hover:border-ink"
 		>
 			<div className="relative h-36 shrink-0 overflow-hidden">
 				<ArtworkComponent art={story.art} />

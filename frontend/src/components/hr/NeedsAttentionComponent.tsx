@@ -65,7 +65,7 @@ export function NeedsAttentionComponent() {
 	return (
 		<section
 			aria-label="Needs your attention"
-			className="flex flex-col gap-2 rounded-[28px] bg-accent p-4 text-on-accent"
+			className="flex flex-col gap-2 rounded-[20px] bg-accent p-4 text-on-accent"
 		>
 			<h2 className="px-2 text-base font-medium">Needs your attention</h2>
 			<ul className="flex flex-col gap-2">
@@ -74,7 +74,7 @@ export function NeedsAttentionComponent() {
 					return (
 						<li
 							key={request.id}
-							className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-on-accent px-4 py-2"
+							className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-on-accent px-4 py-2"
 						>
 							<span className="min-w-0 text-sm">
 								<b className="font-medium">{request.employee}</b> asks for{' '}
@@ -111,7 +111,7 @@ export function NeedsAttentionComponent() {
 					return (
 						<li
 							key={starter.name}
-							className="rounded-[22px] border border-on-accent px-4 py-2 text-sm"
+							className="rounded-[14px] border border-on-accent px-4 py-2 text-sm"
 						>
 							<b className="font-medium">{starter.name}</b> starts{' '}
 							{formatDate(starter.startDate)}: {done} of {starter.steps.length}{' '}
@@ -125,7 +125,7 @@ export function NeedsAttentionComponent() {
 				{rejectedMine.map((request) => (
 					<li
 						key={request.id}
-						className="rounded-[22px] border border-on-accent px-4 py-2 text-sm"
+						className="rounded-[14px] border border-on-accent px-4 py-2 text-sm"
 					>
 						Your {request.type.toLowerCase()} leave for {rangeLabel(request)}{' '}
 						was not approved.

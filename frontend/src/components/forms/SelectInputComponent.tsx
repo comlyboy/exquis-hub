@@ -35,7 +35,7 @@ export interface ISelectInputComponentProps {
 	errorId?: string;
 	/** For a select with no visible label, such as the one on a ticket card. */
 	ariaLabel?: string;
-	/** `compact` for a select that sits inside a card, next to its content. */
+	/** `compact` for a select that sits inside a card or a toolbar, next to its content. */
 	size?: 'default' | 'compact';
 }
 

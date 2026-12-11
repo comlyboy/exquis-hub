@@ -54,7 +54,7 @@ export function TicketBoardComponent({ tickets }: { tickets: ITicket[] }) {
 							drop(status, event.dataTransfer.getData('text/plain'));
 						}}
 						className={parseClassnames(
-							'flex min-h-32 min-w-0 flex-col gap-2 rounded-[28px] border bg-panel p-3',
+							'flex min-h-32 min-w-0 flex-col gap-2 rounded-[20px] border bg-panel p-3',
 							{
 								'border-accent': overColumn === status,
 								'border-rule': overColumn !== status,

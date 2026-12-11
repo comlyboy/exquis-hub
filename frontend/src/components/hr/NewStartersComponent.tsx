@@ -21,10 +21,7 @@ export function NewStartersComponent({
 				{starters.map((starter) => {
 					const done = starter.steps.filter((step) => step.isDone).length;
 					return (
-						<CardLayoutComponent
-							key={starter.name}
-							className="gap-3 rounded-[28px] p-5"
-						>
+						<CardLayoutComponent key={starter.name} className="gap-3 p-5">
 							<div>
 								<h3 className="text-[22px] leading-tight font-light">
 									{starter.name}

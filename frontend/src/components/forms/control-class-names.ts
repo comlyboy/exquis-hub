@@ -2,7 +2,7 @@ import { parseClassnames } from '@/utils/parseClassnames';
 
 export function controlClassNames(hasError: boolean) {
 	return parseClassnames(
-		'w-full rounded-[28px] border bg-paper px-6 py-3.5 text-ink outline-none focus:ring-2',
+		'w-full rounded-[28px] border bg-paper px-6 py-3 text-base text-ink outline-none focus:ring-2',
 		{
 			'border-danger focus:ring-danger/40': hasError,
 			'border-rule focus:border-ink focus:ring-ink/20': !hasError,

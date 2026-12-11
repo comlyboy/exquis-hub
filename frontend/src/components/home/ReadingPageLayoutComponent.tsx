@@ -45,7 +45,7 @@ export function ReadingPageLayoutComponent({
 					<div
 						role="img"
 						aria-label={title}
-						className="relative h-56 overflow-hidden rounded-[32px] border border-rule"
+						className="relative h-56 overflow-hidden rounded-[20px] border border-rule"
 					>
 						<ArtworkComponent art={art} />
 					</div>

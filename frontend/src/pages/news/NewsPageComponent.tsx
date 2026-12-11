@@ -48,7 +48,7 @@ export function NewsPageComponent() {
 				<p className="text-mute">No news in this category yet.</p>
 			) : (
 				<>
-					<article className="relative flex min-h-96 flex-col justify-end overflow-hidden rounded-[32px] border border-rule text-chip">
+					<article className="relative flex min-h-96 flex-col justify-end overflow-hidden rounded-[20px] border border-rule text-chip">
 						<ArtworkComponent art={featured.art} />
 						<div className="relative flex max-w-2xl flex-col items-start gap-3 p-8 sm:p-10">
 							<p className="rounded-full bg-chip px-3 py-0.5 text-[12px] font-medium tracking-wide text-on-chip uppercase">

@@ -2,7 +2,7 @@ import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { MoonIcon, SunIcon } from '@/components/ui/icons';
 import { useCurrentUser } from '@/store/auth.store';
 import { useThemeStore, type ThemeName } from '@/store/theme.store';
-import { parseClassnames } from '@/utils/parseClassnames';
+import { pillClassNames, pillRowClassNames } from '@/utils/pillClassNames';
 
 const choices: { value: ThemeName; label: string; icon: typeof SunIcon }[] = [
 	{ value: 'dark', label: 'Dark', icon: MoonIcon },
@@ -20,20 +20,14 @@ export function AppearanceSettingsComponent() {
 			<p className="text-sm text-mute">
 				Choose the look you prefer. It is saved to your profile.
 			</p>
-			<div role="group" aria-label="Theme" className="flex flex-wrap gap-2.5">
+			<div role="group" aria-label="Theme" className={pillRowClassNames}>
 				{choices.map(({ value, label, icon: Icon }) => (
 					<button
 						key={value}
 						type="button"
 						aria-pressed={theme === value}
 						onClick={() => setTheme(value, currentUser.email)}
-						className={parseClassnames(
-							'flex cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 font-normal',
-							{
-								'border-invert bg-invert text-on-invert': theme === value,
-								'border-rule hover:border-ink': theme !== value,
-							},
-						)}
+						className={pillClassNames(theme === value)}
 					>
 						<Icon className="size-4" />
 						{label}

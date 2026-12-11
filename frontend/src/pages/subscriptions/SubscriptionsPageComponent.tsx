@@ -66,10 +66,7 @@ export function SubscriptionsPageComponent() {
 				{visible.map((subscription) => {
 					const state = renewalState(subscription);
 					return (
-						<CardLayoutComponent
-							key={subscription.id}
-							className="gap-3 rounded-[28px] p-5"
-						>
+						<CardLayoutComponent key={subscription.id} className="gap-3 p-5">
 							<div className="flex items-center justify-between gap-3 text-sm">
 								<span>{subscription.category}</span>
 								<StatusDotComponent label={state.label} tone={state.tone} />

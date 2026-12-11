@@ -171,7 +171,7 @@ export function FormMultiSelectInputComponent<
 						inputRef.current?.focus();
 					}}
 					className={parseClassnames(
-						'flex min-h-[52px] w-full cursor-text flex-wrap items-center gap-2 rounded-[28px] border bg-paper px-4 py-2 pr-12 focus-within:ring-2',
+						'flex min-h-[50px] w-full cursor-text flex-wrap items-center gap-2 rounded-[28px] border bg-paper px-5 py-1.5 pr-12 text-base focus-within:ring-2',
 						{
 							'border-danger focus-within:ring-danger/40': !!errorMessage,
 							'border-rule focus-within:border-ink focus-within:ring-ink/20':
@@ -184,7 +184,7 @@ export function FormMultiSelectInputComponent<
 						return (
 							<span
 								key={value}
-								className="flex items-center gap-1.5 rounded-full bg-chip py-1 pr-1.5 pl-3 text-sm text-on-chip"
+								className="flex items-center gap-1.5 rounded-full bg-chip py-0.5 pr-1 pl-3 text-sm text-on-chip"
 							>
 								{choice?.label ?? value}
 								<button
@@ -224,12 +224,12 @@ export function FormMultiSelectInputComponent<
 							if (!containerRef.current?.contains(event.relatedTarget as Node))
 								closePanel();
 						}}
-						className="min-w-24 flex-1 bg-transparent py-1.5 text-ink outline-none focus-visible:!outline-none placeholder:text-mute"
+						className="min-w-24 flex-1 bg-transparent py-1 text-ink outline-none focus-visible:!outline-none placeholder:text-mute"
 					/>
 				</div>
 				<ChevronDownIcon
 					className={parseClassnames(
-						'pointer-events-none absolute top-[26px] right-5 size-5 -translate-y-1/2 text-mute transition-transform',
+						'pointer-events-none absolute top-[25px] right-5 size-5 -translate-y-1/2 text-mute transition-transform',
 						{ 'rotate-180': isOpen },
 					)}
 				/>

@@ -116,10 +116,7 @@ export function ExpensesPageComponent() {
 					)}
 				</ul>
 				{open && (
-					<CardLayoutComponent
-						variant="accent"
-						className="gap-3 rounded-[28px] p-5"
-					>
+					<CardLayoutComponent variant="accent" className="gap-3 p-5">
 						<div className="flex justify-between gap-3">
 							<div>
 								<span>{open.id}</span>

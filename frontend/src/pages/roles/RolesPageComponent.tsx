@@ -31,10 +31,7 @@ export function RolesPageComponent() {
 						? totalPermissionCount
 						: role.permissions.length;
 					return (
-						<CardLayoutComponent
-							key={role.id}
-							className="gap-3 rounded-[28px] p-5"
-						>
+						<CardLayoutComponent key={role.id} className="gap-3 p-5">
 							<div className="flex justify-between gap-3">
 								<h2 className="text-[22px] leading-tight font-light">
 									{role.name}

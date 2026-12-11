@@ -21,7 +21,7 @@ export function NewsCarouselComponent({ news }: { news: INewsItem[] }) {
 		<section
 			aria-roledescription="carousel"
 			aria-label="Featured news"
-			className="relative flex min-h-80 flex-col justify-end overflow-hidden rounded-[32px] border border-rule text-chip"
+			className="relative flex min-h-80 flex-col justify-end overflow-hidden rounded-[20px] border border-rule text-chip"
 		>
 			<ArtworkComponent art={story.art} />
 			<div
