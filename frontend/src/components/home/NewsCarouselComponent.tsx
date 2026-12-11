@@ -31,7 +31,12 @@ export function NewsCarouselComponent({ news }: { news: INewsItem[] }) {
 				<p className="rounded-full bg-chip px-3 py-0.5 text-[12px] font-medium tracking-wide text-on-chip uppercase">
 					{story.category}
 				</p>
-				<h2 className="text-[34px] leading-tight font-normal">{story.title}</h2>
+				<h2
+					title={story.title}
+					className="line-clamp-2 text-[34px] leading-tight font-normal"
+				>
+					{story.title}
+				</h2>
 				<p>{story.summary}</p>
 				<ButtonLinkComponent variant="primary" to={`/news/${story.id}`}>
 					Read the story
