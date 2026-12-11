@@ -111,12 +111,11 @@ export const defaultRoles: IRole[] = [
 	{
 		id: 'manager',
 		name: 'Manager',
-		description: "Leave, expenses and their team's learning plans.",
+		description:
+			"Approves their team's leave, and expenses and learning plans.",
 		permissions: [
 			...everyday,
-			leave.viewAll,
 			leave.approve,
-			onboarding.view,
 			expense.viewAll,
 			expense.approve,
 			learning.approvePlan,

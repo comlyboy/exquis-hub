@@ -10,6 +10,8 @@ interface ILeaveStore {
 	requests: ILeaveRequest[];
 	requestLeave: (request: Omit<ILeaveRequest, 'id' | 'status'>) => void;
 	decide: (id: string, status: LeaveStatus) => void;
+	/** Withdraws a request that has not been answered yet. */
+	cancel: (id: string) => void;
 }
 
 export const useLeaveStore = create<ILeaveStore>((set) => ({
@@ -24,6 +26,10 @@ export const useLeaveStore = create<ILeaveStore>((set) => ({
 				},
 				...requests,
 			],
+		})),
+	cancel: (id) =>
+		set(({ requests }) => ({
+			requests: requests.filter((request) => request.id !== id),
 		})),
 	decide: (id, status) =>
 		set(({ requests }) => ({

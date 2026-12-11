@@ -24,7 +24,74 @@ export interface INewStarter {
 
 export const leaveTypes = ['Annual', 'Sick', 'Study'];
 
+/** Days a person may take in a year, by leave type. HR will set these once the server holds them. */
+export const leaveAllowances: Record<string, number> = {
+	Annual: 20,
+	Sick: 10,
+	Study: 5,
+};
+
+export interface IHoliday {
+	date: string;
+	name: string;
+	/** The company has people in both countries, so each holiday says whose it is. */
+	region: 'United States' | 'Nigeria' | 'Both';
+}
+
+export const dummyHolidays: IHoliday[] = [
+	{ date: '2026-11-26', name: 'Thanksgiving', region: 'United States' },
+	{ date: '2026-12-25', name: 'Christmas Day', region: 'Both' },
+	{ date: '2026-12-26', name: 'Boxing Day', region: 'Nigeria' },
+	{ date: '2027-01-01', name: "New Year's Day", region: 'Both' },
+	{
+		date: '2027-01-18',
+		name: 'Martin Luther King Jr. Day',
+		region: 'United States',
+	},
+	{ date: '2027-03-26', name: 'Good Friday', region: 'Both' },
+];
+
 export const dummyLeaveRequests: ILeaveRequest[] = [
+	{
+		id: 'LV-028',
+		employee: 'Femi Ade',
+		from: '2026-11-02',
+		to: '2026-11-03',
+		type: 'Annual',
+		status: 'Rejected',
+	},
+	{
+		id: 'LV-027',
+		employee: 'Femi Ade',
+		from: '2026-08-10',
+		to: '2026-08-14',
+		type: 'Annual',
+		status: 'Approved',
+	},
+	{
+		id: 'LV-026',
+		employee: 'Femi Ade',
+		from: '2026-05-06',
+		to: '2026-05-06',
+		type: 'Sick',
+		status: 'Approved',
+	},
+	{
+		id: 'LV-025',
+		employee: 'Ada Okafor',
+		from: '2026-03-16',
+		to: '2026-03-20',
+		type: 'Annual',
+		status: 'Approved',
+	},
+	{
+		id: 'LV-024',
+		employee: 'Ngozi Ali',
+		from: '2026-12-23',
+		to: '2026-12-24',
+		type: 'Study',
+		status: 'Approved',
+	},
 	{
 		id: 'LV-032',
 		employee: 'Femi Ade',

@@ -105,6 +105,8 @@ export const MoonIcon = createIcon(
 );
 export const ArrowIcon = createIcon(<path d="M7 17 17 7M9 7h8v8" />);
 export const ChevronDownIcon = createIcon(<path d="m6 9 6 6 6-6" />);
+export const ChevronLeftIcon = createIcon(<path d="m15 6-6 6 6 6" />);
+export const ChevronRightIcon = createIcon(<path d="m9 6 6 6-6 6" />);
 export const CheckIcon = createIcon(<path d="m5 12.5 4.5 4.5L19 7" />);
 export const PlayIcon = createIcon(<path d="M9 6v12l9-6z" />);
 export const SearchIcon = createIcon(

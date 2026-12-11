@@ -158,7 +158,7 @@ export const permissionCatalog: IPermissionGroup[] = [
 			item(
 				leave.approve,
 				'Approve leave',
-				"Approve or reject other people's leave.",
+				"Approve or reject leave for the people who report to them. With 'See everyone's leave', for anyone.",
 			),
 		],
 	},

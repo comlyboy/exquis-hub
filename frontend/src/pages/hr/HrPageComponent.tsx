@@ -1,157 +1,102 @@
 import { useState } from 'react';
 
+import { LeaveBalancesComponent } from '@/components/hr/LeaveBalancesComponent';
 import { LeaveCalendarComponent } from '@/components/hr/LeaveCalendarComponent';
 import { LeaveFormComponent } from '@/components/hr/LeaveFormComponent';
-import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { ChipComponent } from '@/components/ui/ChipComponent';
+import { LeaveRequestsComponent } from '@/components/hr/LeaveRequestsComponent';
+import { NeedsAttentionComponent } from '@/components/hr/NeedsAttentionComponent';
+import { NewStartersComponent } from '@/components/hr/NewStartersComponent';
+import { UpcomingHolidaysComponent } from '@/components/hr/UpcomingHolidaysComponent';
 import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
-import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
-import { CheckIcon, CloseIcon } from '@/components/ui/icons';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { SearchBarComponent } from '@/components/ui/SearchBarComponent';
-import { StatComponent } from '@/components/ui/StatComponent';
 import { dummyNewStarters } from '@/data/hr';
 import { DefinedUserPermissions } from '@/data/permissions';
-import { formatDate } from '@/lib/format';
+import { useLeaveScope, type LeaveScope } from '@/hooks/useLeaveScope';
 import { matchesSearch } from '@/lib/search';
-import { useCanView, useCurrentUser } from '@/store/auth.store';
-import { useLeaveStore } from '@/store/leave.store';
-import { parseClassnames } from '@/utils/parseClassnames';
+import { useCanView } from '@/store/auth.store';
 
-/** Calendar days from the first to the last, counting both. */
-function dayCount(from: string, to: string) {
-	return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
-}
+/** What the page is for, from the point of view of whoever is looking. */
+const subtitles: Record<LeaveScope, string> = {
+	me: 'Your leave, your allowance and the days off coming up.',
+	team: 'Your leave, and who in your team is off and what waits on you.',
+	everyone: 'Leave across the company, and the people about to join.',
+};
+const listTitles: Record<LeaveScope, string> = {
+	me: 'Your requests',
+	team: 'Team requests',
+	everyone: 'All requests',
+};
 
+/**
+ * One page that fits the person looking. Everyone sees their own balance and requests; a manager also sees their
+ * team and what waits for them to decide; HR sees the whole company and its new starters.
+ */
 export function HrPageComponent() {
-	const { requests: allRequests, decide } = useLeaveStore();
-	const currentUser = useCurrentUser();
-	const canViewAll = useCanView([DefinedUserPermissions.leave.viewAll]);
+	const { scope, scopeLabel, requests, users } = useLeaveScope();
 	const canAdd = useCanView([DefinedUserPermissions.leave.add]);
-	const canApprove = useCanView([DefinedUserPermissions.leave.approve]);
 	const canViewOnboarding = useCanView([
 		DefinedUserPermissions.onboarding.view,
 	]);
-	const requests = canViewAll
-		? allRequests
-		: allRequests.filter((request) => request.employee === currentUser.name);
 	const [searchTerm, setSearchTerm] = useState('');
-	const [openId, setOpenId] = useState<string | null>(null);
 	const [isFormOpen, setIsFormOpen] = useState(false);
 
-	const visible = requests.filter((request) =>
-		matchesSearch(searchTerm, request.employee),
+	const departmentOf = (employee: string) =>
+		users.find((user) => user.name === employee)?.department;
+	const departments =
+		scope === 'everyone'
+			? [...new Set(users.map((user) => user.department))].sort()
+			: undefined;
+	const listedRequests =
+		scope === 'me'
+			? requests
+			: requests.filter((request) =>
+					matchesSearch(searchTerm, request.employee, request.type),
+				);
+	const starters = dummyNewStarters.filter((starter) =>
+		matchesSearch(searchTerm, starter.name, starter.role),
 	);
-	const open = visible.find((request) => request.id === openId) ?? visible[0];
 
 	return (
 		<>
 			<PageHeaderComponent
 				title="HR"
+				subtitle={subtitles[scope]}
 				actionLabel={canAdd ? 'Request leave' : undefined}
 				onAction={() => setIsFormOpen(true)}
 			>
-				<SearchBarComponent
-					label="Search employees"
-					value={searchTerm}
-					onChange={setSearchTerm}
-				/>
+				{scope !== 'me' && (
+					<SearchBarComponent
+						label="Search people"
+						value={searchTerm}
+						onChange={setSearchTerm}
+					/>
+				)}
 			</PageHeaderComponent>
-			<section className="grid rounded-[32px] border-2 border-accent bg-accent lg:grid-cols-2">
-				<div className="rounded-[30px] bg-paper p-5">
-					{open ? (
-						<LeaveCalendarComponent from={open.from} to={open.to} />
-					) : (
-						<p className="text-mute">No leave to show.</p>
-					)}
+
+			<NeedsAttentionComponent />
+
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+				<LeaveCalendarComponent
+					requests={requests}
+					scopeLabel={scopeLabel}
+					departmentOf={departmentOf}
+					departments={departments}
+				/>
+				<div className="flex flex-col gap-4">
+					<LeaveBalancesComponent />
+					<UpcomingHolidaysComponent />
 				</div>
-				<div className="flex flex-col justify-between gap-3 p-5 text-on-accent">
-					<h2 className="text-[22px] font-normal">Leave requests</h2>
-					<ul className="flex flex-col gap-2">
-						{visible.map((request) => (
-							<li key={request.id}>
-								<button
-									type="button"
-									aria-current={request.id === open?.id}
-									onClick={() => setOpenId(request.id)}
-									className={parseClassnames(
-										'flex w-full cursor-pointer items-center justify-between gap-3 rounded-[28px] border border-on-accent px-5 py-2.5 text-left',
-										{ 'bg-deep text-chip': request.id === open?.id },
-									)}
-								>
-									<span>
-										<b className="font-medium">{request.employee}</b>
-										<br />
-										<span className="text-[13px]">
-											{request.type}, {formatDate(request.from)} to{' '}
-											{formatDate(request.to)}
-										</span>
-									</span>
-									<span className="text-sm">{request.status}</span>
-								</button>
-							</li>
-						))}
-						{visible.length === 0 && <li>No leave requests match.</li>}
-					</ul>
-					{open && (
-						<div className="flex flex-wrap items-end justify-between gap-3">
-							<StatComponent
-								label="Days asked"
-								value={dayCount(open.from, open.to)}
-							/>
-							{open.status === 'Pending' &&
-								(canApprove || open.employee === currentUser.name) &&
-								(open.employee === currentUser.name ? (
-									<span>Waiting for an approver</span>
-								) : (
-									<span className="flex gap-2.5">
-										<IconButtonComponent
-											variant="onAccent"
-											label="Reject leave"
-											icon={CloseIcon}
-											onClick={() => decide(open.id, 'Rejected')}
-										/>
-										<IconButtonComponent
-											variant="solid"
-											label="Approve leave"
-											icon={CheckIcon}
-											onClick={() => decide(open.id, 'Approved')}
-										/>
-									</span>
-								))}
-						</div>
-					)}
-				</div>
-			</section>
-			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				{canViewOnboarding &&
-					dummyNewStarters
-						.filter((starter) => matchesSearch(searchTerm, starter.name))
-						.map((starter) => (
-							<CardLayoutComponent
-								key={starter.name}
-								className="gap-3 rounded-[28px] p-5"
-							>
-								<div>
-									<h2 className="text-[22px] font-light">
-										{starter.name}, onboarding
-									</h2>
-									<p className="text-mute">
-										{starter.role} · starts {formatDate(starter.startDate)}
-									</p>
-								</div>
-								<div className="flex flex-wrap gap-2.5">
-									{starter.steps.map((step) => (
-										<ChipComponent
-											key={step.label}
-											title={step.isDone ? `✓ ${step.label}` : step.label}
-											detail={step.owner}
-										/>
-									))}
-								</div>
-							</CardLayoutComponent>
-						))}
 			</div>
+
+			<LeaveRequestsComponent
+				title={listTitles[scope]}
+				requests={listedRequests}
+				showEmployee={scope !== 'me'}
+			/>
+
+			{canViewOnboarding && <NewStartersComponent starters={starters} />}
+
 			<DialogLayoutComponent
 				title="Request leave"
 				isOpen={isFormOpen}
