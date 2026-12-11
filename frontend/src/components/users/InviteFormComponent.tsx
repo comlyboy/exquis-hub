@@ -3,7 +3,6 @@ import { FormTextInputComponent } from '@/components/forms/FormTextInputComponen
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { toOptions } from '@/lib/options';
 import { inviteSchema, type InviteValues } from '@/schemas/modules.schema';
-import { useAlertStore } from '@/store/alert.store';
 import { useDepartmentsStore } from '@/store/departments.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
@@ -31,13 +30,13 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 	return (
 		<form
 			noValidate
-			onSubmit={handleSubmit((values) => {
+			onSubmit={handleSubmit(async (values) => {
 				const email = values.email.toLowerCase();
 				if (users.some((user) => user.email === email)) {
 					setError('email', { message: 'This person already has an account' });
 					return;
 				}
-				invite({
+				const isInvited = await invite({
 					name: values.name,
 					email,
 					jobTitle: values.jobTitle,
@@ -45,10 +44,7 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 					managerEmail: values.managerEmail || undefined,
 					roleIds: [values.roleId],
 				});
-				useAlertStore
-					.getState()
-					.showSuccess('Added as invited. No email is sent yet.');
-				onDone();
+				if (isInvited) onDone();
 			})}
 		>
 			<FormTextInputComponent control={control} name="name" label="Full name" />
@@ -91,8 +87,8 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 					.map((role) => ({ value: role.id, label: role.name }))}
 			/>
 			<SubmitButtonComponent
-				textContent="Send invite"
-				isDisabled={!formState.isValid}
+				textContent={formState.isSubmitting ? 'Sending' : 'Send invite'}
+				isDisabled={!formState.isValid || formState.isSubmitting}
 			/>
 		</form>
 	);
