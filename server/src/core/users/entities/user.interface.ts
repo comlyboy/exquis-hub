@@ -1,4 +1,5 @@
 import { type UserPermission } from '../../../constant/index.js';
+import { type IBusiness } from '../../business/entities/business.interface.js';
 
 export enum UserTypeEnum {
 	/** The person who registered and created the business: holds every permission, with no roles. */
@@ -28,8 +29,8 @@ export interface IUser {
 	id: string;
 	entityName: 'user';
 	/**
-	 * The list pointer `user:::<business id>`. Set by the DAO, never by callers. Missing for an owner who has verified
-	 * their email but not yet created their business.
+	 * The list pointer `user:::<business id>`, for a person invited into a business. Set by the DAO, never by callers.
+	 * Missing for an owner, who may have several businesses and holds none of them as their own.
 	 */
 	businessId?: string;
 	/** Lowercased. Business addresses only. */
@@ -62,7 +63,7 @@ export interface ICurrentUser extends Omit<
 	'password' | 'verificationCode' | 'refreshTokenIds'
 > {
 	isOwner: boolean;
-	/** False for an owner who has not yet created their business. They can do nothing else until they do. */
-	hasBusiness: boolean;
+	/** The business this request is for. Missing until an owner has chosen one (an owner may have several). */
+	business?: IBusiness;
 	permissions: UserPermission[];
 }

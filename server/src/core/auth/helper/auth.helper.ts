@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+	ForbiddenException,
+	Injectable,
+	UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 
 import { EnvironmentVariables } from '../../../configuration/index.js';
@@ -7,10 +11,12 @@ import {
 	ResponseMessageEnum,
 	type UserPermission,
 } from '../../../constant/index.js';
+import { BusinessesDaoService } from '../../../daos/businesses-dao.service.js';
 import { RolesDaoService } from '../../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../../daos/users-dao.service.js';
 import { parseBusinessId } from '../../../helper/business-key.js';
 import { generateCustomUUID } from '../../../utils/id.js';
+import { type IBusiness } from '../../business/entities/business.interface.js';
 import {
 	UserStatusEnum,
 	UserTypeEnum,
@@ -35,6 +41,7 @@ export class AuthHelper {
 		private readonly jwtService: JwtService,
 		private readonly usersDao: UsersDaoService,
 		private readonly rolesDao: RolesDaoService,
+		private readonly businessesDao: BusinessesDaoService,
 	) {}
 
 	async generateJWTToken<TPayload>({
@@ -108,7 +115,11 @@ export class AuthHelper {
 			payload: { userId: user.id },
 			expiresIn: ACCESS_TOKEN_LIFETIME,
 		});
-		return { token, user: await this.toCurrentUser(user) };
+		return {
+			token,
+			user: await this.toCurrentUser(user),
+			businesses: await this.getBusinessesOf(user),
+		};
 	}
 
 	/** Signs one device out: its refresh token stops working at once. A token that is invalid or already gone is ignored. */
@@ -126,9 +137,16 @@ export class AuthHelper {
 		});
 	}
 
-	/** The person as every route sees them: no secrets, with the permissions their roles add up to. */
-	async toCurrentUser(user: IUser): Promise<ICurrentUser> {
-		const { permissions, isOwner } = await this.resolvePermissions(user);
+	/**
+	 * The person as every route sees them: no secrets, with the permissions they hold in `business`. The owner holds
+	 * every permission, with no roles. Everyone else holds what the roles they were given add up to; a role that was
+	 * deleted gives nothing, even while the person still holds its id.
+	 */
+	async toCurrentUser(
+		user: IUser,
+		business?: IBusiness,
+	): Promise<ICurrentUser> {
+		const isOwner = user.type === UserTypeEnum.OWNER;
 		// Secrets stay in the database: they are never part of what a route or a response sees.
 		const safeUser: Partial<IUser> = { ...user };
 		delete safeUser.password;
@@ -137,26 +155,66 @@ export class AuthHelper {
 		return {
 			...(safeUser as ICurrentUser),
 			isOwner,
-			hasBusiness: !!user.businessId,
-			permissions,
+			...(business ? { business } : {}),
+			permissions: isOwner
+				? DefinedUserPermissionsArray()
+				: await this.resolveStaffPermissions(user),
 		};
 	}
 
-	/**
-	 * The owner holds every permission, with no roles. Everyone else holds what the roles they were given add up to;
-	 * a role that was deleted gives nothing, even while the person still holds its id.
-	 */
-	private async resolvePermissions(user: IUser) {
-		// Someone who has not created a business yet belongs to none, so they hold nothing.
-		if (!user.businessId) return { permissions: [], isOwner: false };
+	/** The businesses this person works in: an owner's own, or the one they were invited into. */
+	async getBusinessesOf(user: Pick<IUser, 'id' | 'type' | 'businessId'>) {
 		if (user.type === UserTypeEnum.OWNER) {
-			return { permissions: DefinedUserPermissionsArray(), isOwner: true };
+			return this.businessesDao.getManyByOwner(user.id);
 		}
+		if (!user.businessId) return [];
+		const business = await this.businessesDao.getById(
+			parseBusinessId(user.businessId),
+		);
+		return business ? [business] : [];
+	}
+
+	/**
+	 * The person for one request, as the JWT strategy puts them on it, working in the business named by the
+	 * `business_id` header. An owner may only name a business they own, and a person invited into a business only
+	 * their own; anything else would reach another business's data. With no header, an invited person works in their
+	 * own business, and an owner in none yet.
+	 */
+	async findUserForRequest(user: IUser, businessId: string | null) {
+		let business: IBusiness | undefined;
+		if (user.type === UserTypeEnum.OWNER) {
+			if (businessId) {
+				const found = await this.businessesDao.getById(businessId);
+				if (!found || found.ownerId !== user.id) {
+					throw new ForbiddenException(
+						'You do not have access to this business.',
+					);
+				}
+				business = found;
+			}
+		} else if (user.businessId) {
+			const ownId = parseBusinessId(user.businessId);
+			if (businessId && businessId !== ownId) {
+				throw new ForbiddenException(
+					'You do not have access to this business.',
+				);
+			}
+			business = await this.businessesDao.getById(ownId);
+			if (business?.deactivatedAtDate) {
+				throw new ForbiddenException('This business is deactivated.');
+			}
+		}
+		return this.toCurrentUser(user, business);
+	}
+
+	private async resolveStaffPermissions(user: IUser) {
+		if (!user.businessId) return [];
 		const roles = await this.rolesDao.getManyByIds(
 			parseBusinessId(user.businessId),
 			user.roleIds,
 		);
-		const permissions = [...new Set(roles.flatMap((role) => role.permissions))];
-		return { permissions: permissions as UserPermission[], isOwner: false };
+		return [
+			...new Set(roles.flatMap((role) => role.permissions)),
+		] as UserPermission[];
 	}
 }

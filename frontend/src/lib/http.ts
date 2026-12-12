@@ -34,16 +34,23 @@ export interface IApiUser {
 	jobTitle: string;
 	roleIds: string[];
 	isOwner: boolean;
-	/** False for an owner who has verified their email but not yet created their business. */
-	hasBusiness: boolean;
 	/** `Invited` until the person has replaced the temporary password from their invitation with their own. */
 	status: string;
 	permissions: string[];
 }
 
+/** A business, as the server describes it. An owner may have several; everyone else has the one they were invited into. */
+export interface IApiBusiness {
+	id: string;
+	name: string;
+	address?: string;
+	ownerId: string;
+	settings: { timeZone: string; clockFormat: string; dateFormat: string };
+}
+
 interface ISessionListeners {
 	/** A refresh gave a new access token and the person as they are now. */
-	onRefreshed: (user: IApiUser) => void;
+	onRefreshed: (user: IApiUser, businesses: IApiBusiness[]) => void;
 	/** The refresh token no longer works: the person has to sign in again. */
 	onExpired: () => void;
 }
@@ -51,6 +58,12 @@ interface ISessionListeners {
 let tokens: IStoredTokens | null = null;
 let listeners: ISessionListeners | null = null;
 let refreshInFlight: Promise<boolean> | null = null;
+/** The business every request is for, sent as the `business_id` header. */
+let currentBusinessId: string | null = null;
+
+export function setCurrentBusinessId(businessId: string | null) {
+	currentBusinessId = businessId;
+}
 
 /** The auth store registers here, so the client can tell it about refreshes without importing it. */
 export function listenToSession(sessionListeners: ISessionListeners) {
@@ -85,6 +98,9 @@ async function send<TData>(
 			headers: {
 				...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
 				...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+				...(accessToken && currentBusinessId
+					? { business_id: currentBusinessId }
+					: {}),
 			},
 			body: body === undefined ? undefined : JSON.stringify(body),
 		});
@@ -110,17 +126,16 @@ function refreshTokens() {
 	refreshInFlight ??= (async () => {
 		if (!tokens) return false;
 		try {
-			const { data } = await send<{ token: string; user: IApiUser }>(
-				'/auth/refresh',
-				'POST',
-				{ refreshToken: tokens.refreshToken },
-				null,
-			);
+			const { data } = await send<{
+				token: string;
+				user: IApiUser;
+				businesses: IApiBusiness[];
+			}>('/auth/refresh', 'POST', { refreshToken: tokens.refreshToken }, null);
 			await setTokens({
 				token: data!.token,
 				refreshToken: tokens.refreshToken,
 			});
-			listeners?.onRefreshed(data!.user);
+			listeners?.onRefreshed(data!.user, data!.businesses ?? []);
 			return true;
 		} catch (error) {
 			// Only a refused refresh token ends the sign-in. A dropped connection must not sign anyone out.

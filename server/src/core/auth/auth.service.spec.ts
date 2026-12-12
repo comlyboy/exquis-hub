@@ -98,15 +98,24 @@ class FakeRolesDao {
 class FakeBusinessesDao {
 	businesses = new Map<
 		string,
-		{ id: string; name: string; ownerEmail: string }
+		{ id: string; name: string; ownerId: string; settings?: unknown }
 	>();
-	async create(business: { name: string; ownerEmail: string }) {
+	async create(business: {
+		name: string;
+		ownerId: string;
+		settings?: unknown;
+	}) {
 		const created = { id: `biz-${this.businesses.size + 1}`, ...business };
 		this.businesses.set(created.id, created);
 		return created;
 	}
-	async deleteOne(id: string) {
-		this.businesses.delete(id);
+	async getById(id: string) {
+		return this.businesses.get(id);
+	}
+	async getManyByOwner(ownerId: string) {
+		return [...this.businesses.values()].filter(
+			(business) => business.ownerId === ownerId,
+		);
 	}
 }
 
@@ -147,6 +156,7 @@ beforeEach(() => {
 		new JwtService(),
 		usersDao as never,
 		rolesDao as never,
+		businessesDao as never,
 	);
 	const mail = {
 		sendPasswordResetMail: async (_user: IUser, code: string) =>
@@ -156,11 +166,7 @@ beforeEach(() => {
 		sendWelcomeMail: async () => undefined,
 	};
 	service = new AuthService(helper, mail as never, usersDao as never);
-	businessService = new BusinessService(
-		businessesDao as never,
-		usersDao as never,
-		helper,
-	);
+	businessService = new BusinessService(businessesDao as never, helper);
 });
 
 describe('login', () => {
@@ -393,7 +399,7 @@ describe('register the owner', () => {
 		expect(result.data.token).toBeTruthy();
 		expect(result.data.refreshToken).toBeTruthy();
 		expect(result.data.user.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
-		expect(result.data.user.hasBusiness).toBe(false);
+		expect(result.data.businesses).toEqual([]);
 		expect(JSON.stringify(result.data)).not.toContain('password');
 		const owner = await usersDao.getByEmail('owner@acme.com');
 		expect(owner?.type).toBe(UserTypeEnum.OWNER);
@@ -430,24 +436,22 @@ describe('register the owner', () => {
 	it('verifying activates the owner, who has no permissions until they create a business', async () => {
 		const { verified } = await registerAndVerify();
 		expect(verified.user.status).toBe(UserStatusEnum.ACTIVE);
-		expect(verified.user.hasBusiness).toBe(false);
-		expect(verified.user.permissions).toEqual([]);
+		expect(verified.businesses).toEqual([]);
 		expect(JSON.stringify(verified)).not.toContain('password');
 	});
 
-	it('creating the business makes the owner its owner, who holds every permission with no roles', async () => {
+	it('creating a business makes the owner its owner, who holds every permission with no roles', async () => {
 		const { registered } = await registerAndVerify();
 		const created = (await businessService.create(registered.user, {
 			name: 'Acme',
 		})) as never as { data: any };
-		expect(created.data.user.hasBusiness).toBe(true);
-		expect(created.data.user.isOwner).toBe(true);
-		expect(created.data.user.permissions).toContain('role:delete');
-		expect([...businessesDao.businesses.values()]).toEqual([
-			{ id: 'biz-1', name: 'Acme', ownerEmail: 'owner@acme.com' },
-		]);
-		// The owner needs no roles, and the business starts with none: the owner makes them.
-		expect(created.data.user.roleIds).toEqual([]);
+		expect(created.data.business.ownerId).toBe(registered.user.id);
+		expect(created.data.business.settings.timeZone).toBe('UTC');
+		expect(created.data.businesses).toHaveLength(1);
+		// The owner holds every permission by being the owner, with no roles; the business starts with none.
+		const owner = await usersDao.getByEmail('owner@acme.com');
+		expect(owner?.businessId).toBeUndefined();
+		expect(owner?.roleIds).toEqual([]);
 		expect(rolesDao.stored.size).toBe(sampleRoles.length);
 	});
 
@@ -458,32 +462,101 @@ describe('register the owner', () => {
 		const created = (await businessService.create(registered.data.user, {
 			name: 'Acme',
 		})) as never as { data: any };
-		expect(created.data.user.hasBusiness).toBe(true);
-		expect(created.data.user.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
+		expect(created.data.businesses).toHaveLength(1);
+		expect((await usersDao.getByEmail(registration.email))?.status).toBe(
+			UserStatusEnum.PENDING_VERIFICATION,
+		);
 	});
 
-	it('does not let someone who already has a business create another', async () => {
+	it('lets an owner have several businesses, each their own', async () => {
 		const { registered } = await registerAndVerify();
-		const created = (await businessService.create(registered.user, {
+		await businessService.create(registered.user, {
+			name: 'Acme',
+			timeZone: 'Africa/Lagos',
+		});
+		const second = (await businessService.create(registered.user, {
+			name: 'Acme East',
+			address: '12 Harbour Road',
+		})) as never as { data: any };
+		expect(second.data.businesses.map((b: any) => b.name)).toEqual([
+			'Acme',
+			'Acme East',
+		]);
+		expect(second.data.businesses[0].settings.timeZone).toBe('Africa/Lagos');
+		const login = (await service.login({
+			email: registration.email,
+			password: PASSWORD,
+		})) as never as { data: any };
+		expect(login.data.businesses).toHaveLength(2);
+	});
+
+	it('keeps an owner out of another owner’s business', async () => {
+		const first = await registerAndVerify('owner@acme.com');
+		const acme = (await businessService.create(first.registered.user, {
 			name: 'Acme',
 		})) as never as { data: any };
+		const second = await registerAndVerify('other@globex.com');
+		const helper = (service as never as { authHelper: AuthHelper }).authHelper;
+		const globexOwner = (await usersDao.getByEmail('other@globex.com'))!;
 		await expect(
-			businessService.create(created.data.user, { name: 'Again' }),
-		).rejects.toThrow(ConflictException);
-		expect(businessesDao.businesses.size).toBe(1);
+			helper.findUserForRequest(globexOwner, acme.data.business.id),
+		).rejects.toThrow(ForbiddenException);
+		void second;
 	});
 
-	it('gives every owner a business of their own', async () => {
+	it('works in the business named on the request, for its own owner', async () => {
+		const { registered } = await registerAndVerify();
+		const acme = (await businessService.create(registered.user, {
+			name: 'Acme',
+		})) as never as { data: any };
+		const helper = (service as never as { authHelper: AuthHelper }).authHelper;
+		const owner = (await usersDao.getByEmail(registration.email))!;
+		const request = await helper.findUserForRequest(
+			owner,
+			acme.data.business.id,
+		);
+		expect(request.business?.name).toBe('Acme');
+		expect(request.permissions).toContain('role:delete');
+	});
+
+	it('refuses a person invited into one business who names another', async () => {
+		const user = await addUser({ businessId: 'user:::acme' });
+		businessesDao.businesses.set('acme', {
+			id: 'acme',
+			name: 'Acme',
+			ownerId: 'owner-x',
+		});
+		const helper = (service as never as { authHelper: AuthHelper }).authHelper;
+		await expect(helper.findUserForRequest(user, 'globex')).rejects.toThrow(
+			ForbiddenException,
+		);
+		const own = await helper.findUserForRequest(user, null);
+		expect(own.business?.id).toBe('acme');
+	});
+
+	it('only an owner can create a business', async () => {
+		const user = await addUser();
+		const helper = (service as never as { authHelper: AuthHelper }).authHelper;
+		const current = await helper.toCurrentUser(user);
+		await expect(
+			businessService.create(current, { name: 'Sneaky' }),
+		).rejects.toThrow(ForbiddenException);
+	});
+
+	it('gives every owner their own businesses, apart from every other owner', async () => {
 		const first = await registerAndVerify('owner@acme.com');
 		await businessService.create(first.registered.user, { name: 'Acme' });
 		const second = await registerAndVerify('other@globex.com');
 		await businessService.create(second.registered.user, { name: 'Globex' });
-		expect((await usersDao.getByEmail('owner@acme.com'))?.businessId).toBe(
-			'user:::biz-1',
-		);
-		expect((await usersDao.getByEmail('other@globex.com'))?.businessId).toBe(
-			'user:::biz-2',
-		);
+		const helper = (service as never as { authHelper: AuthHelper }).authHelper;
+		const acmeOwner = (await usersDao.getByEmail('owner@acme.com'))!;
+		const globexOwner = (await usersDao.getByEmail('other@globex.com'))!;
+		expect(
+			(await helper.getBusinessesOf(acmeOwner)).map((b) => b.name),
+		).toEqual(['Acme']);
+		expect(
+			(await helper.getBusinessesOf(globexOwner)).map((b) => b.name),
+		).toEqual(['Globex']);
 	});
 
 	it('refuses any email that already has an account, verified or not', async () => {

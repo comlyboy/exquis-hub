@@ -1,29 +1,40 @@
 import { create } from 'zustand';
 
 import { type UserPermission } from '@/data/permissions';
-import { getUser, saveLastSignIn, saveUser } from '@/database/auth.db';
+import {
+	getSessionData,
+	saveLastSignIn,
+	saveSessionData,
+} from '@/database/auth.db';
 import {
 	listenToSession,
 	loadSavedTokens,
 	refreshTokens,
 	sendHttpRequest,
+	setCurrentBusinessId,
 	setTokens,
+	type IApiBusiness,
 	type IApiUser,
 } from '@/lib/http';
 import { useAlertStore } from '@/store/alert.store';
+import { useRolesStore } from '@/store/roles.store';
 import { applyThemeForUser } from '@/store/theme.store';
+import { useUsersStore } from '@/store/users.store';
 
 /** What sign in and verifying an email answer with. */
 interface ISignInAnswer {
 	token: string;
 	refreshToken: string;
 	user: IApiUser;
+	businesses: IApiBusiness[];
 }
 
 interface IAuthStore {
 	/** True while someone is signed in. Set from the server's answer, never assumed. */
 	isAuthenticated: boolean;
 	session: ISession | null;
+	/** The server's description of the signed-in person, kept to rebuild the session when the business changes. */
+	apiUser: IApiUser | null;
 	/** False until the person has been fetched once this session, so a guard can wait instead of turning anyone away. */
 	hasLoadedPermissions: boolean;
 	/** Signs in. Failures are shown to the person as an alert, so this never throws; it resolves false when refused. */
@@ -53,13 +64,18 @@ interface IAuthStore {
 		currentPassword: string,
 		newPassword: string,
 	) => Promise<boolean>;
-	/** The verified owner creates their business, and becomes its owner. Resolves false when refused. */
-	createBusiness: (name: string) => Promise<boolean>;
+	/** An owner creates a business, as many as they like, and starts working in it. Resolves false when refused. */
+	createBusiness: (values: {
+		name: string;
+		address?: string;
+	}) => Promise<boolean>;
+	/** An owner moves to another of their businesses. What was loaded for the last one is forgotten. */
+	switchBusiness: (businessId: string) => void;
 	/** An invited person replaces the temporary password with their own and accepts the rules. Resolves false when refused. */
 	activateAccount: (password: string) => Promise<boolean>;
 	signOut: () => Promise<void>;
-	/** Used when the server sends back the person afresh, such as after a refresh. */
-	setSessionFromUser: (user: IApiUser) => void;
+	/** Used when the server sends back the person afresh, such as after a refresh. Without `businesses`, the ones already known stay. */
+	setSessionFromUser: (user: IApiUser, businesses?: IApiBusiness[]) => void;
 	/**
 	 * Who is signed in comes from this device's saved session on every start, so a reload (even offline) keeps the
 	 * person in. Nothing renders until this resolves; the server then confirms the person in the background.
@@ -75,15 +91,41 @@ interface IAuthStore {
 let pendingPermissionsRequest: Promise<void> | null = null;
 
 export const useAuthStore = create<IAuthStore>((set, get) => {
+	/**
+	 * Makes this person, with these businesses, the session. They keep working in the business they were in if it is
+	 * still theirs, else the one named (a business just created), else the first.
+	 */
+	function applySession(
+		user: IApiUser,
+		businesses: IApiBusiness[],
+		preferredBusinessId?: string,
+	) {
+		const business =
+			businesses.find(
+				(item) =>
+					item.id === (preferredBusinessId ?? get().session?.business?.id),
+			) ??
+			businesses[0] ??
+			null;
+		setCurrentBusinessId(business?.id ?? null);
+		set({
+			isAuthenticated: true,
+			apiUser: user,
+			session: buildSession(user, businesses, business),
+		});
+		void saveSessionData({
+			user,
+			businesses,
+			businessId: business?.id ?? null,
+		}).catch(() => {});
+		void applyThemeForUser(user.email);
+	}
+
 	/** Keeps the tokens and makes the answer's person the signed-in one. */
 	async function startSession(answer: ISignInAnswer) {
 		await setTokens({ token: answer.token, refreshToken: answer.refreshToken });
-		set({
-			isAuthenticated: true,
-			session: buildSession(answer.user),
-			hasLoadedPermissions: true,
-		});
-		void saveUser(answer.user).catch(() => {});
+		applySession(answer.user, answer.businesses ?? []);
+		set({ hasLoadedPermissions: true });
 		// Remembered so the next visit offers this account. Not remembering never blocks signing in.
 		void saveLastSignIn({
 			email: answer.user.email,
@@ -96,6 +138,7 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 	return {
 		isAuthenticated: false,
 		session: null,
+		apiUser: null,
 		hasLoadedPermissions: false,
 		signIn: async (email, password) => {
 			try {
@@ -131,12 +174,15 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 		},
 		verifyEmail: async (verificationCode) => {
 			try {
-				const { data } = await sendHttpRequest<{ user: IApiUser }>({
+				const { data } = await sendHttpRequest<{
+					user: IApiUser;
+					businesses: IApiBusiness[];
+				}>({
 					url: '/auth/verify-email',
 					method: 'POST',
 					data: { verificationCode },
 				});
-				get().setSessionFromUser(data!.user);
+				get().setSessionFromUser(data!.user, data!.businesses);
 				return true;
 			} catch (error) {
 				useAlertStore.getState().showError(error, 'Could not verify the code.');
@@ -214,15 +260,26 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				return false;
 			}
 		},
-		createBusiness: async (name) => {
+		createBusiness: async ({ name, address }) => {
 			try {
-				const { data } = await sendHttpRequest<{ user: IApiUser }>({
+				const { data } = await sendHttpRequest<{
+					business: IApiBusiness;
+					businesses: IApiBusiness[];
+				}>({
 					url: '/businesses',
 					method: 'POST',
-					data: { name },
+					data: {
+						name,
+						...(address ? { address } : {}),
+						// The owner's own time zone, so the business starts in the right one.
+						timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+					},
 				});
-				set({ session: buildSession(data!.user) });
-				void saveUser(data!.user).catch(() => {});
+				const user = get().apiUser;
+				if (user) applySession(user, data!.businesses, data!.business.id);
+				// Another business means other roles and people.
+				useRolesStore.getState().reset();
+				useUsersStore.getState().reset();
 				return true;
 			} catch (error) {
 				useAlertStore
@@ -230,6 +287,16 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					.showError(error, 'Could not create the business.');
 				return false;
 			}
+		},
+		switchBusiness: (businessId) => {
+			const { apiUser, session } = get();
+			if (!apiUser || !session) return;
+			if (!session.businesses.some((business) => business.id === businessId)) {
+				return;
+			}
+			applySession(apiUser, session.businesses, businessId);
+			useRolesStore.getState().reset();
+			useUsersStore.getState().reset();
 		},
 		activateAccount: async (password) => {
 			try {
@@ -252,9 +319,11 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			const savedTokens = await loadSavedTokens();
 			// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
 			// it runs in the background and a slow or failed answer never keeps the person on the page.
+			setCurrentBusinessId(null);
 			set({
 				isAuthenticated: false,
 				session: null,
+				apiUser: null,
 				hasLoadedPermissions: false,
 			});
 			await setTokens(null);
@@ -267,24 +336,21 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				}).catch((error) => console.warn('Sign out not recorded', error));
 			}
 		},
-		setSessionFromUser: (user) => {
-			set({ isAuthenticated: true, session: buildSession(user) });
-			void saveUser(user).catch(() => {});
-			void applyThemeForUser(user.email);
+		setSessionFromUser: (user, businesses) => {
+			applySession(user, businesses ?? get().session?.businesses ?? []);
 		},
 		restoreAuthentication: async () => {
 			const savedTokens = await loadSavedTokens();
-			const savedUser = savedTokens
-				? await getUser<IApiUser>().catch(() => null)
-				: null;
 			if (!savedTokens) return;
-			if (!savedUser) {
-				// A session saved before the person was kept alongside it: ask the server who this is.
+			const saved = await getSessionData<IApiUser, IApiBusiness>().catch(
+				() => null,
+			);
+			if (!saved) {
+				// A session saved before the businesses were kept with it: ask the server who this is.
 				await refreshTokens();
 				return;
 			}
-			set({ isAuthenticated: true, session: buildSession(savedUser) });
-			void applyThemeForUser(savedUser.email);
+			applySession(saved.user, saved.businesses, saved.businessId ?? undefined);
 			void get().loadPermissions();
 		},
 		loadPermissions: (force = false) => {
@@ -292,12 +358,12 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			// Restoring the session and a route guard can both ask at once; they share one request.
 			pendingPermissionsRequest ??= (async () => {
 				try {
-					const { data } = await sendHttpRequest<{ user: IApiUser }>({
-						url: '/users/me',
-					});
+					const { data } = await sendHttpRequest<{
+						user: IApiUser;
+						businesses: IApiBusiness[];
+					}>({ url: '/users/me' });
 					if (data?.user && get().isAuthenticated) {
-						set({ session: buildSession(data.user) });
-						void saveUser(data.user).catch(() => {});
+						applySession(data.user, data.businesses ?? []);
 					}
 				} catch {
 					// Offline or a hiccup: the saved person stays. The server still decides what each request may do.
@@ -313,13 +379,17 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 
 // A refresh keeps the session in step with the server: a role edited elsewhere reaches this tab here.
 listenToSession({
-	onRefreshed: (user) => useAuthStore.getState().setSessionFromUser(user),
-	onExpired: () =>
+	onRefreshed: (user, businesses) =>
+		useAuthStore.getState().setSessionFromUser(user, businesses),
+	onExpired: () => {
+		setCurrentBusinessId(null);
 		useAuthStore.setState({
 			isAuthenticated: false,
 			session: null,
+			apiUser: null,
 			hasLoadedPermissions: false,
-		}),
+		});
+	},
 });
 
 export interface ISession {
@@ -330,6 +400,10 @@ export interface ISession {
 	isInvited: boolean;
 	/** An owner who has registered but not yet entered the emailed code. */
 	isPendingVerification: boolean;
+	/** The business they are working in: an owner's chosen one, or the one they were invited into. */
+	business: IApiBusiness | null;
+	/** Every business they work in. An owner may have several; there is none until the first is created. */
+	businesses: IApiBusiness[];
 	firstName: string;
 	initials: string;
 	email: string;
@@ -339,7 +413,11 @@ export interface ISession {
 	permissions: UserPermission[];
 }
 
-function buildSession(user: IApiUser): ISession {
+function buildSession(
+	user: IApiUser,
+	businesses: IApiBusiness[],
+	business: IApiBusiness | null,
+): ISession {
 	const parts = user.name.split(' ');
 	return {
 		name: user.name,
@@ -355,7 +433,9 @@ function buildSession(user: IApiUser): ISession {
 			.toUpperCase(),
 		email: user.email,
 		isOwner: user.isOwner,
-		hasBusiness: user.hasBusiness,
+		business,
+		businesses,
+		hasBusiness: businesses.length > 0,
 		roleIds: user.roleIds,
 		permissions: user.permissions as UserPermission[],
 	};
@@ -395,6 +475,8 @@ export function useCurrentUser(): ISession {
 			initials: '',
 			email: '',
 			isOwner: false,
+			business: null,
+			businesses: [],
 			hasBusiness: false,
 			roleIds: [],
 			permissions: [],

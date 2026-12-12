@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
 import { RateLimit } from '../../decorator/rate-limit.decorator.js';
@@ -13,7 +13,12 @@ import { CreateBusinessDto } from './dto/business.dto.js';
 export class BusinessController {
 	constructor(private readonly businessService: BusinessService) {}
 
-	/** Any signed-in person without a business: the owner's next step after verifying their email. */
+	@Get()
+	getBusinesses(@CurrentUser() currentUser: ICurrentUser) {
+		return this.businessService.getBusinesses(currentUser);
+	}
+
+	/** An owner creates a business, as many as they like. */
 	@Post()
 	create(
 		@RateLimit({ windowMs: minutes(60), limit: 10 }) _rateLimit: void,

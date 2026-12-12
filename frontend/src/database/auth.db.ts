@@ -32,13 +32,30 @@ export async function getTokens(): Promise<IStoredTokens | null> {
 	});
 }
 
-/** The signed-in person as the server last described them, so a reload (even offline) starts signed in. */
-export async function saveUser<TUser>(user: TUser): Promise<void> {
-	await database.put({ storeName: AUTH_STORE, key: USER_KEY, data: user });
+/** What this device keeps of the session: who is signed in, their businesses, and the one they are working in. */
+export interface ISavedSessionData<TUser, TBusiness> {
+	user: TUser;
+	businesses: TBusiness[];
+	businessId: string | null;
 }
 
-export async function getUser<TUser>(): Promise<TUser | null> {
-	return database.get<TUser>({ storeName: AUTH_STORE, key: USER_KEY });
+/** So a reload (even offline) starts signed in, in the same business. */
+export async function saveSessionData<TUser, TBusiness>(
+	data: ISavedSessionData<TUser, TBusiness>,
+): Promise<void> {
+	await database.put({ storeName: AUTH_STORE, key: USER_KEY, data });
+}
+
+/** Null when nothing is saved, or what is saved comes from before businesses were kept with it. */
+export async function getSessionData<
+	TUser,
+	TBusiness,
+>(): Promise<ISavedSessionData<TUser, TBusiness> | null> {
+	const saved = await database.get<ISavedSessionData<TUser, TBusiness>>({
+		storeName: AUTH_STORE,
+		key: USER_KEY,
+	});
+	return saved && Array.isArray(saved.businesses) ? saved : null;
 }
 
 /** Ends the sign-in. The accounts the device remembers stay, so the next person can pick theirs. */

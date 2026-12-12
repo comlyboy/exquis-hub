@@ -42,7 +42,13 @@ export function RegisterPageComponent() {
 	const { control, handleSubmit, trigger, formState } =
 		initUseForm<RegisterValues>({
 			formSchema: registerSchema,
-			defaultValues: { name: '', email: '', password: '', businessName: '' },
+			defaultValues: {
+				name: '',
+				email: '',
+				password: '',
+				businessName: '',
+				address: '',
+			},
 		});
 	const values = useWatch({ control });
 	const isPersonalStepValid = registerPersonalSchema.safeParse(values).success;
@@ -66,7 +72,12 @@ export function RegisterPageComponent() {
 				password: submitted.password,
 			}));
 		if (!isRegistered) return;
-		if (await createBusiness(submitted.businessName)) {
+		if (
+			await createBusiness({
+				name: submitted.businessName,
+				address: submitted.address || undefined,
+			})
+		) {
 			void navigate('/', { replace: true });
 		}
 	});
@@ -119,6 +130,12 @@ export function RegisterPageComponent() {
 						control={control}
 						name="businessName"
 						label="Business name"
+					/>
+					<FormTextInputComponent
+						control={control}
+						name="address"
+						label="Address (optional)"
+						autoComplete="street-address"
 					/>
 					<SubmitButtonComponent
 						textContent={

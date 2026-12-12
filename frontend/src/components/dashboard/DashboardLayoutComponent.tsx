@@ -125,7 +125,9 @@ export function DashboardLayoutComponent() {
 						{!isCollapsed && (
 							<span className="flex min-w-0 flex-col">
 								<span className="truncate text-sm">{session?.name}</span>
-								<span className="text-[11px] text-mute">Your profile</span>
+								<span className="truncate text-[11px] text-mute">
+									{session?.business?.name ?? 'Your profile'}
+								</span>
 							</span>
 						)}
 					</Link>

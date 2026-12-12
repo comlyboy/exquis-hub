@@ -7,7 +7,6 @@ import {
 import { MailService } from '../../common/mail/mail.service.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
-import { parseBusinessId } from '../../helper/business-key.js';
 import { apiResult } from '../../utils/api-result.js';
 import { hashWithBcrypt } from '../../utils/bcrypt.js';
 import { generateRandomId } from '../../utils/id.js';
@@ -35,13 +34,8 @@ export class UsersService {
 	) {}
 
 	/** Everyone in the caller's business, without their secrets. */
-	async getUsers(currentUser: ICurrentUser) {
-		if (!currentUser.businessId) {
-			throw new BadRequestException('Create your business first.');
-		}
-		const users = await this.usersDao.getAll(
-			parseBusinessId(currentUser.businessId),
-		);
+	async getUsers(businessId: string) {
+		const users = await this.usersDao.getAll(businessId);
 		return apiResult({
 			data: {
 				users: users.map(
@@ -71,25 +65,30 @@ export class UsersService {
 		});
 	}
 
-	/** The signed-in person, as the frontend builds its session from. */
-	getMe(currentUser: ICurrentUser) {
-		return apiResult({ data: { user: currentUser } });
+	/** The signed-in person and the businesses they work in, as the frontend builds its session from. */
+	async getMe(currentUser: ICurrentUser) {
+		return apiResult({
+			data: {
+				user: currentUser,
+				businesses: await this.authHelper.getBusinessesOf(currentUser),
+			},
+		});
 	}
 
 	/**
 	 * Creates the account with a generated temporary password, which is emailed to them. They sign in with it and are
 	 * taken to set their own.
 	 */
-	async invite(inviteUserDto: InviteUserDto, currentUser: ICurrentUser) {
+	async invite(
+		inviteUserDto: InviteUserDto,
+		businessId: string,
+		currentUser: ICurrentUser,
+	) {
 		if (await this.usersDao.getByEmail(inviteUserDto.email)) {
 			throw new ConflictException(
 				'Someone with that email already has an account.',
 			);
 		}
-		if (!currentUser.businessId) {
-			throw new BadRequestException('Create your business first.');
-		}
-		const businessId = parseBusinessId(currentUser.businessId);
 		const roles = await this.rolesDao.getManyByIds(
 			businessId,
 			inviteUserDto.roleIds,

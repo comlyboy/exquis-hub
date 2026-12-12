@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { AppearanceSettingsComponent } from '@/components/account/AppearanceSettingsComponent';
+import { BusinessesCardComponent } from '@/components/account/BusinessesCardComponent';
 import { ChangePasswordComponent } from '@/components/account/ChangePasswordComponent';
 import { DiscordSettingsComponent } from '@/components/account/DiscordSettingsComponent';
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
@@ -148,6 +149,7 @@ export function ProfilePageComponent() {
 							<p className="text-mute">Not set. Ask an Admin to set one.</p>
 						)}
 					</CardLayoutComponent>
+					<BusinessesCardComponent />
 					<AppearanceSettingsComponent />
 					<DiscordSettingsComponent key={currentUser.email} />
 					<CardLayoutComponent>

@@ -12,7 +12,6 @@ import {
 } from '../../constant/index.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
-import { parseBusinessId } from '../../helper/business-key.js';
 import { apiResult } from '../../utils/api-result.js';
 import { type ICurrentUser } from '../users/entities/user.interface.js';
 import { type CreateRoleDto, type UpdateRoleDto } from './dto/role.dto.js';
@@ -24,19 +23,22 @@ export class RolesService {
 		private readonly usersDao: UsersDaoService,
 	) {}
 
-	async getRoles(currentUser: ICurrentUser) {
-		const roles = await this.rolesDao.getAll(this.businessIdOf(currentUser));
+	async getRoles(businessId: string) {
+		const roles = await this.rolesDao.getAll(businessId);
 		return apiResult({ data: { roles } });
 	}
 
-	async getRole(currentUser: ICurrentUser, roleId: string) {
-		const role = await this.findRole(this.businessIdOf(currentUser), roleId);
+	async getRole(businessId: string, roleId: string) {
+		const role = await this.findRole(businessId, roleId);
 		return apiResult({ data: { role } });
 	}
 
 	/** Roles come before people: an owner builds the roles first, then invites people into them. */
-	async createRole(currentUser: ICurrentUser, dto: CreateRoleDto) {
-		const businessId = this.businessIdOf(currentUser);
+	async createRole(
+		businessId: string,
+		currentUser: ICurrentUser,
+		dto: CreateRoleDto,
+	) {
 		this.assertCanGrant(currentUser, dto.permissions);
 		await this.assertNameIsFree(businessId, dto.name);
 		const role = await this.rolesDao.create(businessId, {
@@ -49,11 +51,11 @@ export class RolesService {
 	}
 
 	async updateRole(
+		businessId: string,
 		currentUser: ICurrentUser,
 		roleId: string,
 		dto: UpdateRoleDto,
 	) {
-		const businessId = this.businessIdOf(currentUser);
 		await this.findRole(businessId, roleId);
 		this.assertCanGrant(currentUser, dto.permissions);
 		await this.assertNameIsFree(businessId, dto.name, roleId);
@@ -69,8 +71,11 @@ export class RolesService {
 		});
 	}
 
-	async deleteRole(currentUser: ICurrentUser, roleId: string) {
-		const businessId = this.businessIdOf(currentUser);
+	async deleteRole(
+		businessId: string,
+		currentUser: ICurrentUser,
+		roleId: string,
+	) {
 		await this.findRole(businessId, roleId);
 		// Deleting a role someone still holds would quietly take their access away.
 		const holders = (await this.usersDao.getAll(businessId)).filter((user) =>
@@ -87,14 +92,6 @@ export class RolesService {
 			deletedByUserId: currentUser.id,
 		});
 		return apiResult({ message: 'Role deleted!' });
-	}
-
-	/** A role belongs to a business, so someone who has not created theirs yet has none to work with. */
-	private businessIdOf(currentUser: ICurrentUser) {
-		if (!currentUser.businessId) {
-			throw new BadRequestException('Create your business first.');
-		}
-		return parseBusinessId(currentUser.businessId);
 	}
 
 	private async findRole(businessId: string, roleId: string) {

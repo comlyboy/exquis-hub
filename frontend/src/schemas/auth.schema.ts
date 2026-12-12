@@ -33,6 +33,7 @@ export const registerBusinessSchema = z.object({
 		.trim()
 		.min(2, 'Enter your business name')
 		.max(100, 'Keep it under 100 characters'),
+	address: z.string().trim().max(200, 'Keep it under 200 characters'),
 });
 
 export const registerSchema = registerPersonalSchema.extend(
@@ -79,6 +80,7 @@ export const changePasswordSchema = z
 	});
 
 export type RegisterValues = z.infer<typeof registerSchema>;
+export type RegisterBusinessValues = z.infer<typeof registerBusinessSchema>;
 export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

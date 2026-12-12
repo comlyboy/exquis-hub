@@ -7,6 +7,7 @@ export const apiPathPrefix = 'v1';
 
 export enum ResponseMessageEnum {
 	INTERNAL_SERVER_ERROR = 'Error occured in the server!',
+	NO_BUSINESS_FOUND = 'Choose which business you are working in.',
 	ROLE_MISMACHED = 'You do not have the permission(s) to perform this action(s)!',
 	WRONG_PASSWORD = 'Invalid login credentials!',
 	ACTIVATION_REQUIRED = 'Set your own password to finish setting up your account.',

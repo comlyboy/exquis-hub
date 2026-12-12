@@ -10,6 +10,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 
 import { DefinedUserPermissions } from '../../constant/index.js';
+import { CurrentBusiness } from '../../decorator/business.decorator.js';
 import { RequiredPermissions } from '../../decorator/permission.decorator.js';
 import { CurrentUser } from '../../decorator/user.decorator.js';
 import { PermissionGuard } from '../../guard/permission.guard.js';
@@ -40,8 +41,8 @@ export class UsersController {
 
 	@Get()
 	@RequiredPermissions(DefinedUserPermissions.user.view)
-	getUsers(@CurrentUser() currentUser: ICurrentUser) {
-		return this.usersService.getUsers(currentUser);
+	getUsers(@CurrentBusiness('id') businessId: string) {
+		return this.usersService.getUsers(businessId);
 	}
 
 	@Post()
@@ -49,8 +50,9 @@ export class UsersController {
 	@RequiredPermissions(DefinedUserPermissions.user.add)
 	invite(
 		@Body() inviteUserDto: InviteUserDto,
+		@CurrentBusiness('id') businessId: string,
 		@CurrentUser() currentUser: ICurrentUser,
 	) {
-		return this.usersService.invite(inviteUserDto, currentUser);
+		return this.usersService.invite(inviteUserDto, businessId, currentUser);
 	}
 }

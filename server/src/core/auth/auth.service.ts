@@ -82,6 +82,8 @@ export class AuthService {
 				token: accessToken,
 				refreshToken,
 				user: await this.authHelper.toCurrentUser(owner),
+				// A new owner has no business yet: the register page creates the first one next.
+				businesses: [],
 			},
 		});
 	}
@@ -107,7 +109,10 @@ export class AuthService {
 		await this.mailService.sendWelcomeMail(verified);
 		return apiResult({
 			message: 'Verification successful!',
-			data: { user: await this.authHelper.toCurrentUser(verified) },
+			data: {
+				user: await this.authHelper.toCurrentUser(verified),
+				businesses: await this.authHelper.getBusinessesOf(verified),
+			},
 		});
 	}
 
@@ -145,15 +150,16 @@ export class AuthService {
 				token,
 				refreshToken,
 				user: await this.authHelper.toCurrentUser(user),
+				businesses: await this.authHelper.getBusinessesOf(user),
 			},
 		});
 	}
 
-	/** A new access token for a valid refresh token, with the person as they are now. */
+	/** A new access token for a valid refresh token, with the person and their businesses as they are now. */
 	async refreshSession(refreshToken: string) {
-		const { token, user } =
+		const { token, user, businesses } =
 			await this.authHelper.refreshAccessToken(refreshToken);
-		return apiResult({ data: { token, user } });
+		return apiResult({ data: { token, user, businesses } });
 	}
 
 	/** Signs one device out for good: its refresh token stops working. */

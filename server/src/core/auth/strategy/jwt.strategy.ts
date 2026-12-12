@@ -72,6 +72,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		) {
 			throw new ForbiddenException(ResponseMessageEnum.ACTIVATION_REQUIRED);
 		}
-		return this.authHelper.toCurrentUser(user);
+		return this.authHelper.findUserForRequest(
+			user,
+			request.header('business_id') || null,
+		);
 	}
 }

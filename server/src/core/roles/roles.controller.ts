@@ -13,6 +13,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 
 import { DefinedUserPermissions } from '../../constant/index.js';
+import { CurrentBusiness } from '../../decorator/business.decorator.js';
 import { RequiredPermissions } from '../../decorator/permission.decorator.js';
 import { CurrentUser } from '../../decorator/user.decorator.js';
 import { PermissionGuard } from '../../guard/permission.guard.js';
@@ -30,45 +31,53 @@ export class RolesController {
 	// Whoever invites or assigns people needs to see the roles to choose from, even without `role:view`.
 	@Get()
 	@RequiredPermissions(role.view, user.add, user.assignRole)
-	getRoles(@CurrentUser() currentUser: ICurrentUser) {
-		return this.rolesService.getRoles(currentUser);
+	getRoles(@CurrentBusiness('id') businessId: string) {
+		return this.rolesService.getRoles(businessId);
 	}
 
 	@Get(':roleId')
 	@RequiredPermissions(role.view, user.add, user.assignRole)
 	getRole(
-		@CurrentUser() currentUser: ICurrentUser,
+		@CurrentBusiness('id') businessId: string,
 		@Param('roleId') roleId: string,
 	) {
-		return this.rolesService.getRole(currentUser, roleId);
+		return this.rolesService.getRole(businessId, roleId);
 	}
 
 	@Post()
 	@HttpCode(HttpStatus.CREATED)
 	@RequiredPermissions(role.add)
 	createRole(
+		@CurrentBusiness('id') businessId: string,
 		@CurrentUser() currentUser: ICurrentUser,
 		@Body() createRoleDto: CreateRoleDto,
 	) {
-		return this.rolesService.createRole(currentUser, createRoleDto);
+		return this.rolesService.createRole(businessId, currentUser, createRoleDto);
 	}
 
 	@Patch(':roleId')
 	@RequiredPermissions(role.edit)
 	updateRole(
+		@CurrentBusiness('id') businessId: string,
 		@CurrentUser() currentUser: ICurrentUser,
 		@Param('roleId') roleId: string,
 		@Body() updateRoleDto: UpdateRoleDto,
 	) {
-		return this.rolesService.updateRole(currentUser, roleId, updateRoleDto);
+		return this.rolesService.updateRole(
+			businessId,
+			currentUser,
+			roleId,
+			updateRoleDto,
+		);
 	}
 
 	@Delete(':roleId')
 	@RequiredPermissions(role.delete)
 	deleteRole(
+		@CurrentBusiness('id') businessId: string,
 		@CurrentUser() currentUser: ICurrentUser,
 		@Param('roleId') roleId: string,
 	) {
-		return this.rolesService.deleteRole(currentUser, roleId);
+		return this.rolesService.deleteRole(businessId, currentUser, roleId);
 	}
 }
