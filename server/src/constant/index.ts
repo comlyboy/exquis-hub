@@ -36,14 +36,13 @@ export enum DatabaseGsiNameEnum {
 }
 
 /**
- * Whether app email is sent. Off for now: nothing calls SES, so no SES setup is needed yet. Locally the code is
- * printed in the server log instead; once deployed it is not printed anywhere. Turn it on when the sender below is
- * a verified SES identity.
+ * Who app email comes from. Its domain must be a verified SES identity in `mailRegion`. It borrows the Workinance mail
+ * domain for now; switch to an Exquis domain once one is verified.
  */
-export const isMailEnabled = false;
+export const mailSender = 'Exquis Hub <noreply@mail.workinance.com>';
 
-/** Who app email comes from. Its domain must be a verified SES identity. */
-export const mailSender = 'Exquis Hub <noreply@mail.exquisappfactory.com>';
+/** The region whose SES identities and sending limits apply. */
+export const mailRegion = 'us-east-1';
 
 /** At least 10 characters with a letter and a number. Applied wherever a person sets a password. */
 export const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{10,}$/;

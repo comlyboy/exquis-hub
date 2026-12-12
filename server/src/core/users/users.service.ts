@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 
 import { MailService } from '../../common/mail/mail.service.js';
-import { isMailEnabled } from '../../constant/index.js';
 import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
 import { parseBusinessId } from '../../helper/business-key.js';
@@ -41,7 +40,7 @@ export class UsersService {
 
 	/**
 	 * Creates the account with a generated temporary password, which is emailed to them. They sign in with it and are
-	 * taken to set their own. While email is off the inviter is handed the password instead, so it can be passed on.
+	 * taken to set their own.
 	 */
 	async invite(inviteUserDto: InviteUserDto, currentUser: ICurrentUser) {
 		if (await this.usersDao.getByEmail(inviteUserDto.email)) {
@@ -83,7 +82,6 @@ export class UsersService {
 			message: 'Invitation sent!',
 			data: {
 				user: await this.authHelper.toCurrentUser(user),
-				...(isMailEnabled ? {} : { temporaryPassword }),
 			},
 		});
 	}

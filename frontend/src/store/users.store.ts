@@ -15,9 +15,7 @@ export const useUsersStore = create<IUsersStore>((set) => ({
 	users: dummyUsers,
 	invite: async (user) => {
 		try {
-			const { message, data } = await sendHttpRequest<{
-				temporaryPassword?: string;
-			}>({
+			const { message } = await sendHttpRequest({
 				url: '/users',
 				method: 'POST',
 				data: {
@@ -32,14 +30,11 @@ export const useUsersStore = create<IUsersStore>((set) => ({
 			set(({ users }) => ({
 				users: [...users, { ...user, status: 'Invited' }],
 			}));
-			useAlertStore.getState().showSuccess(
-				// With email off the server hands the password back, so the inviter can pass it on.
-				data?.temporaryPassword
-					? `Invited. Temporary password: ${data.temporaryPassword}`
-					: typeof message === 'string'
-						? message
-						: 'Invitation sent!',
-			);
+			useAlertStore
+				.getState()
+				.showSuccess(
+					typeof message === 'string' ? message : 'Invitation sent!',
+				);
 			return true;
 		} catch (error) {
 			useAlertStore.getState().showError(error, 'Could not invite them.');

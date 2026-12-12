@@ -99,11 +99,11 @@ Invite only, so there is no register endpoint. All routes are under `/v1`.
 | `POST /auth/reset-password` | the code | sets the password and signs every device out. Also how an invited person sets a first password and becomes Active |
 | `PATCH /auth/password` | signed in | needs the current password; signs other devices out |
 | `GET /users/me` | signed in | the person and their permissions |
-| `POST /users` | `user:add` | invites a person into the caller's business and emails them a code |
+| `POST /users` | `user:add` | invites a person into the caller's business and emails them a temporary password |
 
 Passwords need 10 or more characters with a letter and a number. Login is rate limited per IP and per email. A person
 who is deactivated is turned away on their next request, not when their token ends. Permissions come from roles
 (`src/constant/roles.ts`, seeded into the table) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
 The permission list in `src/constant/permissions.ts` is the one the frontend imports.
 
-Email is switched off for now (`isMailEnabled` in `src/constant/index.ts`), so nothing calls SES: on a developer machine the code is printed in the server log, and a deployed stage cannot deliver codes yet. To turn it on, set `isMailEnabled` to true once `mailSender` has a verified SES identity (and SES is out of sandbox).
+Email goes out through SES from `mailSender` in `src/constant/index.ts` (region `mailRegion`), which borrows the verified `mail.workinance.com` domain for now. The deployed Lambda role may send (`ses:SendEmail`). A failed send is logged and never fails the request. Locally the server uses your default AWS credentials, which must be allowed to send from that identity.
