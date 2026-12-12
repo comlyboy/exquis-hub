@@ -9,7 +9,7 @@ import { EnvironmentVariables } from '../../../configuration/index.js';
 import {
 	DefinedUserPermissionsArray,
 	ResponseMessageEnum,
-	type UserPermission,
+	type UserPermissionType,
 } from '../../../constant/index.js';
 import { BusinessesDaoService } from '../../../daos/businesses-dao.service.js';
 import { RolesDaoService } from '../../../daos/roles-dao.service.js';
@@ -215,6 +215,6 @@ export class AuthHelper {
 		);
 		return [
 			...new Set(roles.flatMap((role) => role.permissions)),
-		] as UserPermission[];
+		] as UserPermissionType[];
 	}
 }

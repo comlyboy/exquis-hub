@@ -1,4 +1,4 @@
-import { type UserPermission } from '../../../constant/index.js';
+import { type UserPermissionType } from '../../../constant/index.js';
 import { type IBusiness } from '../../business/entities/business.interface.js';
 
 export enum UserTypeEnum {
@@ -84,5 +84,5 @@ export interface ICurrentUser extends Omit<
 	isOwner: boolean;
 	/** The business this request is for. Missing until an owner has chosen one (an owner may have several). */
 	business?: IBusiness;
-	permissions: UserPermission[];
+	permissions: UserPermissionType[];
 }
