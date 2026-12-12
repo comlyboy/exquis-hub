@@ -3,13 +3,16 @@ import { RouterProvider } from 'react-router/dom';
 
 import { AlertComponent } from '@/components/ui/AlertComponent';
 import { appRouter } from '@/routes/app.routes';
-import { useAuthStore } from '@/store/auth.store';
+import { useAuthStore, useTheme } from '@/store/auth.store';
 import { useRolesStore } from '@/store/roles.store';
-import { useThemeStore } from '@/store/theme.store';
 import { useUsersStore } from '@/store/users.store';
 
 export function AppComponent() {
-	const theme = useThemeStore((state) => state.theme);
+	// The look is the account's preferred theme and nothing else.
+	const theme = useTheme();
+	useEffect(() => {
+		document.documentElement.dataset.theme = theme;
+	}, [theme]);
 
 	// A session that ends elsewhere (the refresh token was refused) sends the person to sign in.
 	useEffect(

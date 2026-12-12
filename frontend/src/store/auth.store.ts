@@ -19,7 +19,6 @@ import {
 } from '@/lib/http';
 import { useAlertStore } from '@/store/alert.store';
 import { useRolesStore } from '@/store/roles.store';
-import { applyPreferredTheme } from '@/store/theme.store';
 import { useUsersStore } from '@/store/users.store';
 
 /** What sign in and verifying an email answer with. */
@@ -77,8 +76,11 @@ interface IAuthStore {
 	signOut: () => Promise<void>;
 	/** Saves one or more of the person's settings to their account. Resolves false when refused. */
 	updateSettings: (changes: Partial<IApiUserSettings>) => Promise<boolean>;
-	/** The theme only switches once the server has saved it, so what is on screen always matches the account. */
-	updatePreferredTheme: (theme: 'light' | 'dark') => Promise<void>;
+	/**
+	 * Changes the account's preferred theme, which is the only thing the look of the app depends on. It shows at once and
+	 * is put back if the server refuses it.
+	 */
+	updatePreferredTheme: (theme: ThemeName) => Promise<void>;
 	/**
 	 * Records that the welcome tour is done, so it never starts by itself again. Done here straight away; a failed save
 	 * only means it may show once more.
@@ -97,6 +99,19 @@ interface IAuthStore {
 	 */
 	loadPermissions: (force?: boolean) => Promise<void>;
 }
+
+export type ThemeName = 'light' | 'dark';
+
+let sessionRestoration: Promise<void> | null = null;
+
+/** Reads the saved session once per page load. The app and every route guard wait on this same read. */
+export function restoreSession() {
+	sessionRestoration ??= useAuthStore.getState().restoreAuthentication();
+	return sessionRestoration;
+}
+
+/** Light until the account's preferred theme says otherwise. */
+const DEFAULT_THEME: ThemeName = 'light';
 
 let pendingPermissionsRequest: Promise<void> | null = null;
 
@@ -128,7 +143,6 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			businesses,
 			businessId: business?.id ?? null,
 		}).catch(() => {});
-		applyPreferredTheme(user.settings?.preferredTheme);
 	}
 
 	/** Keeps the tokens and makes the answer's person the signed-in one. */
@@ -327,8 +341,33 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			}
 		},
 		updatePreferredTheme: async (theme) => {
-			// applySession applies the saved theme, so nothing more is needed once the server has it.
-			await get().updateSettings({ preferredTheme: theme });
+			const { apiUser, session } = get();
+			if (!apiUser || !session) return;
+			const withTheme = (preferredTheme: ThemeName | undefined) => ({
+				...apiUser,
+				settings: {
+					acceptTermsCondition: true,
+					acceptEmailNotification: true,
+					...apiUser.settings,
+					preferredTheme,
+				},
+			});
+			applySession(withTheme(theme), session.businesses);
+			try {
+				await sendHttpRequest({
+					url: '/users/me/settings',
+					method: 'PATCH',
+					data: { preferredTheme: theme },
+				});
+			} catch (error) {
+				applySession(
+					withTheme(apiUser.settings?.preferredTheme),
+					session.businesses,
+				);
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not save your theme. Please try again.');
+			}
 		},
 		completeProductTour: async () => {
 			const { apiUser, session } = get();
@@ -463,6 +502,8 @@ export interface ISession {
 	isInvited: boolean;
 	/** An owner who has registered but not yet entered the emailed code. */
 	isPendingVerification: boolean;
+	/** The look of the app: the account's preferred theme, light until it says otherwise. */
+	preferredTheme: ThemeName;
 	/** `false` on a new account (set by the server): the welcome tour starts by itself until it is finished or closed. */
 	shouldTakeTour: boolean;
 	/** The business they are working in: an owner's chosen one, or the one they were invited into. */
@@ -490,6 +531,7 @@ function buildSession(
 		jobTitle: user.jobTitle,
 		isInvited: user.status === 'Invited',
 		isPendingVerification: user.status === 'Pending verification',
+		preferredTheme: user.settings?.preferredTheme ?? DEFAULT_THEME,
 		shouldTakeTour: user.settings?.hasCompletedProductTour === false,
 		firstName: parts[0] ?? user.name,
 		initials: parts
@@ -537,6 +579,7 @@ export function useCurrentUser(): ISession {
 			jobTitle: '',
 			isInvited: false,
 			isPendingVerification: false,
+			preferredTheme: DEFAULT_THEME,
 			shouldTakeTour: false,
 			firstName: '',
 			initials: '',
@@ -548,6 +591,13 @@ export function useCurrentUser(): ISession {
 			roleIds: [],
 			permissions: [],
 		}
+	);
+}
+
+/** The look of the app. It depends on nothing but the signed-in person's preferred theme: light for everyone else. */
+export function useTheme() {
+	return useAuthStore(
+		(state) => state.session?.preferredTheme ?? DEFAULT_THEME,
 	);
 }
 

@@ -7,17 +7,15 @@ import {
 import {
 	getSession,
 	hasPermission,
+	restoreSession,
 	useAuthStore,
 	type ISession,
 } from '@/store/auth.store';
 
 // The router starts running loaders as soon as it is created, so every guard waits for the saved
 // session itself instead of assuming it has already been read.
-let sessionRestoration: Promise<void> | null = null;
-
 async function restoredSession() {
-	sessionRestoration ??= useAuthStore.getState().restoreAuthentication();
-	await sessionRestoration;
+	await restoreSession();
 	return useAuthStore.getState().isAuthenticated ? getSession() : null;
 }
 
