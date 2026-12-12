@@ -51,7 +51,7 @@ export class UsersService {
 						department,
 						jobTitle,
 						managerEmail,
-						roleIds,
+						roles,
 						type,
 						status,
 					}) => ({
@@ -61,7 +61,7 @@ export class UsersService {
 						department,
 						jobTitle,
 						managerEmail,
-						roleIds,
+						roles,
 						type,
 						status,
 					}),
@@ -96,9 +96,9 @@ export class UsersService {
 		}
 		const roles = await this.rolesDao.getManyByIds(
 			businessId,
-			inviteUserDto.roleIds,
+			inviteUserDto.roles,
 		);
-		if (roles.length !== new Set(inviteUserDto.roleIds).size) {
+		if (roles.length !== new Set(inviteUserDto.roles).size) {
 			throw new BadRequestException('One of the roles does not exist.');
 		}
 		const temporaryPassword = generateRandomId({

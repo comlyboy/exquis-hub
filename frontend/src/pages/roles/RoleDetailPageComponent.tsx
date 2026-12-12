@@ -61,7 +61,7 @@ export function RoleDetailPageComponent() {
 	const role = loaded.role;
 	if (!role) return <NotFoundPageComponent />;
 
-	const holders = members.filter((member) => member.roleIds.includes(role.id));
+	const holders = members.filter((member) => member.roles?.includes(role.id));
 	const grants = (key: string) => role.permissions.some((item) => item === key);
 
 	return (

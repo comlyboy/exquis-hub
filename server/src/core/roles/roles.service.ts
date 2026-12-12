@@ -84,7 +84,7 @@ export class RolesService {
 		await this.findRole(businessId, roleId);
 		// Deleting a role someone still holds would quietly take their access away.
 		const holders = (await this.usersDao.getAll(businessId)).filter((user) =>
-			user.roleIds.includes(roleId),
+			user.roles?.includes(roleId),
 		);
 		if (holders.length) {
 			throw new ConflictException(

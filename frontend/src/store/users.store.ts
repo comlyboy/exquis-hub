@@ -12,7 +12,8 @@ export interface IMember {
 	department: string;
 	jobTitle: string;
 	managerEmail?: string;
-	roleIds: string[];
+	/** The ids of the person's roles. The owner holds every permission without one, so has none. */
+	roles?: string[];
 	/** The owner holds every permission without a role. */
 	type: 'owner' | 'user';
 	status: UserStatus;
@@ -24,7 +25,7 @@ interface IInvitePayload {
 	jobTitle: string;
 	department: string;
 	managerEmail?: string;
-	roleIds: string[];
+	roles: string[];
 }
 
 interface IUsersStore {

@@ -1,7 +1,7 @@
 import { type IRole } from '../../../constant/index.js';
 
 /**
- * A role as stored, like every other item: the database gives it its own generated id, and a user's `roleIds` hold
+ * A role as stored, like every other item: the database gives it its own generated id, and a user's `roles` hold
  * those ids. It belongs to one business, through the `role:::<business id>` pointer.
  */
 export interface IStoredRole extends IRole {

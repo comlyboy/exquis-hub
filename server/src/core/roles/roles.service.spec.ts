@@ -47,7 +47,7 @@ function setup(holders: string[][] = []) {
 		},
 	};
 	const usersDao = {
-		getAll: async () => holders.map((roleIds) => ({ roleIds })),
+		getAll: async () => holders.map((roles) => ({ roles })),
 	};
 	const service = new RolesService(
 		rolesDao as unknown as RolesDaoService,

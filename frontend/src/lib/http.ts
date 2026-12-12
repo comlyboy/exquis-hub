@@ -36,7 +36,8 @@ export interface IApiUser {
 	name: string;
 	department: string;
 	jobTitle: string;
-	roleIds: string[];
+	/** The ids of the roles of a person invited into a business. An owner has none. */
+	roles?: string[];
 	isOwner: boolean;
 	/**
 	 * `hasCompletedProductTour` is `false` on a new account, which starts the welcome tour, and `true` once the person

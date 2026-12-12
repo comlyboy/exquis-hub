@@ -39,9 +39,9 @@ export function UsersPageComponent() {
 		void fetchRoles();
 	}, [fetchMembers, fetchRoles]);
 
-	const roleNames = (roleIds: string[]) =>
+	const roleNames = (memberRoles: string[] = []) =>
 		roles
-			.filter((role) => roleIds.includes(role.id))
+			.filter((role) => memberRoles.includes(role.id))
 			.map((role) => role.name)
 			.join(', ');
 	const visible = members.filter((member) =>
@@ -50,7 +50,7 @@ export function UsersPageComponent() {
 			member.name,
 			member.email,
 			member.department,
-			roleNames(member.roleIds),
+			roleNames(member.roles),
 		),
 	);
 
@@ -96,7 +96,7 @@ export function UsersPageComponent() {
 							<span className="rounded-full border border-rule px-4 py-2">
 								{member.type === 'owner'
 									? 'Owner'
-									: roleNames(member.roleIds) || 'No role'}
+									: roleNames(member.roles) || 'No role'}
 							</span>
 							<span className="w-24">
 								<StatusDotComponent

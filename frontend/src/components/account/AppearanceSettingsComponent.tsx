@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { MoonIcon, SunIcon } from '@/components/ui/icons';
 import { useAuthStore, useTheme, type ThemeName } from '@/store/auth.store';
@@ -14,6 +16,8 @@ export function AppearanceSettingsComponent() {
 	const updatePreferredTheme = useAuthStore(
 		(state) => state.updatePreferredTheme,
 	);
+	// The look only changes once the server has saved the choice, so the buttons wait for its answer.
+	const [isSaving, setIsSaving] = useState(false);
 
 	return (
 		<CardLayoutComponent dataTour="appearance">
@@ -27,8 +31,16 @@ export function AppearanceSettingsComponent() {
 						key={value}
 						type="button"
 						aria-pressed={theme === value}
-						onClick={() => void updatePreferredTheme(value)}
-						className={pillClassNames(theme === value)}
+						disabled={isSaving}
+						onClick={async () => {
+							setIsSaving(true);
+							await updatePreferredTheme(value);
+							setIsSaving(false);
+						}}
+						className={pillClassNames(
+							theme === value,
+							'disabled:cursor-wait disabled:opacity-60',
+						)}
 					>
 						<Icon className="size-5" />
 						{label}

@@ -54,7 +54,7 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 					jobTitle: values.jobTitle,
 					department: values.department,
 					managerEmail: values.managerEmail || undefined,
-					roleIds: [values.roleId],
+					roles: [values.roleId],
 				});
 				if (isInvited) onDone();
 			})}

@@ -59,7 +59,7 @@ export class InviteUserDto {
 	@IsArray()
 	@ArrayMinSize(1)
 	@IsString({ each: true })
-	roleIds: string[];
+	roles: string[];
 }
 
 /** The invited person's first sign in: their own password, and the rules accepted. */

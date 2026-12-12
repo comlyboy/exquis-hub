@@ -61,7 +61,6 @@ export class AuthService {
 			name,
 			department: 'Management',
 			jobTitle: 'Owner',
-			roleIds: [],
 			type: UserTypeEnum.OWNER,
 			settings: { ...DEFAULT_USER_SETTINGS },
 			status: UserStatusEnum.PENDING_VERIFICATION,

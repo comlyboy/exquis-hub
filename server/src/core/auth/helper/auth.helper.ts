@@ -211,7 +211,7 @@ export class AuthHelper {
 		if (!user.businessId) return [];
 		const roles = await this.rolesDao.getManyByIds(
 			parseBusinessId(user.businessId),
-			user.roleIds,
+			user.roles ?? [],
 		);
 		return [
 			...new Set(roles.flatMap((role) => role.permissions)),

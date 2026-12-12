@@ -115,8 +115,8 @@ interface IAuthStore {
 	/** Saves one or more of the person's settings to their account. Resolves false when refused. */
 	updateSettings: (changes: Partial<IApiUserSettings>) => Promise<boolean>;
 	/**
-	 * Changes the account's preferred theme, which is the only thing the look of the app depends on. It shows at once and
-	 * is put back if the server refuses it.
+	 * Changes the account's preferred theme, which is the only thing the look of the app depends on. The app only
+	 * switches once the server has saved it; if the server refuses, nothing changes and the person is told.
 	 */
 	updatePreferredTheme: (theme: ThemeName) => Promise<void>;
 	/**
@@ -465,7 +465,8 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					method: 'PATCH',
 					data: changes,
 				});
-				apply(withSettings(user, changes), get().businesses);
+				// Whatever else changed while the request was out is kept: build on the person as they are now.
+				apply(withSettings(get().user ?? user, changes), get().businesses);
 				return true;
 			} catch (error) {
 				useAlertStore
@@ -475,21 +476,8 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			}
 		},
 		updatePreferredTheme: async (theme) => {
-			const { user, businesses } = get();
-			if (!user) return;
-			apply(withSettings(user, { preferredTheme: theme }), businesses);
-			try {
-				await sendHttpRequest({
-					url: '/users/me/settings',
-					method: 'PATCH',
-					data: { preferredTheme: theme },
-				});
-			} catch (error) {
-				apply(user, businesses);
-				useAlertStore
-					.getState()
-					.showError(error, 'Could not save your theme. Please try again.');
-			}
+			// Only a theme the server has saved is applied, so what is on screen always matches the account.
+			await get().updateSettings({ preferredTheme: theme });
 		},
 		completeProductTour: async () => {
 			const { user, session, businesses } = get();
@@ -525,7 +513,8 @@ export interface ISession {
 	email: string;
 	isOwner: boolean;
 	hasBusiness: boolean;
-	roleIds: string[];
+	/** The ids of the roles they hold. An owner holds every permission without one. */
+	roles: string[];
 	permissions: UserPermission[];
 }
 
@@ -554,7 +543,7 @@ function buildSession(
 		business,
 		businesses,
 		hasBusiness: businesses.length > 0,
-		roleIds: user.roleIds,
+		roles: user.roles ?? [],
 		permissions: user.permissions as UserPermission[],
 	};
 }
@@ -598,7 +587,7 @@ export function useCurrentUser(): ISession {
 			business: null,
 			businesses: [],
 			hasBusiness: false,
-			roleIds: [],
+			roles: [],
 			permissions: [],
 		}
 	);

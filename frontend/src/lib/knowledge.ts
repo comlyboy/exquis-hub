@@ -15,7 +15,7 @@ export function canReadArticle(article: IArticle, session: ISession | null) {
 	if (article.status === 'Draft') return article.authorEmail === session.email;
 	return (
 		article.audienceRoleIds.length === 0 ||
-		article.audienceRoleIds.some((roleId) => session.roleIds.includes(roleId))
+		article.audienceRoleIds.some((roleId) => session.roles.includes(roleId))
 	);
 }
 

@@ -48,15 +48,6 @@ class FakeUsersDao {
 		this.users.set(user.id, user);
 		return user;
 	}
-	async attachToBusiness(id: string, businessId: string, roleIds: string[]) {
-		const updated = {
-			...this.users.get(id)!,
-			businessId: `user:::${businessId}`,
-			roleIds,
-		};
-		this.users.set(id, updated);
-		return updated;
-	}
 	async deleteOne(id: string) {
 		this.users.delete(id);
 	}
@@ -137,7 +128,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 		name: 'Ada Okafor',
 		department: 'Design',
 		jobTitle: 'Design lead',
-		roleIds: ['employee-acme'],
+		roles: ['employee-acme'],
 		type: UserTypeEnum.USER,
 		status: UserStatusEnum.ACTIVE,
 		password: await hashWithBcrypt(PASSWORD),
@@ -172,7 +163,7 @@ beforeEach(() => {
 
 describe('login', () => {
 	it('signs in with the right password and returns what the roles allow, with no secrets', async () => {
-		await addUser({ roleIds: ['hr-acme'] });
+		await addUser({ roles: ['hr-acme'] });
 		const { data } = (await service.login({
 			email: 'ada@exquisappfactory.com',
 			password: PASSWORD,
@@ -185,7 +176,7 @@ describe('login', () => {
 	});
 
 	it('gives an owner every permission, with no roles', async () => {
-		await addUser({ type: UserTypeEnum.OWNER, roleIds: [] });
+		await addUser({ type: UserTypeEnum.OWNER, roles: undefined });
 		const { data } = (await service.login({
 			email: 'ada@exquisappfactory.com',
 			password: PASSWORD,
@@ -235,7 +226,7 @@ describe('refresh and logout', () => {
 	it('swaps a refresh token for a new access token, with the person as they are now', async () => {
 		const user = await addUser();
 		const { refreshToken } = await signIn();
-		await usersDao.updateOne(user.id, { roleIds: ['hr-acme'] });
+		await usersDao.updateOne(user.id, { roles: ['hr-acme'] });
 		const { data } = (await service.refreshSession(refreshToken)) as never as {
 			data: any;
 		};
@@ -408,7 +399,7 @@ describe('register the owner', () => {
 		expect(owner?.settings).toEqual(DEFAULT_USER_SETTINGS);
 		expect(owner?.settings?.hasCompletedProductTour).toBe(false);
 		expect(owner?.businessId).toBeUndefined();
-		expect(owner?.roleIds).toEqual([]);
+		expect(owner).not.toHaveProperty('roles');
 		expect(owner?.password).not.toBe(PASSWORD);
 		expect(businessesDao.businesses.size).toBe(0);
 		expect(sentCodes).toHaveLength(1);
@@ -455,7 +446,7 @@ describe('register the owner', () => {
 		// The owner holds every permission by being the owner, with no roles; the business starts with none.
 		const owner = await usersDao.getByEmail('owner@acme.com');
 		expect(owner?.businessId).toBeUndefined();
-		expect(owner?.roleIds).toEqual([]);
+		expect(owner).not.toHaveProperty('roles');
 		expect(rolesDao.stored.size).toBe(sampleRoles.length);
 	});
 

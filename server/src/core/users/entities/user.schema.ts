@@ -40,7 +40,7 @@ export const UserSchema = z.object({
 	jobTitle: z.string().trim().min(1).max(100),
 	bio: z.string().trim().max(500).optional(),
 	managerEmail: z.email().optional(),
-	roleIds: z.array(z.string()),
+	roles: z.array(z.string()).optional(),
 	type: z.enum(UserTypeEnum),
 	status: z.enum(UserStatusEnum),
 	statusHistory: z

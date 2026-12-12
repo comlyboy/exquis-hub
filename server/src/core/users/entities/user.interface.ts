@@ -59,8 +59,8 @@ export interface IUser {
 	bio?: string;
 	/** The email of the reporting manager. */
 	managerEmail?: string;
-	/** A person may hold several roles; their permissions add up. */
-	roleIds: string[];
+	/** The ids of the roles a person invited into a business holds; their permissions add up. An owner has none. */
+	roles?: string[];
 	type: UserType;
 	status: UserStatusEnum;
 	statusHistory?: IUserStatusHistoryEntry[];
