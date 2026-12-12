@@ -103,7 +103,11 @@ describe('ApiStack', () => {
 			ProtocolType: 'HTTP',
 			CorsConfiguration: Match.objectLike({
 				AllowOrigins: ['https://hub.exquisappfactory.com'],
-				AllowHeaders: Match.arrayWith(['Authorization', 'Content-Type']),
+				AllowHeaders: Match.arrayWith([
+					'Authorization',
+					'Content-Type',
+					'business_id',
+				]),
 				MaxAge: 3600,
 			}),
 		});

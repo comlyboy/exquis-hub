@@ -26,11 +26,12 @@ export const corsOriginsByStage: Record<DeployedStage, string[]> = {
 	production: ['https://hub.exquisappfactory.com'],
 };
 
-/** The headers the frontend sends. */
+/** The headers the frontend sends. `business_id` names the business a request is for. */
 export const allowedRequestHeaders = [
 	'Authorization',
 	'Content-Type',
 	'Accept',
+	'business_id',
 ];
 
 /** Production has its own table; every other stage shares the development one. Mirrors `databaseTableName` in src/configuration. */
