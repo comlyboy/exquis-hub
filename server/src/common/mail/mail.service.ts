@@ -1,15 +1,35 @@
 import { Global, Injectable } from '@nestjs/common';
 
+import { appUrl } from '../../configuration/index.js';
 import { mailRegion, mailSender } from '../../constant/index.js';
 import { type IUser } from '../../core/users/entities/user.interface.js';
+import { compileHtmlWithHandlebars } from '../../utils/handlebars.js';
 import { initCustomLogger } from '../../utils/logger.js';
 import { initSesClientWrapper } from '../../utils/ses.js';
+import { InviteMailTemplate } from './template/email/invite.template.js';
+import { BasePartialTemplate } from './template/email/partial/base.template.js';
+import { logoColours } from './template/email/partial/styles.js';
+import { PasswordResetMailTemplate } from './template/email/password-reset.template.js';
+import { VerifyEmailMailTemplate } from './template/email/verify-email.template.js';
 
-const escapeHtml = (text: string) =>
-	text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+/** What one email says, apart from who it is for. The tint is the chip's colour, lightened. */
+interface IMailContent {
+	subject: string;
+	mailTitle: string;
+	chipLabel: string;
+	chipColour: string;
+	chipTint: string;
+	mailHeading: string;
+	note: string;
+	ctaUrl: string;
+	htmlString: string;
+}
+
+const [, orange, pink, , teal] = logoColours;
 
 /**
- * App email through SES. A failed send is logged, never thrown: the person has already been created or asked for the
+ * App email through SES, built from the templates in `./template/email` (a shared layout plus one template for each
+ * email, as in Workinance). A failed send is logged, never thrown: the person has already been created or asked for the
  * code, and "I forgot my password" or a new verification code gets them another.
  */
 @Global()
@@ -21,60 +41,80 @@ export class MailService {
 		config: { region: mailRegion },
 	});
 
-	async sendPasswordResetMail(user: IUser, code: string) {
-		await this.send({
-			user,
-			code,
-			subject: 'Your Exquis Hub password reset code',
-			heading: 'Reset your password',
-			lead: 'Use this code to choose a new password. It works for 15 minutes.',
+	async sendVerificationMail(user: IUser, code: string) {
+		await this.send(user, code, {
+			subject: 'Verify your Exquis Hub email',
+			mailTitle: 'Verify your email',
+			chipLabel: 'Verify your email',
+			chipColour: teal,
+			chipTint: '#dff6f3',
+			mailHeading: 'Confirm your email address',
+			note: 'Did not sign up? You can ignore this email and nothing will be created. Never share this code: Exquis Hub will not ask you for it.',
+			ctaUrl: `${appUrl}/verify-email?email=${encodeURIComponent(user.email)}`,
+			htmlString: VerifyEmailMailTemplate,
 		});
 	}
 
-	async sendVerificationMail(user: IUser, code: string) {
-		await this.send({
-			user,
-			code,
-			subject: 'Verify your Exquis Hub email',
-			heading: 'Verify your email',
-			lead: 'Enter this code to finish setting up your business workspace. It works for 15 minutes.',
+	async sendPasswordResetMail(user: IUser, code: string) {
+		await this.send(user, code, {
+			subject: 'Your Exquis Hub password reset code',
+			mailTitle: 'Reset your password',
+			chipLabel: 'Password reset',
+			chipColour: pink,
+			chipTint: '#fde6ec',
+			mailHeading: 'Reset your password',
+			note: 'Did not ask for this? Your password has not changed, so you can ignore this email. Never share this code: Exquis Hub will not ask you for it.',
+			ctaUrl: `${appUrl}/forgot-password`,
+			htmlString: PasswordResetMailTemplate,
 		});
 	}
 
 	async sendInviteMail(user: IUser, temporaryPassword: string) {
-		await this.send({
-			user,
-			code: temporaryPassword,
+		await this.send(user, temporaryPassword, {
 			subject: 'You are invited to Exquis Hub',
-			heading: 'Welcome to Exquis Hub',
-			lead: 'Your account is ready. Sign in with your email and this temporary password. You will then choose your own password.',
+			mailTitle: 'You are invited',
+			chipLabel: 'You are invited',
+			chipColour: orange,
+			chipTint: '#fdf0de',
+			mailHeading: `Welcome to Exquis Hub, ${firstNameOf(user)}`,
+			note: 'Was this not meant for you? Ignore this email and the account stays unused. Never share your password with anyone.',
+			ctaUrl: `${appUrl}/login`,
+			htmlString: InviteMailTemplate,
 		});
 	}
 
-	private async send({
-		user,
-		code,
-		subject,
-		heading,
-		lead,
-	}: {
-		user: IUser;
-		code: string;
-		subject: string;
-		heading: string;
-		lead: string;
-	}) {
-		const html = `<div style="font-family:sans-serif;max-width:480px;margin:auto"><h2>${escapeHtml(heading)}</h2><p>Hi ${escapeHtml(user.name.split(' ')[0] ?? user.name)},</p><p>${escapeHtml(lead)}</p><p style="font-size:32px;letter-spacing:6px;font-weight:600">${escapeHtml(code)}</p><p style="color:#666">If you did not expect this, ignore this email.</p></div>`;
+	/** The finished HTML, without sending it. Kept public so tests and a preview script can read the result. */
+	buildHtml(user: IUser, code: string, content: IMailContent) {
+		const { htmlString, ...fields } = content;
+		return compileHtmlWithHandlebars({
+			layout: BasePartialTemplate,
+			content: htmlString,
+			data: {
+				...fields,
+				user: { ...user, firstName: firstNameOf(user) },
+				code,
+			},
+		});
+	}
+
+	private async send(user: IUser, code: string, content: IMailContent) {
 		try {
 			await this.sesInstance.sendEmail({
 				receivers: [user.email],
-				subject,
-				message: { content: html, type: 'html' },
+				subject: content.subject,
+				message: {
+					content: this.buildHtml(user, code, content),
+					type: 'html',
+				},
 			});
 		} catch (error) {
 			this.logger.error(
-				`"${subject}" could not be sent to ${user.email}: ${error instanceof Error ? error.message : String(error)}`,
+				`"${content.subject}" could not be sent to ${user.email}: ${error instanceof Error ? error.message : String(error)}`,
 			);
 		}
 	}
+}
+
+function firstNameOf(user: IUser) {
+	return user.name.split(' ')[0] ?? user.name;
 }

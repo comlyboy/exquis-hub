@@ -39,3 +39,8 @@ export const databaseTableName = `exquis-hub-db-${
 }`;
 
 export const enableDebug = EnvironmentVariables.ENABLE_DEBUG === 'true';
+
+/** Where the web app lives, for the buttons in emails. A developer machine links to its own dev server. */
+export const appUrl = isDeployed
+	? 'https://hub.exquisappfactory.com'
+	: 'http://localhost:5173';
