@@ -80,7 +80,6 @@ export const changePasswordSchema = z
 	});
 
 export type RegisterValues = z.infer<typeof registerSchema>;
-export type RegisterBusinessValues = z.infer<typeof registerBusinessSchema>;
 export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

@@ -1,62 +1,14 @@
-import { useState } from 'react';
-
-import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
-import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
-import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
-import {
-	registerBusinessSchema,
-	type RegisterBusinessValues,
-} from '@/schemas/auth.schema';
-import { useAlertStore } from '@/store/alert.store';
 import { useAuthStore, useSession } from '@/store/auth.store';
-import { initUseForm } from '@/utils/initUseForm';
-
-function NewBusinessFormComponent({ onDone }: { onDone: () => void }) {
-	const createBusiness = useAuthStore((state) => state.createBusiness);
-	const { control, handleSubmit, formState } =
-		initUseForm<RegisterBusinessValues>({
-			formSchema: registerBusinessSchema,
-			defaultValues: { businessName: '', address: '' },
-		});
-
-	return (
-		<form
-			noValidate
-			onSubmit={handleSubmit(async ({ businessName, address }) => {
-				if (await createBusiness({ name: businessName, address })) {
-					useAlertStore.getState().showSuccess('You are now working in it');
-					onDone();
-				}
-			})}
-		>
-			<FormTextInputComponent
-				control={control}
-				name="businessName"
-				label="Business name"
-			/>
-			<FormTextInputComponent
-				control={control}
-				name="address"
-				label="Address (optional)"
-			/>
-			<SubmitButtonComponent
-				textContent={formState.isSubmitting ? 'Creating' : 'Create business'}
-				isDisabled={!formState.isValid || formState.isSubmitting}
-			/>
-		</form>
-	);
-}
 
 /**
- * The businesses the person works in. An owner may have several: they switch between them here, and add another.
- * Everyone else works in the one they were invited into.
+ * The businesses the person works in. An owner may have several and switches between them here. Everyone else works in
+ * the one they were invited into.
  */
 export function BusinessesCardComponent() {
 	const session = useSession();
 	const switchBusiness = useAuthStore((state) => state.switchBusiness);
-	const [isFormOpen, setIsFormOpen] = useState(false);
 	if (!session) return null;
 
 	return (
@@ -94,24 +46,6 @@ export function BusinessesCardComponent() {
 					);
 				})}
 			</ul>
-			{session.isOwner && (
-				<>
-					<ButtonComponent
-						size="compact"
-						className="self-start"
-						onClick={() => setIsFormOpen(true)}
-					>
-						Add a business
-					</ButtonComponent>
-					<DialogLayoutComponent
-						title="Add a business"
-						isOpen={isFormOpen}
-						onClose={() => setIsFormOpen(false)}
-					>
-						<NewBusinessFormComponent onDone={() => setIsFormOpen(false)} />
-					</DialogLayoutComponent>
-				</>
-			)}
 		</CardLayoutComponent>
 	);
 }

@@ -181,6 +181,21 @@ export const PlayIcon = createIcon(
 	<path d="M8 5.5v13l10.5-6.5z" />,
 	<path d="M8 5.5v13l10.5-6.5z" />,
 );
+export const EyeIcon = createIcon(
+	<>
+		<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+		<circle cx="12" cy="12" r="2.8" />
+	</>,
+	<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />,
+);
+export const EyeOffIcon = createIcon(
+	<>
+		<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+		<circle cx="12" cy="12" r="2.8" />
+		<path d="m4 4 16 16" />
+	</>,
+	<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />,
+);
 export const SearchIcon = createIcon(
 	<>
 		<circle cx="11" cy="11" r="6.5" />
