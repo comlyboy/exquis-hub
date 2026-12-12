@@ -25,6 +25,15 @@ interface IApiEnvelope<TData> {
 	data?: TData;
 }
 
+/** What a person chooses about their own account. The profile decides the theme. */
+export interface IApiUserSettings {
+	acceptTermsCondition: boolean;
+	acceptSmsNotification?: boolean;
+	acceptEmailNotification: boolean;
+	preferredTheme?: 'light' | 'dark';
+	hasCompletedProductTour?: boolean;
+}
+
 /** The server's user, as the sign-in and refresh answers carry them. */
 export interface IApiUser {
 	id: string;
@@ -38,7 +47,7 @@ export interface IApiUser {
 	 * `hasCompletedProductTour` is `false` on a new account, which starts the welcome tour, and `true` once the person
 	 * finishes or closes it. Accounts without it never see the tour.
 	 */
-	settings?: { hasCompletedProductTour?: boolean };
+	settings?: IApiUserSettings;
 	/** `Invited` until the person has replaced the temporary password from their invitation with their own. */
 	status: string;
 	permissions: string[];

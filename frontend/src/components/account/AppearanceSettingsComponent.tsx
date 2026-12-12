@@ -1,18 +1,20 @@
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { MoonIcon, SunIcon } from '@/components/ui/icons';
-import { useCurrentUser } from '@/store/auth.store';
+import { useAuthStore } from '@/store/auth.store';
 import { useThemeStore, type ThemeName } from '@/store/theme.store';
 import { pillClassNames, pillRowClassNames } from '@/utils/pillClassNames';
 
 const choices: { value: ThemeName; label: string; icon: typeof SunIcon }[] = [
-	{ value: 'dark', label: 'Dark', icon: MoonIcon },
 	{ value: 'light', label: 'Light', icon: SunIcon },
+	{ value: 'dark', label: 'Dark', icon: MoonIcon },
 ];
 
-/** The look of the app is a setting of the profile: it follows the person to any device they sign in on, once the server keeps it. */
+/** The look of the app is a setting of the profile: it follows the person to any device they sign in on. */
 export function AppearanceSettingsComponent() {
-	const currentUser = useCurrentUser();
-	const { theme, setTheme } = useThemeStore();
+	const theme = useThemeStore((state) => state.theme);
+	const updatePreferredTheme = useAuthStore(
+		(state) => state.updatePreferredTheme,
+	);
 
 	return (
 		<CardLayoutComponent dataTour="appearance">
@@ -26,7 +28,7 @@ export function AppearanceSettingsComponent() {
 						key={value}
 						type="button"
 						aria-pressed={theme === value}
-						onClick={() => setTheme(value, currentUser.email)}
+						onClick={() => void updatePreferredTheme(value)}
 						className={pillClassNames(theme === value)}
 					>
 						<Icon className="size-5" />

@@ -5,6 +5,7 @@ import {
 	IsArray,
 	IsBoolean,
 	IsEmail,
+	IsIn,
 	IsNotEmpty,
 	IsOptional,
 	IsString,
@@ -16,6 +17,10 @@ import {
 	passwordPattern,
 	passwordRuleMessage,
 } from '../../../constant/index.js';
+import {
+	UserPreferThemeEnum,
+	type IUserSettings,
+} from '../entities/user.interface.js';
 
 const normalise = ({ value }: { value: unknown }) =>
 	typeof value === 'string' ? value.trim().toLowerCase() : value;
@@ -68,7 +73,23 @@ export class ActivateAccountDto {
 }
 
 /** What a person can change about their own account settings. */
-export class UpdateUserSettingsDto {
+export class UpdateUserSettingsDto implements Partial<IUserSettings> {
+	@IsOptional()
+	@IsBoolean()
+	acceptTermsCondition?: boolean;
+
+	@IsOptional()
+	@IsBoolean()
+	acceptSmsNotification?: boolean;
+
+	@IsOptional()
+	@IsBoolean()
+	acceptEmailNotification?: boolean;
+
+	@IsOptional()
+	@IsIn(Object.values(UserPreferThemeEnum))
+	preferredTheme?: UserPreferThemeEnum;
+
 	@IsOptional()
 	@IsBoolean()
 	hasCompletedProductTour?: boolean;

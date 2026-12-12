@@ -1,6 +1,5 @@
-/* Noir: near-black surfaces and a blue primary, the logo's own blue (the colour Home takes in the sidebar). Dark is the standard look; the light set is the
+/* Noir: near-black surfaces and a blue primary, the logo's own blue (the colour Home takes in the sidebar). Light is the standard look, until the person's profile says otherwise; the dark set is the
    alternative behind the theme toggle. To rebrand, change --accent and config/branding.ts. */
-:root,
 [data-theme='dark'] {
 	--paper: #1b1a1b;
 	--panel: #252426;
@@ -16,6 +15,7 @@
 	color-scheme: dark;
 }
 
+:root,
 [data-theme='light'] {
 	--paper: #f5f5f6;
 	--panel: #ffffff;

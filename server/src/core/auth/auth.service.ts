@@ -18,6 +18,7 @@ import {
 	type ICurrentUser,
 	type IUser,
 } from '../users/entities/user.interface.js';
+import { DEFAULT_USER_SETTINGS } from '../users/entities/user.schema.js';
 import {
 	type ChangePasswordDto,
 	type EmailDto,
@@ -62,8 +63,7 @@ export class AuthService {
 			jobTitle: 'Owner',
 			roleIds: [],
 			type: UserTypeEnum.OWNER,
-			// `false` starts the welcome tour; it is set to `true` once the owner finishes or closes it.
-			settings: { hasCompletedProductTour: false },
+			settings: { ...DEFAULT_USER_SETTINGS },
 			status: UserStatusEnum.PENDING_VERIFICATION,
 			statusHistory: [
 				{

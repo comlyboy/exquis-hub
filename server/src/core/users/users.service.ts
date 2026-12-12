@@ -23,6 +23,7 @@ import {
 	type ICurrentUser,
 	type IUser,
 } from './entities/user.interface.js';
+import { DEFAULT_USER_SETTINGS } from './entities/user.schema.js';
 
 /** Digits, so it is easy to read out and type. They must replace it with their own password at first sign in. */
 const TEMPORARY_PASSWORD_LENGTH = 8;
@@ -108,7 +109,7 @@ export class UsersService {
 			...inviteUserDto,
 			entityName: 'user',
 			type: UserTypeEnum.USER,
-			settings: { hasCompletedProductTour: false },
+			settings: { ...DEFAULT_USER_SETTINGS },
 			status: UserStatusEnum.INVITED,
 			statusHistory: [
 				{
@@ -134,8 +135,17 @@ export class UsersService {
 		currentUser: ICurrentUser,
 		changes: UpdateUserSettingsDto,
 	) {
+		// An account from before settings existed gets the defaults beneath what is changed, but no welcome tour.
+		const current = currentUser.settings ?? {
+			...DEFAULT_USER_SETTINGS,
+			hasCompletedProductTour: true,
+		};
+		// The request's object carries every field, empty ones as undefined: only what was sent changes.
+		const sent = Object.fromEntries(
+			Object.entries(changes).filter(([, value]) => value !== undefined),
+		);
 		await this.usersDao.updateOne(currentUser.id, {
-			settings: { ...currentUser.settings, ...changes },
+			settings: { ...current, ...sent },
 		});
 		return apiResult({ message: 'Settings saved.' });
 	}

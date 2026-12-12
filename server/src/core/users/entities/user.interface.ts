@@ -25,7 +25,17 @@ export interface IUserStatusHistoryEntry {
 	creatorUserId?: string;
 }
 
+export enum UserPreferThemeEnum {
+	DARK = 'dark',
+	LIGHT = 'light',
+}
+
+/** What a person chooses about their own account. The profile decides the theme, as in Workinance. */
 export interface IUserSettings {
+	acceptTermsCondition: boolean;
+	acceptSmsNotification?: boolean;
+	acceptEmailNotification: boolean;
+	preferredTheme?: `${UserPreferThemeEnum}`;
 	/**
 	 * Set to `false` when an account is created, so the welcome tour starts; `true` once it is finished or closed.
 	 * Accounts without it never see the tour.

@@ -5,7 +5,30 @@ import {
 	baseEntityNameSchema,
 	baseStatusHistoryEntrySchema,
 } from '../../../schemas/base.schema.js';
-import { UserStatusEnum, UserTypeEnum } from './user.interface.js';
+import {
+	UserPreferThemeEnum,
+	UserStatusEnum,
+	UserTypeEnum,
+	type IUserSettings,
+} from './user.interface.js';
+
+/** What a new account starts with: the settings object every owner and invited person is created with. */
+export const DEFAULT_USER_SETTINGS: IUserSettings = {
+	acceptTermsCondition: true,
+	acceptSmsNotification: false,
+	acceptEmailNotification: true,
+	preferredTheme: UserPreferThemeEnum.LIGHT,
+	// `false` starts the welcome tour, until the person finishes or closes it.
+	hasCompletedProductTour: false,
+};
+
+const UserSettingsSchema = z.object({
+	acceptTermsCondition: z.boolean(),
+	acceptEmailNotification: z.boolean(),
+	acceptSmsNotification: z.boolean().optional(),
+	preferredTheme: z.enum(UserPreferThemeEnum).optional(),
+	hasCompletedProductTour: z.boolean().optional(),
+});
 
 export const UserSchema = z.object({
 	id: z.string(),
@@ -26,9 +49,7 @@ export const UserSchema = z.object({
 	password: z.string().optional(),
 	verificationCode: z.string().nullable().optional(),
 	refreshTokenIds: z.array(z.string()).optional(),
-	settings: z
-		.object({ hasCompletedProductTour: z.boolean().optional() })
-		.optional(),
+	settings: UserSettingsSchema.optional(),
 	lastSignInAtDate: z.string().optional(),
 	...BaseCreateEditDateSchema.shape,
 });

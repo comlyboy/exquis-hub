@@ -1,20 +1,16 @@
 import { create } from 'zustand';
 
-import {
-	getTheme,
-	getUserTheme,
-	saveTheme,
-	saveUserTheme,
-} from '@/database/preferences.db';
+import { getTheme, saveTheme } from '@/database/preferences.db';
 
 export type ThemeName = 'light' | 'dark';
 
-const DEFAULT_THEME: ThemeName = 'dark';
+/** Light until the person's profile, or this device's last choice, says otherwise. */
+const DEFAULT_THEME: ThemeName = 'light';
 
 interface IThemeStore {
 	theme: ThemeName;
-	/** Applies the theme now and remembers it for this person. Without an email it is only remembered for the device. */
-	setTheme: (theme: ThemeName, email?: string) => void;
+	/** Applies the theme now and remembers it for this device's first paint. Saving it to the account is the auth store's job. */
+	setTheme: (theme: ThemeName) => void;
 }
 
 function apply(theme: ThemeName) {
@@ -24,31 +20,23 @@ function apply(theme: ThemeName) {
 
 export const useThemeStore = create<IThemeStore>(() => ({
 	theme: DEFAULT_THEME,
-	setTheme: (theme, email) => {
+	setTheme: (theme) => {
 		apply(theme);
 		// Not being able to remember the choice must not stop it applying now.
 		saveTheme(theme).catch((error) => console.warn('Theme not saved', error));
-		if (email) {
-			saveUserTheme(email, theme).catch((error) =>
-				console.warn('Theme not saved', error),
-			);
-		}
 	},
 }));
 
 /**
- * The look is part of the profile: when someone signs in it becomes the one they chose, or the standard dark look
- * if they never chose. The device's last theme only decides the first paint, before anyone is known.
+ * The look is part of the profile: the theme saved on the account is applied once the account is known. Nothing
+ * happens when the account has no preference yet. The device's last theme only decides the first paint, before anyone
+ * is known.
  */
-export async function applyThemeForUser(email: string) {
-	let theme: ThemeName = DEFAULT_THEME;
-	try {
-		theme = (await getUserTheme<ThemeName>(email)) ?? DEFAULT_THEME;
-	} catch (error) {
-		console.warn('Saved theme not read', error);
-	}
-	apply(theme);
-	saveTheme(theme).catch((error) => console.warn('Theme not saved', error));
+export function applyPreferredTheme(
+	preferredTheme: ThemeName | null | undefined,
+) {
+	if (!preferredTheme) return;
+	useThemeStore.getState().setTheme(preferredTheme);
 }
 
 /** Await this before the app renders, so the last used theme is there from the first paint. */

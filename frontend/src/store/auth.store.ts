@@ -15,10 +15,11 @@ import {
 	setTokens,
 	type IApiBusiness,
 	type IApiUser,
+	type IApiUserSettings,
 } from '@/lib/http';
 import { useAlertStore } from '@/store/alert.store';
 import { useRolesStore } from '@/store/roles.store';
-import { applyThemeForUser } from '@/store/theme.store';
+import { applyPreferredTheme } from '@/store/theme.store';
 import { useUsersStore } from '@/store/users.store';
 
 /** What sign in and verifying an email answer with. */
@@ -74,6 +75,10 @@ interface IAuthStore {
 	/** An invited person replaces the temporary password with their own and accepts the rules. Resolves false when refused. */
 	activateAccount: (password: string) => Promise<boolean>;
 	signOut: () => Promise<void>;
+	/** Saves one or more of the person's settings to their account. Resolves false when refused. */
+	updateSettings: (changes: Partial<IApiUserSettings>) => Promise<boolean>;
+	/** The theme only switches once the server has saved it, so what is on screen always matches the account. */
+	updatePreferredTheme: (theme: 'light' | 'dark') => Promise<void>;
 	/**
 	 * Records that the welcome tour is done, so it never starts by itself again. Done here straight away; a failed save
 	 * only means it may show once more.
@@ -123,7 +128,7 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			businesses,
 			businessId: business?.id ?? null,
 		}).catch(() => {});
-		void applyThemeForUser(user.email);
+		applyPreferredTheme(user.settings?.preferredTheme);
 	}
 
 	/** Keeps the tokens and makes the answer's person the signed-in one. */
@@ -137,7 +142,6 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 			name: answer.user.name,
 			lastUsedAtDate: new Date().toISOString(),
 		}).catch(() => {});
-		void applyThemeForUser(answer.user.email);
 	}
 
 	return {
@@ -293,13 +297,51 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				return false;
 			}
 		},
+		updateSettings: async (changes) => {
+			const { apiUser, session } = get();
+			if (!apiUser || !session) return false;
+			try {
+				await sendHttpRequest({
+					url: '/users/me/settings',
+					method: 'PATCH',
+					data: changes,
+				});
+				applySession(
+					{
+						...apiUser,
+						settings: {
+							acceptTermsCondition: true,
+							acceptEmailNotification: true,
+							...apiUser.settings,
+							...changes,
+						},
+					},
+					session.businesses,
+				);
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not save your settings. Please try again.');
+				return false;
+			}
+		},
+		updatePreferredTheme: async (theme) => {
+			// applySession applies the saved theme, so nothing more is needed once the server has it.
+			await get().updateSettings({ preferredTheme: theme });
+		},
 		completeProductTour: async () => {
 			const { apiUser, session } = get();
 			if (!apiUser || !session || !session.shouldTakeTour) return;
 			applySession(
 				{
 					...apiUser,
-					settings: { ...apiUser.settings, hasCompletedProductTour: true },
+					settings: {
+						acceptTermsCondition: true,
+						acceptEmailNotification: true,
+						...apiUser.settings,
+						hasCompletedProductTour: true,
+					},
 				},
 				session.businesses,
 			);

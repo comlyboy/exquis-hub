@@ -14,6 +14,7 @@ import {
 	UserTypeEnum,
 	type IUser,
 } from '../users/entities/user.interface.js';
+import { DEFAULT_USER_SETTINGS } from '../users/entities/user.schema.js';
 import { AuthService } from './auth.service.js';
 import { AuthHelper } from './helper/auth.helper.js';
 
@@ -404,6 +405,7 @@ describe('register the owner', () => {
 		const owner = await usersDao.getByEmail('owner@acme.com');
 		expect(owner?.type).toBe(UserTypeEnum.OWNER);
 		// `false` is what starts the welcome tour; it becomes `true` once the owner finishes it.
+		expect(owner?.settings).toEqual(DEFAULT_USER_SETTINGS);
 		expect(owner?.settings?.hasCompletedProductTour).toBe(false);
 		expect(owner?.businessId).toBeUndefined();
 		expect(owner?.roleIds).toEqual([]);
