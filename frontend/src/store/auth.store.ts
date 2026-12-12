@@ -2,17 +2,13 @@ import { create } from 'zustand';
 
 import { type UserPermission } from '@/data/permissions';
 import {
-	getSessionData,
+	clearAuthData,
+	getAuthData,
+	saveAuthData,
 	saveLastSignIn,
-	saveSessionData,
 } from '@/database/auth.db';
 import {
-	listenToSession,
-	loadSavedTokens,
-	refreshTokens,
 	sendHttpRequest,
-	setCurrentBusinessId,
-	setTokens,
 	type IApiBusiness,
 	type IApiUser,
 	type IApiUserSettings,
@@ -21,7 +17,12 @@ import { useAlertStore } from '@/store/alert.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
 
-/** What sign in and verifying an email answer with. */
+export type ThemeName = 'light' | 'dark';
+
+/** Light until the account's preferred theme says otherwise. */
+const DEFAULT_THEME: ThemeName = 'light';
+
+/** What sign in and register answer with. */
 interface ISignInAnswer {
 	token: string;
 	refreshToken: string;
@@ -30,13 +31,46 @@ interface ISignInAnswer {
 }
 
 interface IAuthStore {
-	/** True while someone is signed in. Set from the server's answer, never assumed. */
+	/** The server's description of the signed-in person. Who is signed in comes from the server's answer, never assumed. */
+	user: IApiUser | null;
+	token: string | null;
+	/** Renews `token` when it expires. Saved in the same record as the token. */
+	refreshToken: string | null;
+	/** The business everything in the app works in. An owner may have several; there is none until the first is created. */
+	business: IApiBusiness | null;
+	/** Every business the person works in. An owner may have several; anyone else has the one they were invited into. */
+	businesses: IApiBusiness[];
 	isAuthenticated: boolean;
-	session: ISession | null;
-	/** The server's description of the signed-in person, kept to rebuild the session when the business changes. */
-	apiUser: IApiUser | null;
 	/** False until the person has been fetched once this session, so a guard can wait instead of turning anyone away. */
 	hasLoadedPermissions: boolean;
+	/** The signed-in person as the app reads them, built from `user`, `business` and `businesses`. */
+	session: ISession | null;
+
+	/** Starts a session from a sign in or register answer. */
+	login: (authData: ISignInAnswer) => void;
+	/**
+	 * Tells the server so the refresh token stops working everywhere, not just on this device; if the request fails the
+	 * device is still signed out locally.
+	 */
+	logout: () => void;
+	/**
+	 * Swaps in a fresh access token after the refresh token renewed it, and saves it with the session. A refresh also
+	 * carries the person and their businesses as they are now, so a change made elsewhere (a role edited) reaches an
+	 * already signed in session.
+	 */
+	setAccessToken: (
+		token: string,
+		freshUser?: IApiUser,
+		freshBusinesses?: IApiBusiness[],
+	) => Promise<void>;
+	/** Who is signed in comes from the device's saved session on every start. Nothing renders until this resolves. */
+	restoreAuthentication: () => Promise<void>;
+	/**
+	 * Asks the server who this is and what they may do now, so a role edited elsewhere reaches this tab. Skipped once done
+	 * this session unless `force`.
+	 */
+	loadPermissions: (force?: boolean) => Promise<void>;
+
 	/** Signs in. Failures are shown to the person as an alert, so this never throws; it resolves false when refused. */
 	signIn: (email: string, password: string) => Promise<boolean>;
 	/**
@@ -69,11 +103,15 @@ interface IAuthStore {
 		name: string;
 		address?: string;
 	}) => Promise<boolean>;
-	/** An owner moves to another of their businesses. What was loaded for the last one is forgotten. */
-	switchBusiness: (businessId: string) => void;
+	/**
+	 * Makes another of the owner's businesses the one the app works in, then reloads into it. Reloading starts every
+	 * store fresh under it, rather than trusting each one to notice the switch and fetch again.
+	 */
+	switchBusiness: (businessId: string) => Promise<void>;
 	/** An invited person replaces the temporary password with their own and accepts the rules. Resolves false when refused. */
 	activateAccount: (password: string) => Promise<boolean>;
-	signOut: () => Promise<void>;
+	/** Records that the person verified or activated, from the server's answer. */
+	setUser: (user: IApiUser, businesses?: IApiBusiness[]) => void;
 	/** Saves one or more of the person's settings to their account. Resolves false when refused. */
 	updateSettings: (changes: Partial<IApiUserSettings>) => Promise<boolean>;
 	/**
@@ -86,21 +124,7 @@ interface IAuthStore {
 	 * only means it may show once more.
 	 */
 	completeProductTour: () => Promise<void>;
-	/** Used when the server sends back the person afresh, such as after a refresh. Without `businesses`, the ones already known stay. */
-	setSessionFromUser: (user: IApiUser, businesses?: IApiBusiness[]) => void;
-	/**
-	 * Who is signed in comes from this device's saved session on every start, so a reload (even offline) keeps the
-	 * person in. Nothing renders until this resolves; the server then confirms the person in the background.
-	 */
-	restoreAuthentication: () => Promise<void>;
-	/**
-	 * Asks the server who this is and what they may do now, so a role edited elsewhere reaches this tab. Skipped once
-	 * done this session unless `force`. A refused refresh token signs the person out, like any other call.
-	 */
-	loadPermissions: (force?: boolean) => Promise<void>;
 }
-
-export type ThemeName = 'light' | 'dark';
 
 let sessionRestoration: Promise<void> | null = null;
 
@@ -110,59 +134,148 @@ export function restoreSession() {
 	return sessionRestoration;
 }
 
-/** Light until the account's preferred theme says otherwise. */
-const DEFAULT_THEME: ThemeName = 'light';
-
 let pendingPermissionsRequest: Promise<void> | null = null;
+
+const signedOutState = {
+	user: null,
+	token: null,
+	refreshToken: null,
+	business: null,
+	businesses: [],
+	isAuthenticated: false,
+	hasLoadedPermissions: false,
+	session: null,
+};
+
+/** The business to work in: the one asked for if it is still theirs, else the one they were in, else the first. */
+function chooseBusiness(
+	businesses: IApiBusiness[],
+	...preferredIds: (string | undefined)[]
+) {
+	for (const id of preferredIds) {
+		const found = businesses.find((business) => business.id === id);
+		if (found) return found;
+	}
+	return businesses[0] ?? null;
+}
 
 export const useAuthStore = create<IAuthStore>((set, get) => {
 	/**
-	 * Makes this person, with these businesses, the session. They keep working in the business they were in if it is
-	 * still theirs, else the one named (a business just created), else the first.
+	 * Makes this person, with these businesses, the current ones, and saves them with the tokens. They keep working in the
+	 * business they were in if it is still theirs, unless another is named (one just created).
 	 */
-	function applySession(
+	function apply(
 		user: IApiUser,
 		businesses: IApiBusiness[],
 		preferredBusinessId?: string,
 	) {
-		const business =
-			businesses.find(
-				(item) =>
-					item.id === (preferredBusinessId ?? get().session?.business?.id),
-			) ??
-			businesses[0] ??
-			null;
-		setCurrentBusinessId(business?.id ?? null);
+		const business = chooseBusiness(
+			businesses,
+			preferredBusinessId,
+			get().business?.id,
+		);
 		set({
+			user,
+			business,
+			businesses,
 			isAuthenticated: true,
-			apiUser: user,
 			session: buildSession(user, businesses, business),
 		});
-		void saveSessionData({
-			user,
-			businesses,
-			businessId: business?.id ?? null,
-		}).catch(() => {});
+		const { token, refreshToken } = get();
+		if (token && refreshToken) {
+			void saveAuthData({
+				token,
+				refreshToken,
+				user,
+				business,
+				businesses,
+			}).catch(() => {});
+		}
 	}
 
-	/** Keeps the tokens and makes the answer's person the signed-in one. */
-	async function startSession(answer: ISignInAnswer) {
-		await setTokens({ token: answer.token, refreshToken: answer.refreshToken });
-		applySession(answer.user, answer.businesses ?? []);
-		set({ hasLoadedPermissions: true });
-		// Remembered so the next visit offers this account. Not remembering never blocks signing in.
-		void saveLastSignIn({
-			email: answer.user.email,
-			name: answer.user.name,
-			lastUsedAtDate: new Date().toISOString(),
-		}).catch(() => {});
+	/** Changes one thing about the person's settings in memory, shown at once. */
+	function withSettings(user: IApiUser, changes: Partial<IApiUserSettings>) {
+		return {
+			...user,
+			settings: {
+				acceptTermsCondition: true,
+				acceptEmailNotification: true,
+				...user.settings,
+				...changes,
+			},
+		};
 	}
 
 	return {
-		isAuthenticated: false,
-		session: null,
-		apiUser: null,
-		hasLoadedPermissions: false,
+		...signedOutState,
+
+		login: ({ token, refreshToken, user, businesses }) => {
+			set({ token, refreshToken, hasLoadedPermissions: true });
+			apply(user, businesses ?? []);
+			// Remembered so the next visit offers this account. Not remembering never blocks signing in.
+			void saveLastSignIn({
+				email: user.email,
+				name: user.name,
+				lastUsedAtDate: new Date().toISOString(),
+			}).catch(() => {});
+		},
+
+		logout: () => {
+			const { refreshToken } = get();
+			if (refreshToken) {
+				void sendHttpRequest({
+					url: '/auth/logout',
+					method: 'POST',
+					data: { refreshToken },
+					isPublic: true,
+				}).catch((error) => console.warn('Sign out not recorded', error));
+			}
+			void clearAuthData();
+			set(signedOutState);
+		},
+
+		setAccessToken: async (token, freshUser, freshBusinesses) => {
+			set({ token });
+			const { user, businesses } = get();
+			const nextUser = freshUser ?? user;
+			if (nextUser) apply(nextUser, freshBusinesses ?? businesses);
+		},
+
+		restoreAuthentication: async () => {
+			const authData = await getAuthData().catch(() => null);
+			if (!authData?.token) return;
+			const businesses = authData.businesses ?? [];
+			set({
+				token: authData.token,
+				refreshToken: authData.refreshToken,
+			});
+			apply(authData.user, businesses, authData.business?.id);
+			// The person, their roles and their businesses may have changed since they last signed in.
+			void get().loadPermissions();
+		},
+
+		loadPermissions: (force = false) => {
+			if (!force && get().hasLoadedPermissions) return Promise.resolve();
+			// Restoring the session and a route guard can both ask at once; they share one request.
+			pendingPermissionsRequest ??= (async () => {
+				try {
+					const { data } = await sendHttpRequest<{
+						user: IApiUser;
+						businesses: IApiBusiness[];
+					}>({ url: '/users/me' });
+					if (data?.user && get().isAuthenticated) {
+						apply(data.user, data.businesses ?? []);
+					}
+				} catch {
+					// Offline or a hiccup: the saved person stays. The server still decides what each request may do.
+				} finally {
+					if (get().isAuthenticated) set({ hasLoadedPermissions: true });
+					pendingPermissionsRequest = null;
+				}
+			})();
+			return pendingPermissionsRequest;
+		},
+
 		signIn: async (email, password) => {
 			try {
 				const { data } = await sendHttpRequest<ISignInAnswer>({
@@ -171,7 +284,7 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					data: { email, password },
 					isPublic: true,
 				});
-				await startSession(data!);
+				get().login(data!);
 				return true;
 			} catch (error) {
 				useAlertStore.getState().showError(error, 'Could not sign in.');
@@ -186,7 +299,7 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					data: values,
 					isPublic: true,
 				});
-				await startSession(data!);
+				get().login(data!);
 				return true;
 			} catch (error) {
 				useAlertStore
@@ -205,7 +318,7 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					method: 'POST',
 					data: { verificationCode },
 				});
-				get().setSessionFromUser(data!.user, data!.businesses);
+				get().setUser(data!.user, data!.businesses);
 				return true;
 			} catch (error) {
 				useAlertStore.getState().showError(error, 'Could not verify the code.');
@@ -268,10 +381,8 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					method: 'PATCH',
 					data: { currentPassword, newPassword },
 				});
-				await setTokens({
-					token: data!.token,
-					refreshToken: data!.refreshToken,
-				});
+				set({ refreshToken: data!.refreshToken });
+				await get().setAccessToken(data!.token);
 				useAlertStore
 					.getState()
 					.showSuccess('Password changed. Other devices are signed out.');
@@ -298,8 +409,8 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 						timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 					},
 				});
-				const user = get().apiUser;
-				if (user) applySession(user, data!.businesses, data!.business.id);
+				const { user } = get();
+				if (user) apply(user, data!.businesses, data!.business.id);
 				// Another business means other roles and people.
 				useRolesStore.getState().reset();
 				useUsersStore.getState().reset();
@@ -311,94 +422,19 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				return false;
 			}
 		},
-		updateSettings: async (changes) => {
-			const { apiUser, session } = get();
-			if (!apiUser || !session) return false;
-			try {
-				await sendHttpRequest({
-					url: '/users/me/settings',
-					method: 'PATCH',
-					data: changes,
-				});
-				applySession(
-					{
-						...apiUser,
-						settings: {
-							acceptTermsCondition: true,
-							acceptEmailNotification: true,
-							...apiUser.settings,
-							...changes,
-						},
-					},
-					session.businesses,
-				);
-				return true;
-			} catch (error) {
-				useAlertStore
-					.getState()
-					.showError(error, 'Could not save your settings. Please try again.');
-				return false;
-			}
-		},
-		updatePreferredTheme: async (theme) => {
-			const { apiUser, session } = get();
-			if (!apiUser || !session) return;
-			const withTheme = (preferredTheme: ThemeName | undefined) => ({
-				...apiUser,
-				settings: {
-					acceptTermsCondition: true,
-					acceptEmailNotification: true,
-					...apiUser.settings,
-					preferredTheme,
-				},
-			});
-			applySession(withTheme(theme), session.businesses);
-			try {
-				await sendHttpRequest({
-					url: '/users/me/settings',
-					method: 'PATCH',
-					data: { preferredTheme: theme },
-				});
-			} catch (error) {
-				applySession(
-					withTheme(apiUser.settings?.preferredTheme),
-					session.businesses,
-				);
-				useAlertStore
-					.getState()
-					.showError(error, 'Could not save your theme. Please try again.');
-			}
-		},
-		completeProductTour: async () => {
-			const { apiUser, session } = get();
-			if (!apiUser || !session || !session.shouldTakeTour) return;
-			applySession(
-				{
-					...apiUser,
-					settings: {
-						acceptTermsCondition: true,
-						acceptEmailNotification: true,
-						...apiUser.settings,
-						hasCompletedProductTour: true,
-					},
-				},
-				session.businesses,
-			);
-			await sendHttpRequest({
-				url: '/users/me/settings',
-				method: 'PATCH',
-				data: { hasCompletedProductTour: true },
+		switchBusiness: async (businessId) => {
+			const { user, token, refreshToken, businesses } = get();
+			const business = businesses.find((item) => item.id === businessId);
+			if (!user || !token || !refreshToken || !business) return;
+			// Saved before the reload so the session comes back in the new business.
+			await saveAuthData({
+				token,
+				refreshToken,
+				user,
+				business,
+				businesses,
 			}).catch(() => {});
-		},
-		switchBusiness: (businessId) => {
-			const { apiUser, session } = get();
-			if (!apiUser || !session) return;
-			if (!session.businesses.some((business) => business.id === businessId)) {
-				return;
-			}
-			applySession(apiUser, session.businesses, businessId);
-			useRolesStore.getState().reset();
-			useUsersStore.getState().reset();
+			window.location.assign('/');
 		},
 		activateAccount: async (password) => {
 			try {
@@ -407,7 +443,7 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					method: 'POST',
 					data: { password, acceptRules: true },
 				});
-				get().setSessionFromUser(data!.user);
+				get().setUser(data!.user);
 				useAlertStore.getState().showSuccess('Your account is ready.');
 				return true;
 			} catch (error) {
@@ -417,81 +453,55 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				return false;
 			}
 		},
-		signOut: async () => {
-			const savedTokens = await loadSavedTokens();
-			// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
-			// it runs in the background and a slow or failed answer never keeps the person on the page.
-			setCurrentBusinessId(null);
-			set({
-				isAuthenticated: false,
-				session: null,
-				apiUser: null,
-				hasLoadedPermissions: false,
-			});
-			await setTokens(null);
-			if (savedTokens) {
-				void sendHttpRequest({
-					url: '/auth/logout',
-					method: 'POST',
-					data: { refreshToken: savedTokens.refreshToken },
-					isPublic: true,
-				}).catch((error) => console.warn('Sign out not recorded', error));
+		setUser: (user, businesses) => {
+			apply(user, businesses ?? get().businesses);
+		},
+		updateSettings: async (changes) => {
+			const { user } = get();
+			if (!user) return false;
+			try {
+				await sendHttpRequest({
+					url: '/users/me/settings',
+					method: 'PATCH',
+					data: changes,
+				});
+				apply(withSettings(user, changes), get().businesses);
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not save your settings. Please try again.');
+				return false;
 			}
 		},
-		setSessionFromUser: (user, businesses) => {
-			applySession(user, businesses ?? get().session?.businesses ?? []);
-		},
-		restoreAuthentication: async () => {
-			const savedTokens = await loadSavedTokens();
-			if (!savedTokens) return;
-			const saved = await getSessionData<IApiUser, IApiBusiness>().catch(
-				() => null,
-			);
-			if (!saved) {
-				// A session saved before the businesses were kept with it: ask the server who this is.
-				await refreshTokens();
-				return;
+		updatePreferredTheme: async (theme) => {
+			const { user, businesses } = get();
+			if (!user) return;
+			apply(withSettings(user, { preferredTheme: theme }), businesses);
+			try {
+				await sendHttpRequest({
+					url: '/users/me/settings',
+					method: 'PATCH',
+					data: { preferredTheme: theme },
+				});
+			} catch (error) {
+				apply(user, businesses);
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not save your theme. Please try again.');
 			}
-			applySession(saved.user, saved.businesses, saved.businessId ?? undefined);
-			void get().loadPermissions();
 		},
-		loadPermissions: (force = false) => {
-			if (!force && get().hasLoadedPermissions) return Promise.resolve();
-			// Restoring the session and a route guard can both ask at once; they share one request.
-			pendingPermissionsRequest ??= (async () => {
-				try {
-					const { data } = await sendHttpRequest<{
-						user: IApiUser;
-						businesses: IApiBusiness[];
-					}>({ url: '/users/me' });
-					if (data?.user && get().isAuthenticated) {
-						applySession(data.user, data.businesses ?? []);
-					}
-				} catch {
-					// Offline or a hiccup: the saved person stays. The server still decides what each request may do.
-				} finally {
-					if (get().isAuthenticated) set({ hasLoadedPermissions: true });
-					pendingPermissionsRequest = null;
-				}
-			})();
-			return pendingPermissionsRequest;
+		completeProductTour: async () => {
+			const { user, session, businesses } = get();
+			if (!user || !session?.shouldTakeTour) return;
+			apply(withSettings(user, { hasCompletedProductTour: true }), businesses);
+			await sendHttpRequest({
+				url: '/users/me/settings',
+				method: 'PATCH',
+				data: { hasCompletedProductTour: true },
+			}).catch(() => {});
 		},
 	};
-});
-
-// A refresh keeps the session in step with the server: a role edited elsewhere reaches this tab here.
-listenToSession({
-	onRefreshed: (user, businesses) =>
-		useAuthStore.getState().setSessionFromUser(user, businesses),
-	onExpired: () => {
-		setCurrentBusinessId(null);
-		useAuthStore.setState({
-			isAuthenticated: false,
-			session: null,
-			apiUser: null,
-			hasLoadedPermissions: false,
-		});
-	},
 });
 
 export interface ISession {

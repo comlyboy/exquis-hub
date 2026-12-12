@@ -33,7 +33,7 @@ export function ActivateAccountPageComponent() {
 	const navigate = useNavigate();
 	const currentUser = useCurrentUser();
 	const activateAccount = useAuthStore((state) => state.activateAccount);
-	const signOut = useAuthStore((state) => state.signOut);
+	const logout = useAuthStore((state) => state.logout);
 	const [stepIndex, setStepIndex] = useState(0);
 	const [hasAcceptedRules, setHasAcceptedRules] = useState(false);
 	const { control, handleSubmit, formState } =
@@ -136,7 +136,8 @@ export function ActivateAccountPageComponent() {
 						size="compact"
 						variant="link"
 						onClick={() => {
-							void signOut().then(() => navigate('/login'));
+							logout();
+							void navigate('/login');
 						}}
 					>
 						Sign out

@@ -85,7 +85,7 @@ export function BusinessesCardComponent() {
 							) : (
 								<ButtonComponent
 									size="small"
-									onClick={() => switchBusiness(business.id)}
+									onClick={() => void switchBusiness(business.id)}
 								>
 									Switch
 								</ButtonComponent>

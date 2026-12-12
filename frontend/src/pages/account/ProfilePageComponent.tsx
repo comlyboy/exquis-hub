@@ -111,7 +111,7 @@ export function ProfilePageComponent() {
 	const navigate = useNavigate();
 	const startTour = useProductTour();
 	const currentUser = useCurrentUser();
-	const signOut = useAuthStore((state) => state.signOut);
+	const logout = useAuthStore((state) => state.logout);
 	const users = useUsersStore((state) => state.users);
 	const user = users.find((item) => item.email === currentUser.email);
 	const manager = users.find((item) => item.email === user?.managerEmail);
@@ -124,8 +124,8 @@ export function ProfilePageComponent() {
 				</ButtonComponent>
 				<ButtonComponent
 					size="compact"
-					onClick={async () => {
-						await signOut();
+					onClick={() => {
+						logout();
 						navigate('/login');
 					}}
 				>

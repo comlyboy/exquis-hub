@@ -1,15 +1,26 @@
 import { database } from '@/database/db';
+import { type IApiBusiness, type IApiUser } from '@/lib/http';
 
-/** The sign-in on this device, and the accounts it remembers. */
+/** The sign-in on this device (who, and the tokens), the business information, and the accounts it remembers. */
 const AUTH_STORE = 'auth';
-const TOKENS_KEY = 'tokens';
-const USER_KEY = 'user';
+const AUTH_KEY = 'auth';
+const BUSINESS_KEY = 'business';
 const LAST_SIGN_INS_KEY = 'lastSignIns';
 
-export interface IStoredTokens {
+/** Everything this device keeps of a session. */
+export interface IAuthData {
 	token: string;
+	/** Renews `token` when it expires. Saved with it, in the same record. */
 	refreshToken: string;
+	user: IApiUser;
+	/** The business the session works in; every request is scoped to it. Missing until an owner creates their first. */
+	business?: IApiBusiness | null;
+	/** Every business the person works in. An owner may have several; anyone else has the one they were invited into. */
+	businesses?: IApiBusiness[];
 }
+
+type IAuthRecord = Pick<IAuthData, 'token' | 'refreshToken' | 'user'>;
+type IBusinessRecord = Omit<IAuthData, 'token' | 'refreshToken' | 'user'>;
 
 /**
  * An account that signed in on this device. Name and email are not secrets. A shared computer can remember
@@ -21,48 +32,37 @@ export interface ILastSignIn {
 	lastUsedAtDate: string;
 }
 
-export async function saveTokens(tokens: IStoredTokens): Promise<void> {
-	await database.put({ storeName: AUTH_STORE, key: TOKENS_KEY, data: tokens });
+/** Saves the session as two records: who is signed in, and which business it works with. */
+export async function saveAuthData(authData: IAuthData): Promise<void> {
+	const { token, refreshToken, user, ...businessData } = authData;
+	await Promise.all([
+		database.put<IAuthRecord>({
+			storeName: AUTH_STORE,
+			key: AUTH_KEY,
+			data: { token, refreshToken, user },
+		}),
+		database.put<IBusinessRecord>({
+			storeName: AUTH_STORE,
+			key: BUSINESS_KEY,
+			data: businessData,
+		}),
+	]);
 }
 
-export async function getTokens(): Promise<IStoredTokens | null> {
-	return database.get<IStoredTokens>({
-		storeName: AUTH_STORE,
-		key: TOKENS_KEY,
-	});
-}
-
-/** What this device keeps of the session: who is signed in, their businesses, and the one they are working in. */
-export interface ISavedSessionData<TUser, TBusiness> {
-	user: TUser;
-	businesses: TBusiness[];
-	businessId: string | null;
-}
-
-/** So a reload (even offline) starts signed in, in the same business. */
-export async function saveSessionData<TUser, TBusiness>(
-	data: ISavedSessionData<TUser, TBusiness>,
-): Promise<void> {
-	await database.put({ storeName: AUTH_STORE, key: USER_KEY, data });
-}
-
-/** Null when nothing is saved, or what is saved comes from before businesses were kept with it. */
-export async function getSessionData<
-	TUser,
-	TBusiness,
->(): Promise<ISavedSessionData<TUser, TBusiness> | null> {
-	const saved = await database.get<ISavedSessionData<TUser, TBusiness>>({
-		storeName: AUTH_STORE,
-		key: USER_KEY,
-	});
-	return saved && Array.isArray(saved.businesses) ? saved : null;
+/** Reads the two records back as one session. Null when nobody is signed in. */
+export async function getAuthData(): Promise<IAuthData | null> {
+	const [auth, businessData] = await Promise.all([
+		database.get<IAuthRecord>({ storeName: AUTH_STORE, key: AUTH_KEY }),
+		database.get<IBusinessRecord>({ storeName: AUTH_STORE, key: BUSINESS_KEY }),
+	]);
+	return auth?.token ? { ...businessData, ...auth } : null;
 }
 
 /** Ends the sign-in. The accounts the device remembers stay, so the next person can pick theirs. */
-export async function clearSession(): Promise<void> {
+export async function clearAuthData(): Promise<void> {
 	await Promise.all([
-		database.remove({ storeName: AUTH_STORE, key: TOKENS_KEY }),
-		database.remove({ storeName: AUTH_STORE, key: USER_KEY }),
+		database.remove({ storeName: AUTH_STORE, key: AUTH_KEY }),
+		database.remove({ storeName: AUTH_STORE, key: BUSINESS_KEY }),
 	]);
 }
 
@@ -89,14 +89,6 @@ export async function getLastSignIns(): Promise<ILastSignIn[]> {
 		);
 }
 
-async function writeLastSignIns(accounts: Record<string, ILastSignIn>) {
-	await database.put({
-		storeName: AUTH_STORE,
-		key: LAST_SIGN_INS_KEY,
-		data: accounts,
-	});
-}
-
 async function readLastSignInMap() {
 	return (
 		(await database.get<Record<string, ILastSignIn>>({
@@ -110,11 +102,19 @@ async function readLastSignInMap() {
 export async function saveLastSignIn(account: ILastSignIn): Promise<void> {
 	const accounts = await readLastSignInMap();
 	accounts[account.email.trim().toLowerCase()] = account;
-	await writeLastSignIns(accounts);
+	await database.put({
+		storeName: AUTH_STORE,
+		key: LAST_SIGN_INS_KEY,
+		data: accounts,
+	});
 }
 
 export async function removeLastSignIn(email: string): Promise<void> {
 	const accounts = await readLastSignInMap();
 	delete accounts[email.trim().toLowerCase()];
-	await writeLastSignIns(accounts);
+	await database.put({
+		storeName: AUTH_STORE,
+		key: LAST_SIGN_INS_KEY,
+		data: accounts,
+	});
 }

@@ -23,7 +23,7 @@ export function VerifyEmailPageComponent() {
 	const currentUser = useCurrentUser();
 	const verifyEmail = useAuthStore((state) => state.verifyEmail);
 	const resendVerification = useAuthStore((state) => state.resendVerification);
-	const signOut = useAuthStore((state) => state.signOut);
+	const logout = useAuthStore((state) => state.logout);
 	const [isResendBusy, setIsResendBusy] = useState(false);
 	const [isResendDisabled, setIsResendDisabled] = useState(false);
 	const { control, handleSubmit, formState } = initUseForm<VerifyEmailValues>({
@@ -79,7 +79,8 @@ export function VerifyEmailPageComponent() {
 				<button
 					type="button"
 					onClick={() => {
-						void signOut().then(() => navigate('/login', { replace: true }));
+						logout();
+						void navigate('/login', { replace: true });
 					}}
 					className="cursor-pointer font-semibold text-link hover:underline"
 				>

@@ -1,9 +1,4 @@
-import {
-	clearSession,
-	getTokens,
-	saveTokens,
-	type IStoredTokens,
-} from '@/database/auth.db';
+import { useAuthStore } from '@/store/auth.store';
 
 /** Where the server is. Set `VITE_API_URL` for a deployed build; locally it is the dev server. */
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3200/v1';
@@ -62,45 +57,14 @@ export interface IApiBusiness {
 	settings: { timeZone: string; clockFormat: string; dateFormat: string };
 }
 
-interface ISessionListeners {
-	/** A refresh gave a new access token and the person as they are now. */
-	onRefreshed: (user: IApiUser, businesses: IApiBusiness[]) => void;
-	/** The refresh token no longer works: the person has to sign in again. */
-	onExpired: () => void;
-}
-
-let tokens: IStoredTokens | null = null;
-let listeners: ISessionListeners | null = null;
 let refreshInFlight: Promise<boolean> | null = null;
-/** The business every request is for, sent as the `business_id` header. */
-let currentBusinessId: string | null = null;
-
-export function setCurrentBusinessId(businessId: string | null) {
-	currentBusinessId = businessId;
-}
-
-/** The auth store registers here, so the client can tell it about refreshes without importing it. */
-export function listenToSession(sessionListeners: ISessionListeners) {
-	listeners = sessionListeners;
-}
-
-export async function setTokens(newTokens: IStoredTokens | null) {
-	tokens = newTokens;
-	if (newTokens) await saveTokens(newTokens);
-	else await clearSession();
-}
-
-/** Reads what a previous visit saved, so a reload keeps the person signed in. */
-export async function loadSavedTokens() {
-	tokens = await getTokens().catch(() => null);
-	return tokens;
-}
 
 async function send<TData>(
 	path: string,
 	method: string,
 	body: unknown,
 	accessToken: string | null,
+	businessId: string | null,
 ): Promise<IApiEnvelope<TData>> {
 	if (typeof navigator !== 'undefined' && !navigator.onLine) {
 		throw new ApiError('No internet connection!', 0);
@@ -112,9 +76,8 @@ async function send<TData>(
 			headers: {
 				...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
 				...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-				...(accessToken && currentBusinessId
-					? { business_id: currentBusinessId }
-					: {}),
+				// The business every request is for, as in Workinance.
+				...(accessToken && businessId ? { business_id: businessId } : {}),
 			},
 			body: body === undefined ? undefined : JSON.stringify(body),
 		});
@@ -135,28 +98,25 @@ async function send<TData>(
 	return envelope;
 }
 
-/** One refresh at a time: several requests failing together share it. Resolves false when the sign-in is over. */
-function refreshTokens() {
+/**
+ * Renews the access token with the refresh token held in the auth store. Several requests failing together share one
+ * refresh. Resolves false when the sign-in is over: a refused refresh token signs the person out, but a dropped
+ * connection never does.
+ */
+function refreshAccessToken() {
 	refreshInFlight ??= (async () => {
-		if (!tokens) return false;
+		const { refreshToken, setAccessToken, logout } = useAuthStore.getState();
+		if (!refreshToken) return false;
 		try {
 			const { data } = await send<{
 				token: string;
 				user: IApiUser;
 				businesses: IApiBusiness[];
-			}>('/auth/refresh', 'POST', { refreshToken: tokens.refreshToken }, null);
-			await setTokens({
-				token: data!.token,
-				refreshToken: tokens.refreshToken,
-			});
-			listeners?.onRefreshed(data!.user, data!.businesses ?? []);
+			}>('/auth/refresh', 'POST', { refreshToken }, null, null);
+			await setAccessToken(data!.token, data!.user, data!.businesses ?? []);
 			return true;
 		} catch (error) {
-			// Only a refused refresh token ends the sign-in. A dropped connection must not sign anyone out.
-			if (error instanceof ApiError && error.statusCode > 0) {
-				await setTokens(null);
-				listeners?.onExpired();
-			}
+			if (error instanceof ApiError && error.statusCode > 0) logout();
 			return false;
 		} finally {
 			refreshInFlight = null;
@@ -182,20 +142,26 @@ export async function sendHttpRequest<TData = undefined>({
 	/** True for calls made before sign in, which carry no access token. */
 	isPublic?: boolean;
 }): Promise<IApiEnvelope<TData>> {
+	const { token, business } = useAuthStore.getState();
 	try {
 		return await send<TData>(
 			url,
 			method,
 			data,
-			isPublic ? null : (tokens?.token ?? null),
+			isPublic ? null : token,
+			business?.id ?? null,
 		);
 	} catch (error) {
 		const isExpiredToken =
 			!isPublic && error instanceof ApiError && error.statusCode === 401;
-		if (!isExpiredToken || !(await refreshTokens())) throw error;
-		return send<TData>(url, method, data, tokens?.token ?? null);
+		if (!isExpiredToken || !(await refreshAccessToken())) throw error;
+		const fresh = useAuthStore.getState();
+		return send<TData>(
+			url,
+			method,
+			data,
+			fresh.token,
+			fresh.business?.id ?? null,
+		);
 	}
 }
-
-/** Exchanges the saved refresh token for a fresh access token. For restoring a session on page load. */
-export { refreshTokens };

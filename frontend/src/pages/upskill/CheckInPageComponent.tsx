@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useWatch } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
@@ -8,11 +7,6 @@ import { FormTextInputComponent } from '@/components/forms/FormTextInputComponen
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { UpskillHeaderComponent } from '@/components/upskill/UpskillHeaderComponent';
-import {
-	clearCheckInDraft,
-	getCheckInDraft,
-	saveCheckInDraft,
-} from '@/database/drafts.db';
 import { checkInSchema, type CheckInValues } from '@/schemas/upskill.schema';
 import { useAlertStore } from '@/store/alert.store';
 import { useCurrentUser } from '@/store/auth.store';
@@ -33,7 +27,6 @@ export function CheckInPageComponent() {
 	const currentUser = useCurrentUser();
 	const { plans, assignments, addCheckIn } = useUpskillStore();
 	const [fileName, setFileName] = useState('');
-	const [isDraftRead, setIsDraftRead] = useState(false);
 
 	const targets = [
 		...plans
@@ -56,31 +49,17 @@ export function CheckInPageComponent() {
 			formSchema: checkInSchema,
 			defaultValues: emptyCheckIn,
 		});
-	const values = useWatch({ control });
 
-	// Bring back an unfinished draft, then keep saving it as you type.
+	// Opens on the plan or course asked for, else the first one.
 	useEffect(() => {
 		const asked = searchParams.get('target') ?? '';
-		getCheckInDraft<CheckInValues>(currentUser.email)
-			.catch(() => null)
-			.then((draft) => {
-				const targetId = asked || draft?.targetId || targets[0]?.value || '';
-				reset(
-					{ ...emptyCheckIn, ...draft, targetId },
-					{ keepDefaultValues: false },
-				);
-				setIsDraftRead(true);
-			});
+		reset(
+			{ ...emptyCheckIn, targetId: asked || targets[0]?.value || '' },
+			{ keepDefaultValues: false },
+		);
 		// Only when the page opens for this person.
 		// oxlint-disable-next-line react-hooks/exhaustive-deps
 	}, [currentUser.email]);
-
-	useEffect(() => {
-		if (!isDraftRead) return;
-		saveCheckInDraft(currentUser.email, values).catch((error) =>
-			console.warn('Draft not saved', error),
-		);
-	}, [values, isDraftRead, currentUser.email]);
 
 	return (
 		<>
@@ -102,9 +81,6 @@ export function CheckInPageComponent() {
 										?.label ?? '',
 								fileName: fileName || undefined,
 							});
-							// Stop saving first, so the cleared draft is not written back.
-							setIsDraftRead(false);
-							clearCheckInDraft(currentUser.email).catch(() => {});
 							useAlertStore.getState().showSuccess('Check-in shared');
 							navigate('/upskill');
 						})}
@@ -149,9 +125,6 @@ export function CheckInPageComponent() {
 							textContent="Share check-in"
 							isDisabled={!formState.isValid}
 						/>
-						<p className="mt-3 text-center text-[13px] text-mute">
-							Your draft is saved on this device as you type.
-						</p>
 					</form>
 				)}
 			</CardLayoutComponent>

@@ -51,10 +51,8 @@ function initIndexDatabase<TStoreName extends string>(
 	};
 }
 
-/** Add a store name here when a new kind of data needs keeping, such as the sign-in session. */
-export const database = initIndexDatabase('exquis-hub', [
-	'preferences',
-	'auth',
-	'drafts',
-	'eoh',
-]);
+/**
+ * The browser database holds the sign-in and the business information, nothing else, as in Workinance. Everything
+ * else is fetched from the server.
+ */
+export const database = initIndexDatabase('exquis-hub', ['auth']);
