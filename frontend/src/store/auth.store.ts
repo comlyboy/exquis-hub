@@ -120,8 +120,9 @@ interface IAuthStore {
 	 */
 	updatePreferredTheme: (theme: ThemeName) => Promise<void>;
 	/**
-	 * Records that the welcome tour is done, so it never starts by itself again. Done here straight away; a failed save
-	 * only means it may show once more.
+	 * Records that the welcome tour was finished (the person pressed Done), so it never starts by itself again. A tour
+	 * that was only closed does not count: it comes back until this has been called. Done here straight away; a failed
+	 * save only means it may show once more.
 	 */
 	completeProductTour: () => Promise<void>;
 }

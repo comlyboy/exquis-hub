@@ -21,7 +21,7 @@ export function useProductTour() {
 					const item = navigation.find((candidate) => candidate.to === path);
 					return !item || hasPermission(session, item.requiredPermissions);
 				},
-				// Finished or closed: the server is told, so it never starts by itself again.
+				// Only reaching Done tells the server. Closing early does not, so the tour comes back on the next load.
 				onFinished: () => void completeProductTour(),
 			}),
 		[navigate, session, completeProductTour],

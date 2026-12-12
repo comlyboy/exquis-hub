@@ -1,13 +1,14 @@
 import {
 	DefinedUserPermissions,
-	type UserPermission,
+	type UserPermissionType as UserPermission,
 } from '../../../server/src/constant/permissions';
 
 // The server owns the list of permissions, so a permission can never exist on one side only.
 export {
 	DefinedUserPermissions,
 	DefinedUserPermissionsArray,
-	type UserPermission,
+	// The server renamed it `UserPermissionType`; the frontend keeps reading it as `UserPermission`.
+	type UserPermissionType as UserPermission,
 } from '../../../server/src/constant/permissions';
 
 export interface IPermissionGroup {

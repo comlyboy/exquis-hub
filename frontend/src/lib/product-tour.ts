@@ -162,7 +162,10 @@ interface IStartProductTourOptions {
 	navigate: (path: string) => void;
 	/** False for a page this person may not open, so its steps are left out. */
 	canVisit: (path: string) => boolean;
-	/** Runs when the tour ends, whether it was finished or closed early. */
+	/**
+	 * Runs only when the person gets to the end and presses Done. Closing the tour early does not count: it is meant to
+	 * come back, on the next load, until it has been finished.
+	 */
 	onFinished?: () => void;
 }
 
@@ -183,6 +186,8 @@ export async function startProductTour({
 	let tour: Driver | null = null;
 	let currentIndex = 0;
 	let isMoving = false;
+	// Set only by reaching the end. Closing early (the close button, Escape, a click outside) leaves it false.
+	let hasFinished = false;
 
 	/** Shows the step at `index`, opening its page first, and walks past optional steps that can't be shown. */
 	const showStep = async (index: number, direction: 1 | -1) => {
@@ -203,7 +208,10 @@ export async function startProductTour({
 			nextIndex += direction;
 		}
 		// Ran out of steps in that direction: finish at the end, stay put at the start.
-		if (direction === 1) tour?.destroy();
+		if (direction === 1) {
+			hasFinished = true;
+			tour?.destroy();
+		}
 	};
 
 	const move = async (direction: 1 | -1) => {
@@ -251,8 +259,10 @@ export async function startProductTour({
 		overlayOpacity: 0.55,
 		// Moving on or back goes through `move`, because the next step may be on another page.
 		onNextClick: () => {
-			if (currentIndex >= steps.length - 1) tour?.destroy();
-			else void move(1);
+			if (currentIndex >= steps.length - 1) {
+				hasFinished = true;
+				tour?.destroy();
+			} else void move(1);
 		},
 		onPrevClick: () => {
 			if (currentIndex > 0) void move(-1);
@@ -260,7 +270,7 @@ export async function startProductTour({
 		onDestroyed: () => {
 			isTourRunning = false;
 			if (window.location.pathname !== '/') navigate('/');
-			onFinished?.();
+			if (hasFinished) onFinished?.();
 		},
 	});
 	tour.drive();

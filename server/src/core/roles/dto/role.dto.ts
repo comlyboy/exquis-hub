@@ -8,6 +8,7 @@ import {
 	MaxLength,
 	MinLength,
 } from 'class-validator';
+
 import { UserPermissionType } from '../../../constant/index.js';
 
 const trim = ({ value }: { value: unknown }) =>

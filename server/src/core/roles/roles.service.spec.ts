@@ -95,7 +95,7 @@ describe('RolesService', () => {
 		await expect(
 			service.createRole(businessId, owner, {
 				name: 'Odd',
-				permissions: ['made:up'],
+				permissions: ['made:up' as never],
 			}),
 		).rejects.toThrow(BadRequestException);
 	});
