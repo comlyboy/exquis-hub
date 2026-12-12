@@ -97,6 +97,7 @@ export class AuthService {
 			verificationCode: null,
 		});
 		const verified = (await this.usersDao.getById(user.id)) as IUser;
+		await this.mailService.sendWelcomeMail(verified);
 		const { token, refreshToken } =
 			await this.authHelper.generateSessionTokens(verified);
 		return apiResult({

@@ -13,6 +13,8 @@ export interface IMember {
 	jobTitle: string;
 	managerEmail?: string;
 	roleIds: string[];
+	/** The owner holds every permission without a role. */
+	type: 'owner' | 'user';
 	status: UserStatus;
 }
 

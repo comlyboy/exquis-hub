@@ -15,6 +15,7 @@ import { ParagraphPartialTemplate } from './template/email/partial/paragraph.tem
 import { StepPartialTemplate } from './template/email/partial/step.template.js';
 import { PasswordResetMailTemplate } from './template/email/password-reset.template.js';
 import { VerifyEmailMailTemplate } from './template/email/verify-email.template.js';
+import { WelcomeMailTemplate } from './template/email/welcome.template.js';
 
 /** The pieces the emails share. Each is a file in `template/email/partial`; the name is how an email calls it. */
 const sharedPartials = {
@@ -27,6 +28,7 @@ const sharedPartials = {
 
 /** Each email's chip, in a colour of the logo and its lightened tint. */
 const chipColours = {
+	blue: { colour: '#0080ff', tint: '#e0efff' },
 	teal: { colour: '#00c0ab', tint: '#dff6f3' },
 	pink: { colour: '#f73366', tint: '#fde6ec' },
 	orange: { colour: '#f08d1e', tint: '#fdf0de' },
@@ -70,6 +72,21 @@ export class MailService {
 			note: 'Did not sign up? You can ignore this email and nothing will be created. Never share this code: Exquis Hub will not ask you for it.',
 			ctaUrl: `${appUrl}/verify-email?email=${encodeURIComponent(user.email)}`,
 			htmlString: VerifyEmailMailTemplate,
+		});
+	}
+
+	/** Sent once an owner's email is confirmed: what to do next. */
+	async sendWelcomeMail(user: IUser) {
+		await this.send(user, '', {
+			subject: 'Welcome to Exquis Hub',
+			mailTitle: 'Welcome to Exquis Hub',
+			chipLabel: 'You are verified',
+			chipColour: chipColours.blue.colour,
+			chipTint: chipColours.blue.tint,
+			mailHeading: `Welcome aboard, ${firstNameOf(user)}`,
+			note: 'Did not sign up for Exquis Hub? Ignore this email, or tell the person who runs your company.',
+			ctaUrl: `${appUrl}/login`,
+			htmlString: WelcomeMailTemplate,
 		});
 	}
 

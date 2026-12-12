@@ -36,6 +36,16 @@ describe('MailService', () => {
 		expect(sent[0]?.html).not.toContain('{{');
 	});
 
+	it('welcomes an owner once their email is confirmed, with the next steps and a link to sign in', async () => {
+		const { service, sent } = captureSend();
+		await service.sendWelcomeMail(user);
+		expect(sent[0]?.receivers).toEqual(['femi@example.com']);
+		expect(sent[0]?.subject).toBe('Welcome to Exquis Hub');
+		expect(sent[0]?.html).toContain('Create your business');
+		expect(sent[0]?.html).toContain('/login');
+		expect(sent[0]?.html).not.toContain('{{');
+	});
+
 	it('sends the reset code with a link to forgot password', async () => {
 		const { service, sent } = captureSend();
 		await service.sendPasswordResetMail(user, '207584');

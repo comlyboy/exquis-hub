@@ -94,7 +94,9 @@ export function UsersPageComponent() {
 								</span>
 							</span>
 							<span className="rounded-full border border-rule px-4 py-2">
-								{roleNames(member.roleIds) || 'No role'}
+								{member.type === 'owner'
+									? 'Owner'
+									: roleNames(member.roleIds) || 'No role'}
 							</span>
 							<span className="w-24">
 								<StatusDotComponent

@@ -153,6 +153,7 @@ beforeEach(() => {
 			void sentCodes.push(code),
 		sendVerificationMail: async (_user: IUser, code: string) =>
 			void sentCodes.push(code),
+		sendWelcomeMail: async () => undefined,
 	};
 	service = new AuthService(helper, mail as never, usersDao as never);
 	businessService = new BusinessService(
