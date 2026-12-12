@@ -8,11 +8,31 @@ import { initCustomLogger } from '../../utils/logger.js';
 import { initSesClientWrapper } from '../../utils/ses.js';
 import { InviteMailTemplate } from './template/email/invite.template.js';
 import { BasePartialTemplate } from './template/email/partial/base.template.js';
-import { logoColours } from './template/email/partial/styles.js';
+import { ButtonPartialTemplate } from './template/email/partial/button.template.js';
+import { CodeBlockPartialTemplate } from './template/email/partial/code-block.template.js';
+import { CredentialRowPartialTemplate } from './template/email/partial/credential-row.template.js';
+import { ParagraphPartialTemplate } from './template/email/partial/paragraph.template.js';
+import { StepPartialTemplate } from './template/email/partial/step.template.js';
 import { PasswordResetMailTemplate } from './template/email/password-reset.template.js';
 import { VerifyEmailMailTemplate } from './template/email/verify-email.template.js';
 
-/** What one email says, apart from who it is for. The tint is the chip's colour, lightened. */
+/** The pieces the emails share. Each is a file in `template/email/partial`; the name is how an email calls it. */
+const sharedPartials = {
+	paragraph: ParagraphPartialTemplate,
+	codeBlock: CodeBlockPartialTemplate,
+	button: ButtonPartialTemplate,
+	credentialRow: CredentialRowPartialTemplate,
+	step: StepPartialTemplate,
+};
+
+/** Each email's chip, in a colour of the logo and its lightened tint. */
+const chipColours = {
+	teal: { colour: '#00c0ab', tint: '#dff6f3' },
+	pink: { colour: '#f73366', tint: '#fde6ec' },
+	orange: { colour: '#f08d1e', tint: '#fdf0de' },
+};
+
+/** What one email says, apart from who it is for. */
 interface IMailContent {
 	subject: string;
 	mailTitle: string;
@@ -25,11 +45,9 @@ interface IMailContent {
 	htmlString: string;
 }
 
-const [, orange, pink, , teal] = logoColours;
-
 /**
- * App email through SES, built from the templates in `./template/email` (a shared layout plus one template for each
- * email, as in Workinance). A failed send is logged, never thrown: the person has already been created or asked for the
+ * App email through SES, built from the templates in `./template/email`: a shared layout, shared partials (button, code box, paragraph...)
+ * and one template for each email. Each has an .html beside its .ts; keep the two in step. A failed send is logged, never thrown: the person has already been created or asked for the
  * code, and "I forgot my password" or a new verification code gets them another.
  */
 @Global()
@@ -46,8 +64,8 @@ export class MailService {
 			subject: 'Verify your Exquis Hub email',
 			mailTitle: 'Verify your email',
 			chipLabel: 'Verify your email',
-			chipColour: teal,
-			chipTint: '#dff6f3',
+			chipColour: chipColours.teal.colour,
+			chipTint: chipColours.teal.tint,
 			mailHeading: 'Confirm your email address',
 			note: 'Did not sign up? You can ignore this email and nothing will be created. Never share this code: Exquis Hub will not ask you for it.',
 			ctaUrl: `${appUrl}/verify-email?email=${encodeURIComponent(user.email)}`,
@@ -60,8 +78,8 @@ export class MailService {
 			subject: 'Your Exquis Hub password reset code',
 			mailTitle: 'Reset your password',
 			chipLabel: 'Password reset',
-			chipColour: pink,
-			chipTint: '#fde6ec',
+			chipColour: chipColours.pink.colour,
+			chipTint: chipColours.pink.tint,
 			mailHeading: 'Reset your password',
 			note: 'Did not ask for this? Your password has not changed, so you can ignore this email. Never share this code: Exquis Hub will not ask you for it.',
 			ctaUrl: `${appUrl}/forgot-password`,
@@ -74,8 +92,8 @@ export class MailService {
 			subject: 'You are invited to Exquis Hub',
 			mailTitle: 'You are invited',
 			chipLabel: 'You are invited',
-			chipColour: orange,
-			chipTint: '#fdf0de',
+			chipColour: chipColours.orange.colour,
+			chipTint: chipColours.orange.tint,
 			mailHeading: `Welcome to Exquis Hub, ${firstNameOf(user)}`,
 			note: 'Was this not meant for you? Ignore this email and the account stays unused. Never share your password with anyone.',
 			ctaUrl: `${appUrl}/login`,
@@ -89,6 +107,7 @@ export class MailService {
 		return compileHtmlWithHandlebars({
 			layout: BasePartialTemplate,
 			content: htmlString,
+			partials: sharedPartials,
 			data: {
 				...fields,
 				user: { ...user, firstName: firstNameOf(user) },

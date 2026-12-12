@@ -106,4 +106,6 @@ who is deactivated is turned away on their next request, not when their token en
 (`src/constant/roles.ts`, seeded into the table) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
 The permission list in `src/constant/permissions.ts` is the one the frontend imports.
 
-Email goes out through SES from `mailSender` in `src/constant/index.ts` (region `mailRegion`), which borrows the verified `mail.workinance.com` domain for now. The deployed Lambda role may send (`ses:SendEmail`). A failed send is logged and never fails the request. Locally the server uses your default AWS credentials, which must be allowed to send from that identity.
+Email goes out through SES from `mailSender` in `src/constant/index.ts` (region `mailRegion`), which borrows the verified `mail.workinance.com` domain for now. The deployed Lambda role may send (`ses:SendEmail`). A failed send is logged and never fails the request.
+
+Email templates live in `src/common/mail/template/email`: each email has a `.html` (to edit and preview) and a `.ts` twin holding the same markup as a string, which is what the server imports. Keep the two in step when you change one. A shared layout and shared pieces (button, code box, paragraph, step) sit in `partial/` and are called from the emails as Handlebars partials, e.g. `{{> button label="Sign in" }}`.
