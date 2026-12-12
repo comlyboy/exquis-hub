@@ -4,6 +4,7 @@ import {
 	Get,
 	HttpCode,
 	HttpStatus,
+	Patch,
 	Post,
 	UseGuards,
 } from '@nestjs/common';
@@ -14,7 +15,11 @@ import { CurrentBusiness } from '../../decorator/business.decorator.js';
 import { RequiredPermissions } from '../../decorator/permission.decorator.js';
 import { CurrentUser } from '../../decorator/user.decorator.js';
 import { PermissionGuard } from '../../guard/permission.guard.js';
-import { ActivateAccountDto, InviteUserDto } from './dto/user.dto.js';
+import {
+	ActivateAccountDto,
+	InviteUserDto,
+	UpdateUserSettingsDto,
+} from './dto/user.dto.js';
 import { type ICurrentUser } from './entities/user.interface.js';
 import { UsersService } from './users.service.js';
 
@@ -27,6 +32,15 @@ export class UsersController {
 	@Get('me')
 	getMe(@CurrentUser() currentUser: ICurrentUser) {
 		return this.usersService.getMe(currentUser);
+	}
+
+	/** Any signed-in person: their own settings need no permission. */
+	@Patch('me/settings')
+	updateSettings(
+		@CurrentUser() currentUser: ICurrentUser,
+		@Body() updateUserSettingsDto: UpdateUserSettingsDto,
+	) {
+		return this.usersService.updateSettings(currentUser, updateUserSettingsDto);
 	}
 
 	/** The invited person's first step, while they are still on the temporary password. */

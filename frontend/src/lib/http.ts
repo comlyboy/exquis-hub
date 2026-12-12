@@ -34,6 +34,11 @@ export interface IApiUser {
 	jobTitle: string;
 	roleIds: string[];
 	isOwner: boolean;
+	/**
+	 * `hasCompletedProductTour` is `false` on a new account, which starts the welcome tour, and `true` once the person
+	 * finishes or closes it. Accounts without it never see the tour.
+	 */
+	settings?: { hasCompletedProductTour?: boolean };
 	/** `Invited` until the person has replaced the temporary password from their invitation with their own. */
 	status: string;
 	permissions: string[];

@@ -10,7 +10,6 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { IconButtonComponent } from '@/components/ui/IconButtonComponent';
 import { MenuIcon, SidebarIcon, TourIcon } from '@/components/ui/icons';
 import { PageShimmerComponent } from '@/components/ui/PageShimmerComponent';
-import { getTourSeen } from '@/database/preferences.db';
 import { useProductTour } from '@/hooks/useProductTour';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { shimmerFor } from '@/lib/shimmer';
@@ -26,23 +25,14 @@ export function DashboardLayoutComponent() {
 	const session = useSession();
 	const { isCollapsed, toggle } = useSidebarStore();
 	const startTour = useProductTour();
-	const email = session?.email;
 
-	// A person who has never seen the tour gets it once, the first time they open the app.
+	// The server says when: a new account has `hasCompletedProductTour: false` until the tour is finished or closed.
+	const shouldTakeTour = session?.shouldTakeTour ?? false;
 	useEffect(() => {
-		if (!email) return;
-		let isCancelled = false;
-		getTourSeen(email)
-			.then((hasSeen) => {
-				if (!hasSeen && !isCancelled) void startTour();
-			})
-			.catch((error) => console.warn('Tour choice not read', error));
-		return () => {
-			isCancelled = true;
-		};
-		// Starts on who signed in, not on every change of the tour's own callback.
+		if (shouldTakeTour) void startTour();
+		// Starts when the server's flag turns on, not on every change of the tour's own callback.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [email]);
+	}, [shouldTakeTour]);
 	const visibleNavigation = navigation.filter((item) =>
 		hasPermission(session, item.requiredPermissions),
 	);

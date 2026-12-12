@@ -25,6 +25,14 @@ export interface IUserStatusHistoryEntry {
 	creatorUserId?: string;
 }
 
+export interface IUserSettings {
+	/**
+	 * Set to `false` when an account is created, so the welcome tour starts; `true` once it is finished or closed.
+	 * Accounts without it never see the tour.
+	 */
+	hasCompletedProductTour?: boolean;
+}
+
 export interface IUser {
 	id: string;
 	entityName: 'user';
@@ -52,6 +60,7 @@ export interface IUser {
 	verificationCode?: string | null;
 	/** One id per signed-in device. Removing an id signs that device out. */
 	refreshTokenIds?: string[];
+	settings?: IUserSettings;
 	lastSignInAtDate?: string;
 	createdAtDate: string;
 	lastModifiedAtDate?: string;

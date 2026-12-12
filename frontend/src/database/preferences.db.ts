@@ -58,23 +58,3 @@ export async function getSidebarCollapsed(): Promise<boolean | null> {
 		key: SIDEBAR_COLLAPSED_KEY,
 	});
 }
-
-const TOUR_SEEN_KEY = 'tourSeen';
-
-/** Whether this person has finished or closed the welcome tour, so it only starts by itself once. */
-export async function getTourSeen(email: string): Promise<boolean> {
-	return (
-		(await database.get<boolean>({
-			storeName: PREFERENCES_STORE,
-			key: `${TOUR_SEEN_KEY}:${email}`,
-		})) ?? false
-	);
-}
-
-export async function saveTourSeen(email: string): Promise<void> {
-	await database.put({
-		storeName: PREFERENCES_STORE,
-		key: `${TOUR_SEEN_KEY}:${email}`,
-		data: true,
-	});
-}

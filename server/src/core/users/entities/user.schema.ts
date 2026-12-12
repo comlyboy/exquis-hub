@@ -26,6 +26,9 @@ export const UserSchema = z.object({
 	password: z.string().optional(),
 	verificationCode: z.string().nullable().optional(),
 	refreshTokenIds: z.array(z.string()).optional(),
+	settings: z
+		.object({ hasCompletedProductTour: z.boolean().optional() })
+		.optional(),
 	lastSignInAtDate: z.string().optional(),
 	...BaseCreateEditDateSchema.shape,
 });

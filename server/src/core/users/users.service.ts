@@ -12,7 +12,11 @@ import { hashWithBcrypt } from '../../utils/bcrypt.js';
 import { generateRandomId } from '../../utils/id.js';
 import { AuthService } from '../auth/auth.service.js';
 import { AuthHelper } from '../auth/helper/auth.helper.js';
-import { type ActivateAccountDto, type InviteUserDto } from './dto/user.dto.js';
+import {
+	type ActivateAccountDto,
+	type InviteUserDto,
+	type UpdateUserSettingsDto,
+} from './dto/user.dto.js';
 import {
 	UserStatusEnum,
 	UserTypeEnum,
@@ -104,6 +108,7 @@ export class UsersService {
 			...inviteUserDto,
 			entityName: 'user',
 			type: UserTypeEnum.USER,
+			settings: { hasCompletedProductTour: false },
 			status: UserStatusEnum.INVITED,
 			statusHistory: [
 				{
@@ -122,6 +127,17 @@ export class UsersService {
 				user: await this.authHelper.toCurrentUser(user),
 			},
 		});
+	}
+
+	/** The signed-in person's own settings, such as whether they have finished the welcome tour. */
+	async updateSettings(
+		currentUser: ICurrentUser,
+		changes: UpdateUserSettingsDto,
+	) {
+		await this.usersDao.updateOne(currentUser.id, {
+			settings: { ...currentUser.settings, ...changes },
+		});
+		return apiResult({ message: 'Settings saved.' });
 	}
 
 	/** The invited person's first step: their own password in place of the temporary one, and the rules accepted. */

@@ -403,6 +403,8 @@ describe('register the owner', () => {
 		expect(JSON.stringify(result.data)).not.toContain('password');
 		const owner = await usersDao.getByEmail('owner@acme.com');
 		expect(owner?.type).toBe(UserTypeEnum.OWNER);
+		// `false` is what starts the welcome tour; it becomes `true` once the owner finishes it.
+		expect(owner?.settings?.hasCompletedProductTour).toBe(false);
 		expect(owner?.businessId).toBeUndefined();
 		expect(owner?.roleIds).toEqual([]);
 		expect(owner?.password).not.toBe(PASSWORD);

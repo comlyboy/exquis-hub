@@ -3,6 +3,7 @@ import {
 	ArrayMinSize,
 	Equals,
 	IsArray,
+	IsBoolean,
 	IsEmail,
 	IsNotEmpty,
 	IsOptional,
@@ -64,4 +65,11 @@ export class ActivateAccountDto {
 
 	@Equals(true, { message: 'Accept the rules to continue.' })
 	acceptRules: boolean;
+}
+
+/** What a person can change about their own account settings. */
+export class UpdateUserSettingsDto {
+	@IsOptional()
+	@IsBoolean()
+	hasCompletedProductTour?: boolean;
 }

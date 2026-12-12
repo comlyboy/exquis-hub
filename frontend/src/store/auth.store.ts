@@ -74,6 +74,11 @@ interface IAuthStore {
 	/** An invited person replaces the temporary password with their own and accepts the rules. Resolves false when refused. */
 	activateAccount: (password: string) => Promise<boolean>;
 	signOut: () => Promise<void>;
+	/**
+	 * Records that the welcome tour is done, so it never starts by itself again. Done here straight away; a failed save
+	 * only means it may show once more.
+	 */
+	completeProductTour: () => Promise<void>;
 	/** Used when the server sends back the person afresh, such as after a refresh. Without `businesses`, the ones already known stay. */
 	setSessionFromUser: (user: IApiUser, businesses?: IApiBusiness[]) => void;
 	/**
@@ -288,6 +293,22 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				return false;
 			}
 		},
+		completeProductTour: async () => {
+			const { apiUser, session } = get();
+			if (!apiUser || !session || !session.shouldTakeTour) return;
+			applySession(
+				{
+					...apiUser,
+					settings: { ...apiUser.settings, hasCompletedProductTour: true },
+				},
+				session.businesses,
+			);
+			await sendHttpRequest({
+				url: '/users/me/settings',
+				method: 'PATCH',
+				data: { hasCompletedProductTour: true },
+			}).catch(() => {});
+		},
 		switchBusiness: (businessId) => {
 			const { apiUser, session } = get();
 			if (!apiUser || !session) return;
@@ -400,6 +421,8 @@ export interface ISession {
 	isInvited: boolean;
 	/** An owner who has registered but not yet entered the emailed code. */
 	isPendingVerification: boolean;
+	/** `false` on a new account (set by the server): the welcome tour starts by itself until it is finished or closed. */
+	shouldTakeTour: boolean;
 	/** The business they are working in: an owner's chosen one, or the one they were invited into. */
 	business: IApiBusiness | null;
 	/** Every business they work in. An owner may have several; there is none until the first is created. */
@@ -425,6 +448,7 @@ function buildSession(
 		jobTitle: user.jobTitle,
 		isInvited: user.status === 'Invited',
 		isPendingVerification: user.status === 'Pending verification',
+		shouldTakeTour: user.settings?.hasCompletedProductTour === false,
 		firstName: parts[0] ?? user.name,
 		initials: parts
 			.map((part) => part[0])
@@ -471,6 +495,7 @@ export function useCurrentUser(): ISession {
 			jobTitle: '',
 			isInvited: false,
 			isPendingVerification: false,
+			shouldTakeTour: false,
 			firstName: '',
 			initials: '',
 			email: '',
