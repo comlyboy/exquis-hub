@@ -30,7 +30,7 @@ export function IconButtonComponent({
 				{
 					'size-10': size === 'small',
 					'size-12': size === 'normal',
-					'size-[72px]': size === 'large',
+					'size-18': size === 'large',
 					'border-rule hover:border-ink': variant === 'outline',
 					'border-on-accent text-on-accent hover:bg-on-accent hover:text-accent':
 						variant === 'onAccent',

@@ -59,14 +59,20 @@ export function ArticlePageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title={article.title}>
-				<ButtonLinkComponent to="/knowledge">Back</ButtonLinkComponent>
+				<ButtonLinkComponent to="/knowledge" size="compact">
+					Back
+				</ButtonLinkComponent>
 				{canEditArticle(article, session) && (
-					<ButtonLinkComponent to={`/knowledge/articles/${article.id}/edit`}>
+					<ButtonLinkComponent
+						to={`/knowledge/articles/${article.id}/edit`}
+						size="compact"
+					>
 						Edit
 					</ButtonLinkComponent>
 				)}
 				{canPublish && (
 					<ButtonComponent
+						size="compact"
 						variant={article.status === 'Draft' ? 'primary' : 'outline'}
 						onClick={() => {
 							const next = article.status === 'Draft' ? 'Published' : 'Draft';
