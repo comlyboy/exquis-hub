@@ -36,8 +36,14 @@ function setup(holders: string[][] = []) {
 			stored.set(created.id, created);
 			return created;
 		},
-		updateOne: async (id: string, data: Partial<IRole>) => {
-			stored.set(id, { ...stored.get(id)!, ...data });
+		updateOne: async (
+			id: string,
+			data: Partial<IRole>,
+			remove: (keyof IRole)[] = [],
+		) => {
+			const updated: Record<string, unknown> = { ...stored.get(id)!, ...data };
+			for (const field of remove) delete updated[field];
+			stored.set(id, updated as unknown as IRole);
 		},
 	};
 	const usersDao = {
@@ -149,5 +155,39 @@ describe('RolesService', () => {
 		await expect(service.getRole(businessId, id)).rejects.toThrow(
 			NotFoundException,
 		);
+	});
+
+	it('leaves the description out of the role when none is given, never an empty string', async () => {
+		const { service, stored } = setup();
+		const { data } = await service.createRole(businessId, owner, {
+			name: 'No notes',
+			description: '',
+			permissions: ['ticket:view'],
+		});
+		const id = data?.role.id as string;
+		expect(stored.get(id)).not.toHaveProperty('description');
+		const withNote = await service.createRole(businessId, owner, {
+			name: 'With notes',
+			description: 'Runs the help desk',
+			permissions: ['ticket:view'],
+		});
+		expect(stored.get(withNote.data?.role.id as string)?.description).toBe(
+			'Runs the help desk',
+		);
+	});
+
+	it('takes the description off the role when an update no longer gives one', async () => {
+		const { service, stored } = setup();
+		const { data } = await service.createRole(businessId, owner, {
+			name: 'Has notes',
+			description: 'Something',
+			permissions: ['ticket:view'],
+		});
+		const id = data?.role.id as string;
+		await service.updateRole(businessId, owner, id, {
+			name: 'Has notes',
+			permissions: ['ticket:view'],
+		});
+		expect(stored.get(id)).not.toHaveProperty('description');
 	});
 });

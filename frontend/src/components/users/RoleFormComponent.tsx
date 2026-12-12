@@ -54,7 +54,8 @@ export function RoleFormComponent({
 				}
 				await onSave({
 					name,
-					description: values.description,
+					// Left out when empty, so the server stores no description rather than an empty one.
+					description: values.description.trim() || undefined,
 					permissions: values.permissions as UserPermission[],
 				});
 			})}

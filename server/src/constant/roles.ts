@@ -4,6 +4,7 @@ import { type UserPermission } from './permissions.js';
 export interface IRole {
 	id: string;
 	name: string;
-	description: string;
+	/** Left out when the owner gave none, never an empty string. */
+	description?: string;
 	permissions: UserPermission[];
 }

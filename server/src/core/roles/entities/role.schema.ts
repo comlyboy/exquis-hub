@@ -11,7 +11,7 @@ export const RoleSchema = z.object({
 	...baseEntityNameSchema('role').shape,
 	businessId: z.string().min(1),
 	name: z.string().trim().min(1).max(100),
-	description: z.string().trim().max(150),
+	description: z.string().trim().min(1).max(150).optional(),
 	permissions: z.array(z.string()),
 	creatorUserId: z.string().optional(),
 	lastModifierUserId: z.string().optional(),

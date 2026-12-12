@@ -17,7 +17,7 @@ function toRole(stored: IStoredRole): IRole {
 	return {
 		id: stored.id,
 		name: stored.name,
-		description: stored.description,
+		...(stored.description ? { description: stored.description } : {}),
 		permissions: stored.permissions,
 	};
 }
@@ -46,7 +46,7 @@ export class RolesDaoService {
 				entityName: 'role',
 				businessId: businessKey(EntityNameEnum.ROLE, businessId),
 				name: role.name,
-				description: role.description,
+				...(role.description ? { description: role.description } : {}),
 				permissions: role.permissions,
 				...(role.creatorUserId ? { creatorUserId: role.creatorUserId } : {}),
 			},
@@ -54,7 +54,10 @@ export class RolesDaoService {
 		return toRole(stored);
 	}
 
-	/** Patches the given fields of one role. */
+	/**
+	 * Patches the given fields of one role. A field named in `remove` is taken off the item, so an optional one that is
+	 * no longer given is left out of the database rather than kept empty.
+	 */
 	async updateOne(
 		roleId: string,
 		data: Partial<
@@ -69,10 +72,12 @@ export class RolesDaoService {
 				| 'deletedByUserId'
 			>
 		>,
+		remove: 'description'[] = [],
 	) {
 		return this.dynamoDbInstance.updateOne({
 			key: { id: roleId },
 			data: { ...data, lastModifiedAtDate: new Date().toISOString() },
+			...(remove.length ? { remove } : {}),
 		});
 	}
 

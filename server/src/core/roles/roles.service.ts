@@ -43,7 +43,7 @@ export class RolesService {
 		await this.assertNameIsFree(businessId, dto.name);
 		const role = await this.rolesDao.create(businessId, {
 			name: dto.name,
-			description: dto.description ?? '',
+			...(dto.description ? { description: dto.description } : {}),
 			permissions: dto.permissions as never,
 			creatorUserId: currentUser.id,
 		});
@@ -59,12 +59,17 @@ export class RolesService {
 		await this.findRole(businessId, roleId);
 		this.assertCanGrant(currentUser, dto.permissions);
 		await this.assertNameIsFree(businessId, dto.name, roleId);
-		await this.rolesDao.updateOne(roleId, {
-			name: dto.name,
-			description: dto.description ?? '',
-			permissions: dto.permissions as never,
-			lastModifierUserId: currentUser.id,
-		});
+		// A description that is no longer given is taken off the role, not kept as an empty string.
+		await this.rolesDao.updateOne(
+			roleId,
+			{
+				name: dto.name,
+				...(dto.description ? { description: dto.description } : {}),
+				permissions: dto.permissions as never,
+				lastModifierUserId: currentUser.id,
+			},
+			dto.description ? [] : ['description'],
+		);
 		return apiResult({
 			message: 'Role updated!',
 			data: { role: await this.findRole(businessId, roleId) },
