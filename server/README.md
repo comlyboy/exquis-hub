@@ -1,6 +1,6 @@
 # Exquis Hub server
 
-NestJS 12 (ESM) on AWS Lambda behind API Gateway HTTP API. Endpoints so far: authentication and the signed-in person.
+NestJS 12 (ESM) on AWS Lambda behind API Gateway HTTP API. Endpoints: authentication, businesses, users and roles. The project documentation is in [`../docs`](../docs).
 
 ## Local
 
