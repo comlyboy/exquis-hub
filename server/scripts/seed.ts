@@ -15,7 +15,7 @@ import { parseBusinessId } from '../src/helper/business-key.js';
 import { hashWithBcrypt } from '../src/utils/bcrypt.js';
 
 const demoBusinessName = 'Exquis App Factory';
-const demoOwnerEmail = 'cornelius.okeke@exquisappfactory.com';
+const demoOwnerEmail = 'okekecornelius@gmail.com';
 
 const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();
@@ -25,7 +25,7 @@ const email = (name: string) => `${name}@exquisappfactory.com`;
 const demoPeople = [
 	{
 		name: 'Cornelius Okeke',
-		email: email('cornelius.okeke'),
+		email: demoOwnerEmail,
 		department: 'Management',
 		jobTitle: 'Administrator',
 		roleIds: ['super-admin'],
