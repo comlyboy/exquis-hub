@@ -54,6 +54,7 @@ export function ArticleEditorPageComponent() {
 		<>
 			<PageHeaderComponent title={existing ? 'Edit article' : 'New article'}>
 				<ButtonLinkComponent
+					size="compact"
 					to={existing ? `/knowledge/articles/${existing.id}` : '/knowledge'}
 				>
 					Cancel

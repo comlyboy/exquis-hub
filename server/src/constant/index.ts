@@ -34,6 +34,8 @@ export enum DatabaseGsiNameEnum {
 	GET_BY_ENTITY_NAME_BUSINESS_nd_CREATED_DATE_GSI = 'entityNameBusiness_createdAtDate_gsi',
 	// A user by their lowercased email. Only user items carry `email`, so the index stays small.
 	GET_USER_BY_EMAIL_GSI = 'userByEmail_gsi',
+	// A business by its owner's id, as in Workinance. A business has no `businessId`: it is the thing people and roles point at.
+	GET_BUSINESSES_BY_OWNER_GSI = 'businessesByOwner_gsi',
 }
 
 /**

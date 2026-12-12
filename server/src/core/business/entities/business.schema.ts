@@ -32,7 +32,6 @@ export const BusinessSettingsSchema = z.object({
 export const BusinessSchema = z.object({
 	id: z.string().min(1),
 	...baseEntityNameSchema('business').shape,
-	businessId: z.string().min(1),
 	name: z.string().trim().min(2).max(100),
 	address: z.string().trim().max(200).optional(),
 	ownerId: z.string().min(1),

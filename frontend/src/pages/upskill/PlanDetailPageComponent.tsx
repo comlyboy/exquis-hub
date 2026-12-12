@@ -55,11 +55,15 @@ function PlanViewComponent({ plan }: { plan: IPlan }) {
 			<PageHeaderComponent
 				title={isOwner ? 'Your plan' : `${owner?.name ?? ''}'s plan`}
 			>
-				<ButtonLinkComponent to={isOwner ? '/upskill/plans' : '/upskill/team'}>
+				<ButtonLinkComponent
+					size="compact"
+					to={isOwner ? '/upskill/plans' : '/upskill/team'}
+				>
 					Back
 				</ButtonLinkComponent>
 				{isEditable && (
 					<ButtonComponent
+						size="compact"
 						variant="primary"
 						disabled={!manager || !isReady}
 						onClick={() => {
@@ -72,10 +76,14 @@ function PlanViewComponent({ plan }: { plan: IPlan }) {
 				)}
 				{isDecision && (
 					<>
-						<ButtonComponent onClick={() => setIsSendBackOpen(true)}>
+						<ButtonComponent
+							size="compact"
+							onClick={() => setIsSendBackOpen(true)}
+						>
 							Send back
 						</ButtonComponent>
 						<ButtonComponent
+							size="compact"
 							variant="primary"
 							onClick={() => {
 								approvePlan(plan.id);

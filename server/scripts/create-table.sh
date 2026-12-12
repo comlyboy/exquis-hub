@@ -20,10 +20,12 @@ PROTECT=--no-deletion-protection-enabled
 aws dynamodb create-table --region "$REGION" --table-name "$TABLE" --billing-mode PAY_PER_REQUEST $PROTECT \
 	--attribute-definitions AttributeName=id,AttributeType=S AttributeName=businessId,AttributeType=S \
 		AttributeName=createdAtDate,AttributeType=S AttributeName=email,AttributeType=S \
+		AttributeName=ownerId,AttributeType=S \
 	--key-schema AttributeName=id,KeyType=HASH \
 	--global-secondary-indexes \
 		'IndexName=entityNameBusiness_createdAtDate_gsi,KeySchema=[{AttributeName=businessId,KeyType=HASH},{AttributeName=createdAtDate,KeyType=RANGE}],Projection={ProjectionType=ALL}' \
 		'IndexName=userByEmail_gsi,KeySchema=[{AttributeName=email,KeyType=HASH}],Projection={ProjectionType=ALL}' \
+		'IndexName=businessesByOwner_gsi,KeySchema=[{AttributeName=ownerId,KeyType=HASH},{AttributeName=createdAtDate,KeyType=RANGE}],Projection={ProjectionType=ALL}' \
 	--tags Key=exquis-hub,Value=exquis-hub >/dev/null
 aws dynamodb wait table-exists --table-name "$TABLE" --region "$REGION"
 

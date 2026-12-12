@@ -67,9 +67,12 @@ export function RoleDetailPageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title={role.name}>
-				<ButtonLinkComponent to="/users/roles">All roles</ButtonLinkComponent>
+				<ButtonLinkComponent size="compact" to="/users/roles">
+					All roles
+				</ButtonLinkComponent>
 				{canEdit && (
 					<ButtonComponent
+						size="compact"
 						variant="primary"
 						onClick={() => setIsEditOpen(true)}
 					>
@@ -78,6 +81,7 @@ export function RoleDetailPageComponent() {
 				)}
 				{canDelete && (
 					<ButtonComponent
+						size="compact"
 						onClick={() => setIsDeleteOpen(true)}
 						className="text-danger"
 					>

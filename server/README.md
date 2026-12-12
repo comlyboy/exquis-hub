@@ -59,24 +59,25 @@ Set up once, outside CDK, before the API can use them:
 ## Data
 
 One DynamoDB table per stage (`exquis-hub-db-<development|production>`), key `id`, pay per request. Staging shares
-the development table. Two indexes, both used by queries only (the table is never scanned). One table serves every business: `businessId` holds a pointer such as `user:::<business id>` (`<entityName>:::<business id>`), built only by `businessKey()` in `src/helper/business-key.ts`, so one business can never list another's people. It is set only on small list-style types, so that index is sparse and never holds tickets, messages or logs:
+the development table. Three indexes, all used by queries only (the table is never scanned). One table serves every business: on the people and roles of a business, `businessId` holds a pointer such as `user:::<business id>` (`<entityName>:::<business id>`), built only by `businessKey()` in `src/helper/business-key.ts`, so one business can never list another's people. It is set only on small list-style types, so that index is sparse and never holds tickets, messages or logs. A business itself has no `businessId`: it is what they point at, and an owner's businesses are listed by `ownerId`:
 
 | Index | Key | Used for |
 | --- | --- | --- |
 | `entityNameBusiness_createdAtDate_gsi` | `businessId`, `createdAtDate` | the small list-style types of one business (all users, all roles), oldest first |
 | `userByEmail_gsi` | `email` | sign in and forgot password |
+| `businessesByOwner_gsi` | `ownerId`, `createdAtDate` | every business an owner has, oldest first |
 
-Entities: `user` (`src/core/users`), `role` (`src/core/roles`, one copy of each role per business, item id `<slug>:::<business id>`, named by its slug such as `it-support` everywhere else) and `business` (`src/core/business`, a generated id, read by key and never queried).
+Entities: `user` (`src/core/users`; an owner has no `businessId` and owns businesses, a person invited into one carries its `businessId`), `role` (`src/core/roles`, an ordinary item with a generated id, tied to its business by `businessId`, soft deleted) and `business` (`src/core/business`, a generated id, with its `ownerId`, read by key or listed by owner).
 
 A user is identified by their lowercased `email` only: there is no username, and an email belongs to one person on the whole platform, so sign in needs just the email and password. Statuses: `Pending verification` (the owner, before entering the emailed code), `Invited` (no password yet), `Active`, `Deactivated`.
 
 ### Setting up a business
 
-Three steps, as in Workinance:
+As in Workinance's admin app:
 
-1. `POST /v1/auth/register` (`name`, `email`, `password`) creates the owner's account, pending, and emails a 6 digit code. An email that already has an account gets 409; one still waiting for verification is replaced by the next registration.
-2. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner and signs them in. `POST /v1/auth/resend-verification` sends a new code. At this point the owner has no business and no permissions (`hasBusiness: false`).
-3. `POST /v1/businesses` (`name`, signed in) creates the business and makes the caller its owner, who holds every permission with no roles. It answers with the updated person (`hasBusiness: true`, every permission). Someone who already has a business gets 409.
+1. `POST /v1/auth/register` (`name`, `email`, `password`) creates the owner's account, pending verification, signs them in at once and emails a 6 digit code. Any email that already has an account gets 409.
+2. `POST /v1/businesses` (`name`, `address`, `timeZone`) creates a business owned by the caller. An owner may have as many as they like; requests name the one they are working in with the `business_id` header.
+3. `POST /v1/auth/verify-email` (`verificationCode`, signed in) activates the owner; `POST /v1/auth/resend-verification` sends a new code. Until then an owner can only reach verify, resend, businesses and `/users/me`.
 
 The owner then adds roles (`POST /v1/roles`) and invites people into them (`POST /v1/users`, any email, into the owner's business; `GET /v1/users` lists them). An abandoned registration leaves one pending user until the same email registers again.
 

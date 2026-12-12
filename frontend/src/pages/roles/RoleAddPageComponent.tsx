@@ -14,7 +14,9 @@ export function RoleAddPageComponent() {
 	return (
 		<>
 			<PageHeaderComponent title="New role">
-				<ButtonLinkComponent to="/users/roles">Cancel</ButtonLinkComponent>
+				<ButtonLinkComponent size="compact" to="/users/roles">
+					Cancel
+				</ButtonLinkComponent>
 			</PageHeaderComponent>
 			{/* Only the form is narrow: the header spans the page like every other. */}
 			<CardLayoutComponent className="mx-auto w-full max-w-3xl">

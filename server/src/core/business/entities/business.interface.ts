@@ -21,14 +21,12 @@ export interface IBusinessSettings {
 
 /**
  * A business, kept like Workinance keeps one: its own item, tied to its owner by `ownerId`. An owner may have
- * several. The people and roles of a business point at it with their own `businessId`.
+ * several. The people and roles of a business point at it with their own `businessId`; a business has none itself.
  */
 export interface IBusiness {
 	/** A generated id. It is the `<business id>` in every pointer (`user:::<business id>`). */
 	id: string;
 	entityName: 'business';
-	/** The list pointer `business:::<owner id>`: it lists an owner's businesses from the business index. Set by the DAO. */
-	businessId: string;
 	name: string;
 	address?: string;
 	/** The id of the owner who created it. */
