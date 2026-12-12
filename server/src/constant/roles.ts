@@ -9,6 +9,8 @@ export interface IRole {
 	name: string;
 	description: string;
 	permissions: UserPermission[];
+	/** Only in the frontend's sample data: on the server the owner is a kind of user, and no role is an owner role. */
+	isOwner?: boolean;
 }
 
 const {
@@ -52,6 +54,7 @@ export const defaultRoles: IRole[] = [
 		name: 'Super admin',
 		description: 'Full control of the platform.',
 		permissions: DefinedUserPermissionsArray(),
+		isOwner: true,
 	},
 	{
 		id: 'company-admin',
