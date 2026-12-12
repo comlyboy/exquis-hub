@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { MarkdownComponent } from '@/components/knowledge/MarkdownComponent';
@@ -26,6 +27,10 @@ export function ArticlePageComponent() {
 	const articles = useKnowledgeStore((state) => state.articles);
 	const setStatus = useKnowledgeStore((state) => state.setStatus);
 	const roles = useRolesStore((state) => state.roles);
+	const fetchRoles = useRolesStore((state) => state.fetchRoles);
+	useEffect(() => {
+		void fetchRoles();
+	}, [fetchRoles]);
 	const users = useUsersStore((state) => state.users);
 	const article = articles.find((item) => item.id === articleId);
 

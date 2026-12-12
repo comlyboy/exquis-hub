@@ -38,6 +38,12 @@ export class UsersController {
 		return this.usersService.activate(currentUser, activateAccountDto);
 	}
 
+	@Get()
+	@RequiredPermissions(DefinedUserPermissions.user.view)
+	getUsers(@CurrentUser() currentUser: ICurrentUser) {
+		return this.usersService.getUsers(currentUser);
+	}
+
 	@Post()
 	@HttpCode(HttpStatus.CREATED)
 	@RequiredPermissions(DefinedUserPermissions.user.add)

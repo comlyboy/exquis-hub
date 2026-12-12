@@ -34,6 +34,43 @@ export class UsersService {
 		private readonly mailService: MailService,
 	) {}
 
+	/** Everyone in the caller's business, without their secrets. */
+	async getUsers(currentUser: ICurrentUser) {
+		if (!currentUser.businessId) {
+			throw new BadRequestException('Create your business first.');
+		}
+		const users = await this.usersDao.getAll(
+			parseBusinessId(currentUser.businessId),
+		);
+		return apiResult({
+			data: {
+				users: users.map(
+					({
+						id,
+						email,
+						name,
+						department,
+						jobTitle,
+						managerEmail,
+						roleIds,
+						type,
+						status,
+					}) => ({
+						id,
+						email,
+						name,
+						department,
+						jobTitle,
+						managerEmail,
+						roleIds,
+						type,
+						status,
+					}),
+				),
+			},
+		});
+	}
+
 	/** The signed-in person, as the frontend builds its session from. */
 	getMe(currentUser: ICurrentUser) {
 		return apiResult({ data: { user: currentUser } });

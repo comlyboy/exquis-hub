@@ -19,7 +19,7 @@ export function ManageUserComponent({
 }) {
 	const roles = useRolesStore((state) => state.roles);
 	const { users, updateUser } = useUsersStore();
-	const { isOwner, email: myEmail } = useCurrentUser();
+	const { email: myEmail } = useCurrentUser();
 	const canAssignRole = useCanView([DefinedUserPermissions.user.assignRole]);
 	const canSetManager = useCanView([DefinedUserPermissions.user.setManager]);
 	const canDeactivate = useCanView([DefinedUserPermissions.user.deactivate]);
@@ -61,7 +61,7 @@ export function ManageUserComponent({
 									<input
 										type="checkbox"
 										checked={roleIds.includes(role.id)}
-										disabled={role.isOwner && !isOwner}
+
 										onChange={(event) =>
 											setRoleIds(
 												event.target.checked

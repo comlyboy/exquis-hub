@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 import { FormPermissionGroupsComponent } from '@/components/forms/FormPermissionGroupsComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -13,7 +15,7 @@ interface IRoleFormComponentProps {
 	submitLabel: string;
 	onSave: (
 		details: Pick<IRole, 'name' | 'description' | 'permissions'>,
-	) => void;
+	) => void | Promise<void>;
 }
 
 export function RoleFormComponent({
@@ -22,6 +24,10 @@ export function RoleFormComponent({
 	onSave,
 }: IRoleFormComponentProps) {
 	const roles = useRolesStore((state) => state.roles);
+	const fetchRoles = useRolesStore((state) => state.fetchRoles);
+	useEffect(() => {
+		void fetchRoles();
+	}, [fetchRoles]);
 	const { control, handleSubmit, formState, setError } =
 		initUseForm<RoleValues>({
 			formSchema: roleSchema,
@@ -35,7 +41,7 @@ export function RoleFormComponent({
 	return (
 		<form
 			noValidate
-			onSubmit={handleSubmit((values) => {
+			onSubmit={handleSubmit(async (values) => {
 				const name = values.name.trim();
 				const isTaken = roles.some(
 					(item) =>
@@ -46,7 +52,7 @@ export function RoleFormComponent({
 					setError('name', { message: 'Another role already has this name' });
 					return;
 				}
-				onSave({
+				await onSave({
 					name,
 					description: values.description,
 					permissions: values.permissions as UserPermission[],
@@ -64,7 +70,7 @@ export function RoleFormComponent({
 			</div>
 			<SubmitButtonComponent
 				textContent={submitLabel}
-				isDisabled={!formState.isValid}
+				isDisabled={!formState.isValid || formState.isSubmitting}
 			/>
 		</form>
 	);

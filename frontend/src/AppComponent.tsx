@@ -4,7 +4,9 @@ import { RouterProvider } from 'react-router/dom';
 import { AlertComponent } from '@/components/ui/AlertComponent';
 import { appRouter } from '@/routes/app.routes';
 import { useAuthStore } from '@/store/auth.store';
+import { useRolesStore } from '@/store/roles.store';
 import { useThemeStore } from '@/store/theme.store';
+import { useUsersStore } from '@/store/users.store';
 
 export function AppComponent() {
 	const theme = useThemeStore((state) => state.theme);
@@ -14,6 +16,9 @@ export function AppComponent() {
 		() =>
 			useAuthStore.subscribe((state, previous) => {
 				if (previous.isAuthenticated && !state.isAuthenticated) {
+					// What was loaded belongs to the person who signed out, never to whoever signs in next.
+					useRolesStore.getState().reset();
+					useUsersStore.getState().reset();
 					void appRouter.navigate('/login');
 				}
 			}),

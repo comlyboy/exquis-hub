@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
-import { defaultRoles, type IRole } from '../../constant/index.js';
+import { type IRole } from '../../constant/index.js';
 import { hashWithBcrypt } from '../../utils/bcrypt.js';
 import { BusinessService } from '../business/business.service.js';
 import {
@@ -66,13 +66,26 @@ class FakeUsersDao {
 	}
 }
 
+/** The roles an owner of `acme` has made. */
+const sampleRoles: IRole[] = [
+	{
+		id: 'hr-acme',
+		name: 'HR',
+		description: '',
+		permissions: ['leave:view', 'leave:approve'],
+	},
+	{
+		id: 'employee-acme',
+		name: 'Member',
+		description: '',
+		permissions: ['ticket:view', 'leave:view'],
+	},
+];
+
 class FakeRolesDao {
-	/** Roles per business, each with its own id. Starts with some roles for `acme`, as an owner who had made them would have. */
+	/** Roles per business, each with its own id. */
 	stored = new Map<string, { businessId: string; role: IRole }>(
-		defaultRoles.map((role) => [
-			`${role.id}-acme`,
-			{ businessId: 'acme', role: { ...role, id: `${role.id}-acme` } },
-		]),
+		sampleRoles.map((role) => [role.id, { businessId: 'acme', role }]),
 	);
 	async getManyByIds(businessId: string, ids: string[]) {
 		return ids.flatMap((id) => {
@@ -418,7 +431,7 @@ describe('register the owner', () => {
 		]);
 		// The owner needs no roles, and the business starts with none: the owner makes them.
 		expect(created.data.user.roleIds).toEqual([]);
-		expect(rolesDao.stored.size).toBe(defaultRoles.length);
+		expect(rolesDao.stored.size).toBe(sampleRoles.length);
 	});
 
 	it('does not let someone who already has a business create another', async () => {

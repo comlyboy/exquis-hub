@@ -76,15 +76,11 @@ Three steps, as in Workinance:
 
 1. `POST /v1/auth/register` (`name`, `email`, `password`) creates the owner's account, pending, and emails a 6 digit code. An email that already has an account gets 409; one still waiting for verification is replaced by the next registration.
 2. `POST /v1/auth/verify-email` (`email`, `verificationCode`) activates the owner and signs them in. `POST /v1/auth/resend-verification` sends a new code. At this point the owner has no business and no permissions (`hasBusiness: false`).
-3. `POST /v1/businesses` (`name`, signed in) creates the business, gives it its own copy of the default roles, and makes the caller its owner. It answers with the updated person (`hasBusiness: true`, every permission). Someone who already has a business gets 409.
+3. `POST /v1/businesses` (`name`, signed in) creates the business and makes the caller its owner, who holds every permission with no roles. It answers with the updated person (`hasBusiness: true`, every permission). Someone who already has a business gets 409.
 
-The owner then invites people (`POST /v1/users`, any email, into the owner's business). An abandoned registration leaves one pending user until the same email registers again.
+The owner then adds roles (`POST /v1/roles`) and invites people into them (`POST /v1/users`, any email, into the owner's business; `GET /v1/users` lists them). An abandoned registration leaves one pending user until the same email registers again.
 
-```bash
-SEED_PASSWORD='Choose-A-Password-1' npm run seed        # a demo business with its roles and people (development only)
-```
-
-Never seed the demo people into production.
+There is no seeding: the table starts empty, and the owner registers, verifies their email, creates the business, adds roles, then invites people.
 
 ## Authentication
 
@@ -103,7 +99,7 @@ Invite only, so there is no register endpoint. All routes are under `/v1`.
 
 Passwords need 10 or more characters with a letter and a number. Login is rate limited per IP and per email. A person
 who is deactivated is turned away on their next request, not when their token ends. Permissions come from roles
-(`src/constant/roles.ts`, seeded into the table) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
+(created by the owner, one item each with a `businessId` pointer) and are checked by `PermissionGuard` with `@RequiredPermissions(...)`.
 The permission list in `src/constant/permissions.ts` is the one the frontend imports.
 
 Email goes out through SES from `mailSender` in `src/constant/index.ts` (region `mailRegion`), which borrows the verified `mail.workinance.com` domain for now. The deployed Lambda role may send (`ses:SendEmail`). A failed send is logged and never fails the request.

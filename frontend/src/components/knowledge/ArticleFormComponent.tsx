@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 
 import { FormMultiSelectInputComponent } from '@/components/forms/FormMultiSelectInputComponent';
@@ -36,6 +36,10 @@ export function ArticleFormComponent({
 	const categories = useKnowledgeStore((state) => state.categories);
 	const articles = useKnowledgeStore((state) => state.articles);
 	const roles = useRolesStore((state) => state.roles);
+	const fetchRoles = useRolesStore((state) => state.fetchRoles);
+	useEffect(() => {
+		void fetchRoles();
+	}, [fetchRoles]);
 	const [isPreviewing, setIsPreviewing] = useState(false);
 	const { control, handleSubmit, formState } = initUseForm<ArticleValues>({
 		formSchema: articleSchema,

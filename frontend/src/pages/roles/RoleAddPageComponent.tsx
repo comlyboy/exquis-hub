@@ -4,7 +4,6 @@ import { ButtonLinkComponent } from '@/components/ui/ButtonLinkComponent';
 import { CardLayoutComponent } from '@/components/ui/CardLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RoleFormComponent } from '@/components/users/RoleFormComponent';
-import { useAlertStore } from '@/store/alert.store';
 import { useRolesStore } from '@/store/roles.store';
 
 /** A full page, not a pop-up: the permission list is long and Escape must not throw it away. */
@@ -20,10 +19,9 @@ export function RoleAddPageComponent() {
 			<CardLayoutComponent className="w-full">
 				<RoleFormComponent
 					submitLabel="Create role"
-					onSave={(details) => {
-						const roleId = createRole(details);
-						useAlertStore.getState().showSuccess('Role created');
-						navigate(`/users/roles/${roleId}`);
+					onSave={async (details) => {
+						const roleId = await createRole(details);
+						if (roleId) navigate(`/users/roles/${roleId}`);
 					}}
 				/>
 			</CardLayoutComponent>

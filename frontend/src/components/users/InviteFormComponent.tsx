@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router';
+
 import { FormSelectInputComponent } from '@/components/forms/FormSelectInputComponent';
 import { FormTextInputComponent } from '@/components/forms/FormTextInputComponent';
 import { SubmitButtonComponent } from '@/components/forms/SubmitButtonComponent';
@@ -11,19 +14,28 @@ import { initUseForm } from '@/utils/initUseForm';
 export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 	const departments = useDepartmentsStore((state) => state.departments);
 	const addDepartment = useDepartmentsStore((state) => state.addDepartment);
-	const { users, invite } = useUsersStore();
+	const members = useUsersStore((state) => state.members);
+	const invite = useUsersStore((state) => state.invite);
+	const fetchMembers = useUsersStore((state) => state.fetchMembers);
 	const roles = useRolesStore((state) => state.roles);
+	const isLoadingRoles = useRolesStore((state) => state.isLoading);
+	const fetchRoles = useRolesStore((state) => state.fetchRoles);
+
+	useEffect(() => {
+		void fetchRoles();
+		void fetchMembers();
+	}, [fetchRoles, fetchMembers]);
+
 	const { control, handleSubmit, formState, setError } =
 		initUseForm<InviteValues>({
 			formSchema: inviteSchema,
-			// Everyone starts as an Employee; an Admin gives more roles where they are needed.
 			defaultValues: {
 				name: '',
 				email: '',
 				jobTitle: '',
 				department: '',
 				managerEmail: '',
-				roleId: 'employee',
+				roleId: '',
 			},
 		});
 
@@ -32,7 +44,7 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 			noValidate
 			onSubmit={handleSubmit(async (values) => {
 				const email = values.email.toLowerCase();
-				if (users.some((user) => user.email === email)) {
+				if (members.some((member) => member.email === email)) {
 					setError('email', { message: 'This person already has an account' });
 					return;
 				}
@@ -63,9 +75,9 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 				control={control}
 				name="managerEmail"
 				label="Reports to (optional)"
-				options={users
-					.filter((user) => user.status !== 'Deactivated')
-					.map((user) => ({ value: user.email, label: user.name }))}
+				options={members
+					.filter((member) => member.status !== 'Deactivated')
+					.map((member) => ({ value: member.email, label: member.name }))}
 			/>
 			<FormSelectInputComponent
 				control={control}
@@ -82,10 +94,17 @@ export function InviteFormComponent({ onDone }: { onDone: () => void }) {
 				control={control}
 				name="roleId"
 				label="Role"
-				options={roles
-					.filter((role) => !role.isOwner)
-					.map((role) => ({ value: role.id, label: role.name }))}
+				options={roles.map((role) => ({ value: role.id, label: role.name }))}
 			/>
+			{!isLoadingRoles && roles.length === 0 && (
+				<p className="mb-4 text-[13px] text-mute">
+					There are no roles yet. Roles decide what a person can do, so{' '}
+					<Link to="/users/roles/add" className="text-link hover:underline">
+						create a role
+					</Link>{' '}
+					first, then invite them.
+				</p>
+			)}
 			<SubmitButtonComponent
 				textContent={formState.isSubmitting ? 'Sending' : 'Send invite'}
 				isDisabled={!formState.isValid || formState.isSubmitting}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { ButtonComponent } from '@/components/ui/ButtonComponent';
@@ -8,8 +8,8 @@ import { DialogLayoutComponent } from '@/components/ui/DialogLayoutComponent';
 import { PageHeaderComponent } from '@/components/ui/PageHeaderComponent';
 import { RoleFormComponent } from '@/components/users/RoleFormComponent';
 import { DefinedUserPermissions, permissionCatalog } from '@/data/permissions';
+import { type IRole } from '@/data/roles';
 import { NotFoundPageComponent } from '@/pages/NotFoundPageComponent';
-import { useAlertStore } from '@/store/alert.store';
 import { useCanView } from '@/store/auth.store';
 import { useRolesStore } from '@/store/roles.store';
 import { useUsersStore } from '@/store/users.store';
@@ -18,25 +18,57 @@ import { useUsersStore } from '@/store/users.store';
 export function RoleDetailPageComponent() {
 	const { roleId } = useParams();
 	const navigate = useNavigate();
-	const { roles, updateRole, deleteRole } = useRolesStore();
-	const users = useUsersStore((state) => state.users);
+	const fetchRole = useRolesStore((state) => state.fetchRole);
+	const updateRole = useRolesStore((state) => state.updateRole);
+	const deleteRole = useRolesStore((state) => state.deleteRole);
+	const members = useUsersStore((state) => state.members);
+	const fetchMembers = useUsersStore((state) => state.fetchMembers);
 	const canEdit = useCanView([DefinedUserPermissions.role.edit]);
 	const canDelete = useCanView([DefinedUserPermissions.role.delete]);
+	const canViewUsers = useCanView([DefinedUserPermissions.user.view]);
+	// What the page last loaded, and for which role, so a change of role shows as loading until it arrives.
+	const [loaded, setLoaded] = useState<{
+		roleId: string;
+		role: IRole | null;
+	} | null>(null);
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isDeleting, setIsDeleting] = useState(false);
 
-	const role = roles.find((item) => item.id === roleId);
+	useEffect(() => {
+		if (!roleId) return;
+		let isCancelled = false;
+		void fetchRole(roleId).then((role) => {
+			if (!isCancelled) setLoaded({ roleId, role });
+		});
+		return () => {
+			isCancelled = true;
+		};
+	}, [roleId, fetchRole]);
+
+	// Who holds the role is only asked for by someone allowed to see people.
+	useEffect(() => {
+		if (canViewUsers) void fetchMembers();
+	}, [canViewUsers, fetchMembers]);
+
+	if (!loaded || loaded.roleId !== roleId) {
+		return (
+			<CardLayoutComponent>
+				<p className="text-mute">Loading the role</p>
+			</CardLayoutComponent>
+		);
+	}
+	const role = loaded.role;
 	if (!role) return <NotFoundPageComponent />;
 
-	const holders = users.filter((user) => user.roleIds.includes(role.id));
-	const grants = (key: string) =>
-		role.isOwner || role.permissions.some((item) => item === key);
+	const holders = members.filter((member) => member.roleIds.includes(role.id));
+	const grants = (key: string) => role.permissions.some((item) => item === key);
 
 	return (
 		<>
 			<PageHeaderComponent title={role.name}>
 				<ButtonLinkComponent to="/users/roles">All roles</ButtonLinkComponent>
-				{canEdit && !role.isOwner && (
+				{canEdit && (
 					<ButtonComponent
 						variant="primary"
 						onClick={() => setIsEditOpen(true)}
@@ -44,7 +76,7 @@ export function RoleDetailPageComponent() {
 						Edit role
 					</ButtonComponent>
 				)}
-				{canDelete && !role.isOwner && (
+				{canDelete && (
 					<ButtonComponent
 						onClick={() => setIsDeleteOpen(true)}
 						className="text-danger"
@@ -87,11 +119,11 @@ export function RoleDetailPageComponent() {
 						<p className="text-mute">Nobody has this role yet.</p>
 					) : (
 						<ul className="flex flex-col divide-y divide-rule">
-							{holders.map((user) => (
-								<li key={user.email} className="flex flex-col py-3">
-									<span>{user.name}</span>
+							{holders.map((member) => (
+								<li key={member.email} className="flex flex-col py-3">
+									<span>{member.name}</span>
 									<span className="text-[13px] text-mute">
-										{user.department} · {user.status}
+										{member.department} · {member.status}
 									</span>
 								</li>
 							))}
@@ -108,10 +140,14 @@ export function RoleDetailPageComponent() {
 				<RoleFormComponent
 					role={role}
 					submitLabel="Save changes"
-					onSave={(details) => {
-						updateRole(role.id, details);
-						useAlertStore.getState().showSuccess('Role updated');
-						setIsEditOpen(false);
+					onSave={async (details) => {
+						if (await updateRole(role.id, details)) {
+							setLoaded({
+								roleId: role.id,
+								role: await fetchRole(role.id, true),
+							});
+							setIsEditOpen(false);
+						}
 					}}
 				/>
 			</DialogLayoutComponent>
@@ -129,11 +165,12 @@ export function RoleDetailPageComponent() {
 				<div className="flex gap-3">
 					<ButtonComponent
 						variant="primary"
-						disabled={holders.length > 0}
-						onClick={() => {
-							deleteRole(role.id);
-							useAlertStore.getState().showSuccess('Role deleted');
-							navigate('/users/roles', { replace: true });
+						disabled={holders.length > 0 || isDeleting}
+						onClick={async () => {
+							setIsDeleting(true);
+							const isDeleted = await deleteRole(role.id);
+							setIsDeleting(false);
+							if (isDeleted) navigate('/users/roles', { replace: true });
 						}}
 					>
 						Delete role
