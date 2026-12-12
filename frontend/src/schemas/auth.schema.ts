@@ -15,7 +15,8 @@ export const loginSchema = z.object({
 	password: z.string().min(1, 'Enter your password'),
 });
 
-export const registerSchema = z.object({
+/** Step 1 of the register page: who the owner is. */
+export const registerPersonalSchema = z.object({
 	name: z
 		.string()
 		.trim()
@@ -25,13 +26,18 @@ export const registerSchema = z.object({
 	password: newPassword,
 });
 
-export const createBusinessSchema = z.object({
+/** Step 2 of the register page: the business. */
+export const registerBusinessSchema = z.object({
 	businessName: z
 		.string()
 		.trim()
 		.min(2, 'Enter your business name')
 		.max(100, 'Keep it under 100 characters'),
 });
+
+export const registerSchema = registerPersonalSchema.extend(
+	registerBusinessSchema.shape,
+);
 
 export const verifyEmailSchema = z.object({
 	verificationCode: z
@@ -73,7 +79,6 @@ export const changePasswordSchema = z
 	});
 
 export type RegisterValues = z.infer<typeof registerSchema>;
-export type CreateBusinessValues = z.infer<typeof createBusinessSchema>;
 export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

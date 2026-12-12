@@ -28,7 +28,7 @@ import {
 export class AuthController {
 	constructor(private readonly authService: AuthService) {}
 
-	/** Sets up the business: the owner's account, pending the code emailed to them. Works once per deployment. */
+	/** An owner registers: signed in at once, pending the code emailed to them. */
 	@Post('register')
 	async register(
 		@RateLimit({ windowMs: minutes(60), limit: 5 }) _rateLimit: void,
@@ -42,24 +42,27 @@ export class AuthController {
 
 	@Post('verify-email')
 	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard())
 	async verifyEmail(
 		@RateLimit({ windowMs: minutes(15), limit: 8 }) _rateLimit: void,
-		@RateLimit({ windowMs: minutes(15), limit: 5, keyBy: 'email' })
-		_emailRateLimit: void,
+		@RateLimit({ windowMs: minutes(15), limit: 5, keyBy: 'user' })
+		_userRateLimit: void,
+		@CurrentUser() currentUser: ICurrentUser,
 		@Body() verifyEmailDto: VerifyEmailDto,
 	) {
-		return this.authService.verifyEmail(verifyEmailDto);
+		return this.authService.verifyEmail(currentUser, verifyEmailDto);
 	}
 
 	@Post('resend-verification')
 	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard())
 	async resendVerification(
 		@RateLimit({ windowMs: minutes(15), limit: 5 }) _rateLimit: void,
-		@RateLimit({ windowMs: minutes(15), limit: 3, keyBy: 'email' })
-		_emailRateLimit: void,
-		@Body() emailDto: EmailDto,
+		@RateLimit({ windowMs: minutes(15), limit: 3, keyBy: 'user' })
+		_userRateLimit: void,
+		@CurrentUser() currentUser: ICurrentUser,
 	) {
-		return this.authService.resendVerification(emailDto);
+		return this.authService.resendVerification(currentUser);
 	}
 
 	@Post('login')

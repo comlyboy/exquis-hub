@@ -18,6 +18,14 @@ import { AuthHelper } from '../helper/auth.helper.js';
 /** The only routes an invited user can reach before they have set their own password. */
 const ACTIVATION_ROUTES = ['/users/me/activation', '/users/me'];
 
+/** The only routes an owner can reach before they have verified their email: enough to verify and set up the business. */
+const UNVERIFIED_ROUTES = [
+	'/auth/verify-email',
+	'/auth/resend-verification',
+	'/businesses',
+	'/users/me',
+];
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
 	constructor(
@@ -46,11 +54,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		if (!user) {
 			throw new UnauthorizedException(ResponseMessageEnum.NO_USER_EXIST);
 		}
-		if (
-			user.status !== UserStatusEnum.ACTIVE &&
-			user.status !== UserStatusEnum.INVITED
-		) {
+		if (user.status === UserStatusEnum.DEACTIVATED) {
 			throw new ForbiddenException(ResponseMessageEnum.ACCOUNT_DEACTIVATED);
+		}
+		// An owner who has not entered the emailed code can only verify and create their business.
+		if (
+			user.status === UserStatusEnum.PENDING_VERIFICATION &&
+			!UNVERIFIED_ROUTES.some((route) => request.path.endsWith(route))
+		) {
+			throw new ForbiddenException(ResponseMessageEnum.EMAIL_NOT_VERIFIED);
 		}
 		// An invited person holds a token from the temporary password. It only opens the activation routes until
 		// they have set their own password.

@@ -156,14 +156,9 @@ export function LoginPageComponent() {
 				<form
 					noValidate
 					onSubmit={handleSubmit(async ({ email, password }) => {
-						const result = await signIn(email, password);
-						if (result === 'signedIn') {
+						if (await signIn(email, password)) {
 							const session = getSession();
 							void navigate(session ? landingPathFor(session) : '/');
-						}
-						// The owner who registered but never entered the emailed code goes on to do it.
-						if (result === 'unverified') {
-							void navigate(`/verify-email?email=${encodeURIComponent(email)}`);
 						}
 					})}
 				>

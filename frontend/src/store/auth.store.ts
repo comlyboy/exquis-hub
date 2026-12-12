@@ -3,7 +3,6 @@ import { create } from 'zustand';
 import { type UserPermission } from '@/data/permissions';
 import { getUser, saveLastSignIn, saveUser } from '@/database/auth.db';
 import {
-	ApiError,
 	listenToSession,
 	loadSavedTokens,
 	refreshTokens,
@@ -27,24 +26,21 @@ interface IAuthStore {
 	session: ISession | null;
 	/** False until the person has been fetched once this session, so a guard can wait instead of turning anyone away. */
 	hasLoadedPermissions: boolean;
+	/** Signs in. Failures are shown to the person as an alert, so this never throws; it resolves false when refused. */
+	signIn: (email: string, password: string) => Promise<boolean>;
 	/**
-	 * Signs in. Failures are shown to the person as an alert, so this never throws: `unverified` means the owner has
-	 * not yet entered the emailed code, and the page should send them to verify.
+	 * The owner's account, pending the code emailed to them, and signed in at once so they can go on to create their
+	 * business. Resolves false when refused.
 	 */
-	signIn: (
-		email: string,
-		password: string,
-	) => Promise<'signedIn' | 'unverified' | 'failed'>;
-	/** The owner's account, pending the code emailed to them. Resolves false when refused. */
 	register: (values: {
 		name: string;
 		email: string;
 		password: string;
 	}) => Promise<boolean>;
-	/** The emailed code activates the owner and signs them in. Resolves false when refused. */
-	verifyEmail: (email: string, verificationCode: string) => Promise<boolean>;
-	/** Asks for a new verification code. Resolves false when refused. */
-	resendVerification: (email: string) => Promise<boolean>;
+	/** The signed-in owner enters the emailed code, which activates the account. Resolves false when refused. */
+	verifyEmail: (verificationCode: string) => Promise<boolean>;
+	/** Asks for a new verification code for the signed-in owner. Resolves false when refused. */
+	resendVerification: () => Promise<boolean>;
 	/** Emails a reset code. Also how an invited person gets the code to set a first password. */
 	requestPasswordReset: (email: string) => Promise<boolean>;
 	resetPassword: (values: {
@@ -110,27 +106,21 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 					isPublic: true,
 				});
 				await startSession(data!);
-				return 'signedIn';
+				return true;
 			} catch (error) {
-				if (
-					error instanceof ApiError &&
-					error.statusCode === 403 &&
-					error.message.startsWith('Verify your email first')
-				) {
-					return 'unverified';
-				}
 				useAlertStore.getState().showError(error, 'Could not sign in.');
-				return 'failed';
+				return false;
 			}
 		},
 		register: async (values) => {
 			try {
-				await sendHttpRequest({
+				const { data } = await sendHttpRequest<ISignInAnswer>({
 					url: '/auth/register',
 					method: 'POST',
 					data: values,
 					isPublic: true,
 				});
+				await startSession(data!);
 				return true;
 			} catch (error) {
 				useAlertStore
@@ -139,28 +129,25 @@ export const useAuthStore = create<IAuthStore>((set, get) => {
 				return false;
 			}
 		},
-		verifyEmail: async (email, verificationCode) => {
+		verifyEmail: async (verificationCode) => {
 			try {
-				const { data } = await sendHttpRequest<ISignInAnswer>({
+				const { data } = await sendHttpRequest<{ user: IApiUser }>({
 					url: '/auth/verify-email',
 					method: 'POST',
-					data: { email, verificationCode },
-					isPublic: true,
+					data: { verificationCode },
 				});
-				await startSession(data!);
+				get().setSessionFromUser(data!.user);
 				return true;
 			} catch (error) {
 				useAlertStore.getState().showError(error, 'Could not verify the code.');
 				return false;
 			}
 		},
-		resendVerification: async (email) => {
+		resendVerification: async () => {
 			try {
 				await sendHttpRequest({
 					url: '/auth/resend-verification',
 					method: 'POST',
-					data: { email },
-					isPublic: true,
 				});
 				useAlertStore.getState().showSuccess('A new code is on its way');
 				return true;
@@ -341,6 +328,8 @@ export interface ISession {
 	jobTitle: string;
 	/** Still on the temporary password from the invitation: must set their own before using the app. */
 	isInvited: boolean;
+	/** An owner who has registered but not yet entered the emailed code. */
+	isPendingVerification: boolean;
 	firstName: string;
 	initials: string;
 	email: string;
@@ -357,6 +346,7 @@ function buildSession(user: IApiUser): ISession {
 		department: user.department,
 		jobTitle: user.jobTitle,
 		isInvited: user.status === 'Invited',
+		isPendingVerification: user.status === 'Pending verification',
 		firstName: parts[0] ?? user.name,
 		initials: parts
 			.map((part) => part[0])
@@ -400,6 +390,7 @@ export function useCurrentUser(): ISession {
 			department: '',
 			jobTitle: '',
 			isInvited: false,
+			isPendingVerification: false,
 			firstName: '',
 			initials: '',
 			email: '',

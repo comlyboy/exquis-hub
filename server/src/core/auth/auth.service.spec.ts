@@ -373,55 +373,71 @@ describe('register the owner', () => {
 		password: PASSWORD,
 	};
 
-	/** Registers, then enters the emailed code: the owner is verified and signed in, with no business yet. */
+	/** Registers (which signs the owner in), then enters the emailed code. Returns the verified owner. */
 	async function registerAndVerify(email = registration.email) {
-		await service.registerOwner({ ...registration, email });
-		const code = sentCodes.at(-1)!;
-		return (await service.verifyEmail({
+		const registered = (await service.registerOwner({
+			...registration,
 			email,
+		})) as never as { data: any };
+		const code = sentCodes.at(-1)!;
+		const verified = (await service.verifyEmail(registered.data.user, {
 			verificationCode: code,
 		})) as never as { data: any };
+		return { registered: registered.data, verified: verified.data };
 	}
 
-	it('creates a pending owner with no business yet, and sends a code without signing anyone in', async () => {
+	it('creates a pending owner and signs them in at once, with the code emailed', async () => {
 		const result = (await service.registerOwner(registration)) as never as {
-			data: Record<string, unknown>;
+			data: any;
 		};
-		expect(result.data).toEqual({ email: 'owner@acme.com' });
+		expect(result.data.token).toBeTruthy();
+		expect(result.data.refreshToken).toBeTruthy();
+		expect(result.data.user.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
+		expect(result.data.user.hasBusiness).toBe(false);
+		expect(JSON.stringify(result.data)).not.toContain('password');
 		const owner = await usersDao.getByEmail('owner@acme.com');
+		expect(owner?.type).toBe(UserTypeEnum.OWNER);
 		expect(owner?.businessId).toBeUndefined();
-		expect(owner?.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
 		expect(owner?.roleIds).toEqual([]);
 		expect(owner?.password).not.toBe(PASSWORD);
 		expect(businessesDao.businesses.size).toBe(0);
 		expect(sentCodes).toHaveLength(1);
 	});
 
-	it('cannot sign in until the email is verified', async () => {
+	it('lets an unverified owner sign in again, to go on and verify', async () => {
 		await service.registerOwner(registration);
+		const { data } = (await service.login({
+			email: registration.email,
+			password: PASSWORD,
+		})) as never as { data: any };
+		expect(data.user.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
+	});
+
+	it('refuses a wrong code and keeps the owner unverified', async () => {
+		const registered = (await service.registerOwner(registration)) as never as {
+			data: any;
+		};
 		await expect(
-			service.login({ email: registration.email, password: PASSWORD }),
-		).rejects.toThrow(ForbiddenException);
-		await expect(
-			service.verifyEmail({
-				email: registration.email,
+			service.verifyEmail(registered.data.user, {
 				verificationCode: '000000',
 			}),
 		).rejects.toThrow(UnprocessableEntityException);
+		expect((await usersDao.getByEmail(registration.email))?.status).toBe(
+			UserStatusEnum.PENDING_VERIFICATION,
+		);
 	});
 
-	it('verifying signs the owner in, with no permissions until they create a business', async () => {
-		const { data } = await registerAndVerify();
-		expect(data.token).toBeTruthy();
-		expect(data.user.hasBusiness).toBe(false);
-		expect(data.user.isOwner).toBe(false);
-		expect(data.user.permissions).toEqual([]);
-		expect(JSON.stringify(data)).not.toContain('password');
+	it('verifying activates the owner, who has no permissions until they create a business', async () => {
+		const { verified } = await registerAndVerify();
+		expect(verified.user.status).toBe(UserStatusEnum.ACTIVE);
+		expect(verified.user.hasBusiness).toBe(false);
+		expect(verified.user.permissions).toEqual([]);
+		expect(JSON.stringify(verified)).not.toContain('password');
 	});
 
 	it('creating the business makes the owner its owner, who holds every permission with no roles', async () => {
-		const { data } = await registerAndVerify();
-		const created = (await businessService.create(data.user, {
+		const { registered } = await registerAndVerify();
+		const created = (await businessService.create(registered.user, {
 			name: 'Acme',
 		})) as never as { data: any };
 		expect(created.data.user.hasBusiness).toBe(true);
@@ -435,9 +451,20 @@ describe('register the owner', () => {
 		expect(rolesDao.stored.size).toBe(sampleRoles.length);
 	});
 
+	it('lets an owner create the business before verifying, as in the register wizard', async () => {
+		const registered = (await service.registerOwner(registration)) as never as {
+			data: any;
+		};
+		const created = (await businessService.create(registered.data.user, {
+			name: 'Acme',
+		})) as never as { data: any };
+		expect(created.data.user.hasBusiness).toBe(true);
+		expect(created.data.user.status).toBe(UserStatusEnum.PENDING_VERIFICATION);
+	});
+
 	it('does not let someone who already has a business create another', async () => {
-		const { data } = await registerAndVerify();
-		const created = (await businessService.create(data.user, {
+		const { registered } = await registerAndVerify();
+		const created = (await businessService.create(registered.user, {
 			name: 'Acme',
 		})) as never as { data: any };
 		await expect(
@@ -448,9 +475,9 @@ describe('register the owner', () => {
 
 	it('gives every owner a business of their own', async () => {
 		const first = await registerAndVerify('owner@acme.com');
-		await businessService.create(first.data.user, { name: 'Acme' });
+		await businessService.create(first.registered.user, { name: 'Acme' });
 		const second = await registerAndVerify('other@globex.com');
-		await businessService.create(second.data.user, { name: 'Globex' });
+		await businessService.create(second.registered.user, { name: 'Globex' });
 		expect((await usersDao.getByEmail('owner@acme.com'))?.businessId).toBe(
 			'user:::biz-1',
 		);
@@ -459,24 +486,24 @@ describe('register the owner', () => {
 		);
 	});
 
-	it('refuses an email that already has an account', async () => {
-		await registerAndVerify();
+	it('refuses any email that already has an account, verified or not', async () => {
+		await service.registerOwner(registration);
 		await expect(service.registerOwner(registration)).rejects.toThrow(
 			ConflictException,
 		);
-	});
-
-	it('lets the same email register again while it is unverified, replacing the first attempt', async () => {
-		await service.registerOwner(registration);
-		await service.registerOwner({ ...registration, name: 'Corny' });
 		expect(usersDao.users.size).toBe(1);
-		expect((await usersDao.getByEmail(registration.email))?.name).toBe('Corny');
 	});
 
-	it('resends a code only to someone waiting for verification, answering the same either way', async () => {
-		await service.registerOwner(registration);
-		await service.resendVerification({ email: registration.email });
-		await service.resendVerification({ email: 'nobody@acme.com' });
-		expect(sentCodes).toHaveLength(2);
+	it('resends a code to the signed-in owner who is waiting, and refuses once verified', async () => {
+		const { registered } = await registerAndVerify();
+		await expect(service.resendVerification(registered.user)).rejects.toThrow(
+			ConflictException,
+		);
+		const waiting = (await service.registerOwner({
+			...registration,
+			email: 'waiting@acme.com',
+		})) as never as { data: any };
+		await service.resendVerification(waiting.data.user);
+		expect(sentCodes).toHaveLength(3);
 	});
 });

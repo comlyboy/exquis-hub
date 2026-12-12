@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { AuthLayoutComponent } from '@/components/AuthLayoutComponent';
 import { FormPinInputComponent } from '@/components/forms/FormPinInputComponent';
@@ -8,19 +8,22 @@ import {
 	verifyEmailSchema,
 	type VerifyEmailValues,
 } from '@/schemas/auth.schema';
-import { getSession, useAuthStore } from '@/store/auth.store';
+import { useAuthStore, useCurrentUser } from '@/store/auth.store';
 import { initUseForm } from '@/utils/initUseForm';
 
 /** A new code can be asked for this often. */
 const RESEND_COOLDOWN_MS = 30_000;
 
-/** The owner enters the 6 digit code emailed to them, which activates the account and signs them in. */
+/**
+ * The signed-in owner enters the 6 digit code emailed to them. Everything else is closed to them until they do (the
+ * route guards send them here), as in Workinance.
+ */
 export function VerifyEmailPageComponent() {
 	const navigate = useNavigate();
-	const [searchParams] = useSearchParams();
-	const email = searchParams.get('email') ?? '';
+	const currentUser = useCurrentUser();
 	const verifyEmail = useAuthStore((state) => state.verifyEmail);
 	const resendVerification = useAuthStore((state) => state.resendVerification);
+	const signOut = useAuthStore((state) => state.signOut);
 	const [isResendBusy, setIsResendBusy] = useState(false);
 	const [isResendDisabled, setIsResendDisabled] = useState(false);
 	const { control, handleSubmit, formState } = initUseForm<VerifyEmailValues>({
@@ -28,13 +31,10 @@ export function VerifyEmailPageComponent() {
 		defaultValues: { verificationCode: '' },
 	});
 
-	// Without an email there is nothing to verify: start from the beginning.
-	if (!email) return <Navigate to="/register" replace />;
-
 	const handleResend = async () => {
 		if (isResendDisabled || isResendBusy) return;
 		setIsResendBusy(true);
-		const isSent = await resendVerification(email);
+		const isSent = await resendVerification();
 		setIsResendBusy(false);
 		if (isSent) {
 			setIsResendDisabled(true);
@@ -45,17 +45,14 @@ export function VerifyEmailPageComponent() {
 	return (
 		<AuthLayoutComponent
 			title="Verify your email"
-			subtitle={`Step 2 of 3. Enter the 6 digit code we sent to ${email}. It works for 15 minutes.`}
-			footer="Create your account, then your business, then invite your people."
+			subtitle={`Enter the 6 digit code we sent to ${currentUser.email}. It works for 15 minutes.`}
+			footer="One more step, then your business is ready."
 		>
 			<form
 				noValidate
 				onSubmit={handleSubmit(async ({ verificationCode }) => {
-					if (await verifyEmail(email, verificationCode)) {
-						void navigate(
-							getSession()?.hasBusiness ? '/' : '/create-business',
-							{ replace: true },
-						);
+					if (await verifyEmail(verificationCode)) {
+						void navigate('/', { replace: true });
 					}
 				})}
 			>
@@ -77,10 +74,17 @@ export function VerifyEmailPageComponent() {
 					isDisabled={!formState.isValid || formState.isSubmitting}
 				/>
 			</form>
-			<p className="mt-5 text-center font-semibold">
-				<Link to="/register" className="text-link hover:underline">
-					Wrong email? Start again
-				</Link>
+			<p className="mt-5 text-center text-mute">
+				Wrong account?{' '}
+				<button
+					type="button"
+					onClick={() => {
+						void signOut().then(() => navigate('/login', { replace: true }));
+					}}
+					className="cursor-pointer font-semibold text-link hover:underline"
+				>
+					Log out
+				</button>
 			</p>
 		</AuthLayoutComponent>
 	);

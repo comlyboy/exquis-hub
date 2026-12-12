@@ -32,7 +32,7 @@ describe('MailService', () => {
 		await service.sendVerificationMail(user, '482913');
 		expect(sent[0]?.receivers).toEqual(['femi@example.com']);
 		expect(sent[0]?.html).toContain('482913');
-		expect(sent[0]?.html).toContain('/verify-email?email=femi%40example.com');
+		expect(sent[0]?.html).toContain('/verify-email');
 		expect(sent[0]?.html).not.toContain('{{');
 	});
 

@@ -6,7 +6,6 @@ import { DefinedUserPermissions } from '@/data/permissions';
 import { ProfilePageComponent } from '@/pages/account/ProfilePageComponent';
 import { AssetsPageComponent } from '@/pages/assets/AssetsPageComponent';
 import { ActivateAccountPageComponent } from '@/pages/auth/ActivateAccountPageComponent';
-import { CreateBusinessPageComponent } from '@/pages/auth/CreateBusinessPageComponent';
 import { ForgotPasswordPageComponent } from '@/pages/auth/ForgotPasswordPageComponent';
 import { LoginPageComponent } from '@/pages/auth/LoginPageComponent';
 import { RegisterPageComponent } from '@/pages/auth/RegisterPageComponent';
@@ -48,9 +47,10 @@ import { UpskillHelpPageComponent } from '@/pages/upskill/UpskillHelpPageCompone
 import { UsersPageComponent } from '@/pages/users/UsersPageComponent';
 import {
 	redirectIfSignedInLoader,
+	registerLoader,
 	requireAuthLoader,
 	requireInvitedLoader,
-	requireNoBusinessLoader,
+	requirePendingVerificationLoader,
 	requirePermissionLoader,
 	requireResumeAccessLoader,
 } from '@/routes/route-guards';
@@ -81,13 +81,13 @@ export const appRouter = createBrowserRouter([
 	},
 	{
 		path: '/register',
-		loader: redirectIfSignedInLoader,
+		loader: registerLoader,
 		HydrateFallback: () => null,
 		Component: RegisterPageComponent,
 	},
 	{
 		path: '/verify-email',
-		loader: redirectIfSignedInLoader,
+		loader: requirePendingVerificationLoader,
 		HydrateFallback: () => null,
 		Component: VerifyEmailPageComponent,
 	},
@@ -96,12 +96,6 @@ export const appRouter = createBrowserRouter([
 		loader: requireInvitedLoader,
 		HydrateFallback: () => null,
 		Component: ActivateAccountPageComponent,
-	},
-	{
-		path: '/create-business',
-		loader: requireNoBusinessLoader,
-		HydrateFallback: () => null,
-		Component: CreateBusinessPageComponent,
 	},
 	{
 		path: '/forgot-password',

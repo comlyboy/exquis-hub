@@ -49,7 +49,7 @@ export class RegisterOwnerDto extends EmailDto {
 	password: string;
 }
 
-export class VerifyEmailDto extends EmailDto {
+export class VerifyEmailDto {
 	@IsNumberString()
 	@IsNotEmpty()
 	@Length(6, 6)

@@ -23,12 +23,22 @@ export interface IRateLimitOptions {
 	 * rotating IPs to repeatedly target the same victim's inbox; a per-IP limiter alone gives
 	 * every new IP its own fresh budget against that same address.
 	 */
-	keyBy?: 'ip' | 'email';
+	keyBy?: 'ip' | 'email' | 'user';
 }
 
 type RateLimiter = ReturnType<typeof rateLimit>;
 
-function keyGeneratorFor(keyBy: 'ip' | 'email'): (req: Request) => string {
+function keyGeneratorFor(
+	keyBy: 'ip' | 'email' | 'user',
+): (req: Request) => string {
+	if (keyBy === 'user') {
+		return (req: Request) => {
+			const userId = (req.user as { id?: unknown } | undefined)?.id;
+			return typeof userId === 'string' && userId
+				? userId
+				: ipKeyGenerator(getIpAddress(req));
+		};
+	}
 	if (keyBy === 'email') {
 		return (req: Request) => {
 			const email = (req.body as { email?: unknown } | undefined)?.email;

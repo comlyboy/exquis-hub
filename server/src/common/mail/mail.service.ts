@@ -70,7 +70,7 @@ export class MailService {
 			chipTint: chipColours.teal.tint,
 			mailHeading: 'Confirm your email address',
 			note: 'Did not sign up? You can ignore this email and nothing will be created. Never share this code: Exquis Hub will not ask you for it.',
-			ctaUrl: `${appUrl}/verify-email?email=${encodeURIComponent(user.email)}`,
+			ctaUrl: `${appUrl}/verify-email`,
 			htmlString: VerifyEmailMailTemplate,
 		});
 	}

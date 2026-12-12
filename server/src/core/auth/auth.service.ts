@@ -41,18 +41,16 @@ export class AuthService {
 	) {}
 
 	/**
-	 * An owner registers: an account pending the code emailed to them. The business comes next, once they have
-	 * verified and signed in. An email already waiting for verification is replaced (a mistyped address or an
-	 * abandoned attempt); any other known email is refused.
+	 * An owner registers: an account pending the code emailed to them, signed in at once so they can go on to create
+	 * their business. Until the code is entered the account can do little else (see the JWT strategy). Any email that
+	 * is already registered is refused.
 	 */
 	async registerOwner({ name, email, password }: RegisterOwnerDto) {
-		const existing = await this.usersDao.getByEmail(email);
-		if (existing && existing.status !== UserStatusEnum.PENDING_VERIFICATION) {
+		if (await this.usersDao.getByEmail(email)) {
 			throw new ConflictException(
 				'Someone with that email already has an account.',
 			);
 		}
-		if (existing) await this.usersDao.deleteOne(existing.id);
 
 		const { code, token } = await this.generateCode();
 		const now = new Date().toISOString();
@@ -75,16 +73,25 @@ export class AuthService {
 			password: await hashWithBcrypt(password),
 			verificationCode: token,
 		});
+		const { token: accessToken, refreshToken } =
+			await this.authHelper.generateSessionTokens(owner);
 		await this.mailService.sendVerificationMail(owner, code);
 		return apiResult({
-			message: 'Almost there! Enter the code we emailed you.',
-			data: { email },
+			message: 'Welcome!',
+			data: {
+				token: accessToken,
+				refreshToken,
+				user: await this.authHelper.toCurrentUser(owner),
+			},
 		});
 	}
 
-	/** Activates the owner with the emailed code, then signs them in. */
-	async verifyEmail({ email, verificationCode }: VerifyEmailDto) {
-		const user = await this.usersDao.getByEmail(email);
+	/** Activates the signed-in owner with the code emailed to them. */
+	async verifyEmail(
+		currentUser: ICurrentUser,
+		{ verificationCode }: VerifyEmailDto,
+	) {
+		const user = await this.usersDao.getById(currentUser.id);
 		const isCodeValid =
 			!!user?.verificationCode &&
 			user.status === UserStatusEnum.PENDING_VERIFICATION &&
@@ -98,30 +105,22 @@ export class AuthService {
 		});
 		const verified = (await this.usersDao.getById(user.id)) as IUser;
 		await this.mailService.sendWelcomeMail(verified);
-		const { token, refreshToken } =
-			await this.authHelper.generateSessionTokens(verified);
 		return apiResult({
-			message: 'Verified! Welcome.',
-			data: {
-				token,
-				refreshToken,
-				user: await this.authHelper.toCurrentUser(verified),
-			},
+			message: 'Verification successful!',
+			data: { user: await this.authHelper.toCurrentUser(verified) },
 		});
 	}
 
-	/** Answers the same whether or not the email is waiting for verification. */
-	async resendVerification({ email }: EmailDto) {
-		const user = await this.usersDao.getByEmail(email);
-		if (user?.status === UserStatusEnum.PENDING_VERIFICATION) {
-			const { code, token } = await this.generateCode();
-			await this.usersDao.updateOne(user.id, { verificationCode: token });
-			await this.mailService.sendVerificationMail(user, code);
+	/** A new code for the signed-in owner who has not verified yet. */
+	async resendVerification(currentUser: ICurrentUser) {
+		const user = await this.usersDao.getById(currentUser.id);
+		if (user?.status !== UserStatusEnum.PENDING_VERIFICATION) {
+			throw new ConflictException('Your email is already verified.');
 		}
-		return apiResult({
-			message:
-				'If that email is waiting for verification, a new code is on its way.',
-		});
+		const { code, token } = await this.generateCode();
+		await this.usersDao.updateOne(user.id, { verificationCode: token });
+		await this.mailService.sendVerificationMail(user, code);
+		return apiResult({ message: 'Verification code sent' });
 	}
 
 	async login({ email, password }: UserLoginDto) {
@@ -134,15 +133,9 @@ export class AuthService {
 		if (!user?.password || !isMatch) {
 			throw new UnauthorizedException(ResponseMessageEnum.WRONG_PASSWORD);
 		}
-		// Said only once the password is proven, so it tells a stranger nothing about who works here.
-		if (user.status === UserStatusEnum.PENDING_VERIFICATION) {
-			throw new ForbiddenException(ResponseMessageEnum.EMAIL_NOT_VERIFIED);
-		}
-		// An invited person signs in with the temporary password; the guard keeps them to setting their own.
-		if (
-			user.status !== UserStatusEnum.ACTIVE &&
-			user.status !== UserStatusEnum.INVITED
-		) {
+		// An unverified owner signs in too, and goes on to verify. The JWT strategy limits what they can reach.
+		// An invited person signs in with the temporary password; the JWT strategy keeps them to setting their own.
+		if (user.status === UserStatusEnum.DEACTIVATED) {
 			throw new ForbiddenException(ResponseMessageEnum.ACCOUNT_DEACTIVATED);
 		}
 		const { token, refreshToken } =
