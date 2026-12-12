@@ -51,7 +51,7 @@ export function ArticleEditorPageComponent() {
 	};
 
 	return (
-		<div className="mx-auto flex w-full max-w-3xl flex-col gap-7">
+		<>
 			<PageHeaderComponent title={existing ? 'Edit article' : 'New article'}>
 				<ButtonLinkComponent
 					to={existing ? `/knowledge/articles/${existing.id}` : '/knowledge'}
@@ -59,7 +59,8 @@ export function ArticleEditorPageComponent() {
 					Cancel
 				</ButtonLinkComponent>
 			</PageHeaderComponent>
-			<CardLayoutComponent className="w-full">
+			{/* Only the form is narrow: the header spans the page like every other. */}
+			<CardLayoutComponent className="mx-auto w-full max-w-3xl">
 				<ArticleFormComponent
 					key={existing?.id ?? 'new'}
 					status={status}
@@ -74,6 +75,6 @@ export function ArticleEditorPageComponent() {
 					}}
 				/>
 			</CardLayoutComponent>
-		</div>
+		</>
 	);
 }
