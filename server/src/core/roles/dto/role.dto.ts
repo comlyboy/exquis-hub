@@ -8,6 +8,7 @@ import {
 	MaxLength,
 	MinLength,
 } from 'class-validator';
+import { UserPermissionType } from '../../../constant/index.js';
 
 const trim = ({ value }: { value: unknown }) =>
 	typeof value === 'string' ? value.trim() : value;
@@ -30,7 +31,7 @@ export class CreateRoleDto {
 	@IsArray()
 	@ArrayMinSize(1, { message: 'Choose at least one permission.' })
 	@IsString({ each: true })
-	permissions: string[];
+	permissions: UserPermissionType[];
 }
 
 export class UpdateRoleDto extends CreateRoleDto {}

@@ -68,14 +68,14 @@ export const DefinedUserPermissions = {
 } as const;
 
 /** One permission, such as `'ticket:view'`. */
-export type UserPermission = {
+export type UserPermissionType = {
 	[
 		Group in keyof typeof DefinedUserPermissions
 	]: (typeof DefinedUserPermissions)[Group][keyof (typeof DefinedUserPermissions)[Group]];
 }[keyof typeof DefinedUserPermissions];
 
-export function DefinedUserPermissionsArray(): UserPermission[] {
+export function DefinedUserPermissionsArray(): UserPermissionType[] {
 	return Object.values(DefinedUserPermissions).flatMap(
-		(group) => Object.values(group) as UserPermission[],
+		(group) => Object.values(group) as UserPermissionType[],
 	);
 }

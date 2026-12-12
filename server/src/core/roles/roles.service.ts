@@ -21,7 +21,7 @@ export class RolesService {
 	constructor(
 		private readonly rolesDao: RolesDaoService,
 		private readonly usersDao: UsersDaoService,
-	) {}
+	) { }
 
 	async getRoles(businessId: string) {
 		const roles = await this.rolesDao.getAll(businessId);
@@ -65,7 +65,7 @@ export class RolesService {
 			{
 				name: dto.name,
 				...(dto.description ? { description: dto.description } : {}),
-				permissions: dto.permissions as never,
+				permissions: dto.permissions,
 				lastModifierUserId: currentUser.id,
 			},
 			dto.description ? [] : ['description'],
