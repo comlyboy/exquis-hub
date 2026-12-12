@@ -1,4 +1,4 @@
-// Puts a business, its default roles and the owner into the table of the current stage (NODE_ENV, development
+// Puts a business, its default roles and you, the owner, into the table of the current stage (NODE_ENV, development
 // if unset). Safe to run again: the roles are brought up to date, and the owner, if already there, is left as they are.
 //
 //   SEED_PASSWORD='Choose-A-Password-1' npm run seed
@@ -21,22 +21,10 @@ const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();
 const businessesDao = new BusinessesDaoService();
 
-/** The only person seeded: you. Everyone else is invited from the app. */
-const demoPeople = [
-	{
-		name: 'Cornelius Okeke',
-		email: demoOwnerEmail,
-		department: 'Management',
-		jobTitle: 'Administrator',
-		roleIds: ['super-admin'],
-		status: UserStatusEnum.ACTIVE,
-	},
-];
-
 /** The demo owner's business: the one they already belong to, or a new one. */
 async function seedBusiness() {
 	const owner = await usersDao.getByEmail(demoOwnerEmail);
-	if (owner) return parseBusinessId(owner.businessId);
+	if (owner?.businessId) return parseBusinessId(owner.businessId);
 	const business = await businessesDao.create({
 		name: demoBusinessName,
 		ownerEmail: demoOwnerEmail,
@@ -45,60 +33,68 @@ async function seedBusiness() {
 	return business.id;
 }
 
-/** The default roles are defined in code, so an existing one is brought up to date: a new permission reaches it here. */
+/**
+ * The default roles are defined in code and matched by name, as each role has an id the database made. A missing one
+ * is created, and an existing one is brought up to date, so a new permission reaches it here.
+ */
 async function seedRoles(businessId: string) {
-	const existing = new Map(
-		(
-			await rolesDao.getManyByIds(
-				businessId,
-				defaultRoles.map((role) => role.id),
-			)
-		).map((role) => [role.id, role]),
+	const before = new Set(
+		(await rolesDao.getAll(businessId)).map((role) => role.name),
 	);
+	const roles = await rolesDao.ensureDefaults(businessId);
 	for (const role of defaultRoles) {
-		const stored = existing.get(role.id);
-		if (!stored) {
-			await rolesDao.create(businessId, role);
-			console.log(`role   ${role.id} (created)`);
-			continue;
-		}
+		if (!before.has(role.name)) console.log(`role   ${role.name} (created)`);
+	}
+	for (const role of defaultRoles) {
+		const stored = roles.find((candidate) => candidate.name === role.name);
+		if (!stored || before.has(role.name) === false) continue;
 		const isCurrent =
-			stored.name === role.name &&
 			stored.description === role.description &&
 			[...stored.permissions].sort().join() ===
 				[...role.permissions].sort().join();
 		if (isCurrent) continue;
-		await rolesDao.updateOne(businessId, role.id, {
-			name: role.name,
+		await rolesDao.updateOne(stored.id, {
 			description: role.description,
 			permissions: role.permissions,
 		});
-		console.log(`role   ${role.id} (updated)`);
+		console.log(`role   ${role.name} (updated)`);
 	}
+	return roles;
 }
 
-async function seedDemoPeople(businessId: string, password: string) {
-	for (const person of demoPeople) {
-		if (await usersDao.getByEmail(person.email)) continue;
-		const now = new Date().toISOString();
-		await usersDao.create(businessId, {
-			...person,
-			entityName: 'user',
-			// An invited person has no password yet; they set one with a code, like a reset.
-			password:
-				person.status === UserStatusEnum.INVITED
-					? undefined
-					: await hashWithBcrypt(password),
-			statusHistory: [
-				{
-					status: person.status,
-					description: 'Created by the seed script.',
-					createdAtDate: now,
-				},
-			],
-		});
-		console.log(`user   ${person.email} (${person.status})`);
+/** You, the owner: created with the owner role, or put back on it if you are already there. */
+async function seedOwner(
+	businessId: string,
+	ownerRoleId: string,
+	password: string,
+) {
+	const existing = await usersDao.getByEmail(demoOwnerEmail);
+	if (existing) {
+		if (!existing.roleIds.includes(ownerRoleId)) {
+			await usersDao.updateOne(existing.id, { roleIds: [ownerRoleId] });
+			console.log(`user   ${demoOwnerEmail} (owner role restored)`);
+		}
+		return;
 	}
+	const now = new Date().toISOString();
+	await usersDao.create(businessId, {
+		entityName: 'user',
+		name: 'Cornelius Okeke',
+		email: demoOwnerEmail,
+		department: 'Management',
+		jobTitle: 'Administrator',
+		roleIds: [ownerRoleId],
+		status: UserStatusEnum.ACTIVE,
+		password: await hashWithBcrypt(password),
+		statusHistory: [
+			{
+				status: UserStatusEnum.ACTIVE,
+				description: 'Created by the seed script.',
+				createdAtDate: now,
+			},
+		],
+	});
+	console.log(`user   ${demoOwnerEmail} (${UserStatusEnum.ACTIVE})`);
 }
 
 console.log(`Seeding ${databaseTableName}`);
@@ -108,6 +104,8 @@ if (!passwordPattern.test(password))
 		'Set SEED_PASSWORD to at least 10 characters with a letter and a number.',
 	);
 const businessId = await seedBusiness();
-await seedRoles(businessId);
-await seedDemoPeople(businessId, password);
+const roles = await seedRoles(businessId);
+const ownerRole = roles.find((role) => role.isOwner);
+if (!ownerRole) throw new Error('The owner role is missing.');
+await seedOwner(businessId, ownerRole.id, password);
 console.log('Done.');

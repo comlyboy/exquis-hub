@@ -18,8 +18,3 @@ export function parseBusinessId(pointer: string) {
 		pointer.indexOf(BUSINESS_ID_DIVIDER) + BUSINESS_ID_DIVIDER.length,
 	);
 }
-
-/** The key of a role item. Roles are named by a readable slug (`it-support`), unique only inside one business. */
-export function roleItemId(slug: string, businessId: string) {
-	return `${slug}${BUSINESS_ID_DIVIDER}${businessId}`;
-}

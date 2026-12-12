@@ -66,26 +66,34 @@ class FakeUsersDao {
 }
 
 class FakeRolesDao {
-	/** Roles per business: starts with every default role for `acme`, as a seeded business would have. */
-	stored = new Map<string, IRole>(
-		defaultRoles.map((role) => [`${role.id}:::acme`, role]),
+	/** Roles per business, each with its own id. Starts with every default role for `acme`, as a seeded business would have. */
+	stored = new Map<string, { businessId: string; role: IRole }>(
+		defaultRoles.map((role) => [
+			`${role.id}-acme`,
+			{ businessId: 'acme', role: { ...role, id: `${role.id}-acme` } },
+		]),
 	);
-	async getManyByIds(businessId: string, slugs: string[]) {
-		return slugs.flatMap(
-			(slug) => this.stored.get(`${slug}:::${businessId}`) ?? [],
-		);
-	}
-	async create(businessId: string, role: IRole) {
-		this.stored.set(`${role.id}:::${businessId}`, role);
-		return role;
+	async getManyByIds(businessId: string, ids: string[]) {
+		return ids.flatMap((id) => {
+			const found = this.stored.get(id);
+			return found?.businessId === businessId ? [found.role] : [];
+		});
 	}
 	async ensureDefaults(businessId: string) {
+		const roles: IRole[] = [];
 		for (const role of defaultRoles) {
-			if (!this.has(role.id, businessId)) await this.create(businessId, role);
+			const id = `${role.id}-${businessId}`;
+			if (!this.stored.has(id)) {
+				this.stored.set(id, { businessId, role: { ...role, id } });
+			}
+			roles.push(this.stored.get(id)!.role);
 		}
+		return roles;
 	}
-	has(slug: string, businessId: string) {
-		return this.stored.has(`${slug}:::${businessId}`);
+	has(name: string, businessId: string) {
+		return [...this.stored.values()].some(
+			(found) => found.businessId === businessId && found.role.name === name,
+		);
 	}
 }
 
@@ -121,7 +129,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 		name: 'Ada Okafor',
 		department: 'Design',
 		jobTitle: 'Design lead',
-		roleIds: ['employee'],
+		roleIds: ['employee-acme'],
 		status: UserStatusEnum.ACTIVE,
 		password: await hashWithBcrypt(PASSWORD),
 		createdAtDate: new Date().toISOString(),
@@ -158,7 +166,7 @@ beforeEach(() => {
 
 describe('login', () => {
 	it('signs in with the right password and returns what the roles allow, with no secrets', async () => {
-		await addUser({ roleIds: ['hr'] });
+		await addUser({ roleIds: ['hr-acme'] });
 		const { data } = (await service.login({
 			email: 'ada@exquisappfactory.com',
 			password: PASSWORD,
@@ -171,7 +179,7 @@ describe('login', () => {
 	});
 
 	it('gives an owner role every permission', async () => {
-		await addUser({ roleIds: ['super-admin'] });
+		await addUser({ roleIds: ['super-admin-acme'] });
 		const { data } = (await service.login({
 			email: 'ada@exquisappfactory.com',
 			password: PASSWORD,
@@ -221,7 +229,7 @@ describe('refresh and logout', () => {
 	it('swaps a refresh token for a new access token, with the person as they are now', async () => {
 		const user = await addUser();
 		const { refreshToken } = await signIn();
-		await usersDao.updateOne(user.id, { roleIds: ['hr'] });
+		await usersDao.updateOne(user.id, { roleIds: ['hr-acme'] });
 		const { data } = (await service.refreshSession(refreshToken)) as never as {
 			data: any;
 		};
@@ -423,8 +431,8 @@ describe('register the owner', () => {
 		expect([...businessesDao.businesses.values()]).toEqual([
 			{ id: 'biz-1', name: 'Acme', ownerEmail: 'owner@acme.com' },
 		]);
-		expect(rolesDao.has('super-admin', 'biz-1')).toBe(true);
-		expect(rolesDao.has('hr', 'biz-1')).toBe(true);
+		expect(rolesDao.has('Super admin', 'biz-1')).toBe(true);
+		expect(rolesDao.has('HR', 'biz-1')).toBe(true);
 	});
 
 	it('does not let someone who already has a business create another', async () => {

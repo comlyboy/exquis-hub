@@ -8,9 +8,6 @@ import { AuthHelper } from '../auth/helper/auth.helper.js';
 import { type ICurrentUser } from '../users/entities/user.interface.js';
 import { type CreateBusinessDto } from './dto/business.dto.js';
 
-/** The role the person who creates a business gets: every permission, and it cannot be changed. */
-const ownerRoleId = 'super-admin';
-
 @Injectable()
 export class BusinessService {
 	constructor(
@@ -32,10 +29,14 @@ export class BusinessService {
 			name,
 			ownerEmail: currentUser.email,
 		});
-		await this.rolesDao.ensureDefaults(business.id);
-		await this.usersDao.attachToBusiness(currentUser.id, business.id, [
-			ownerRoleId,
-		]);
+		// The person who creates a business gets its owner role: every permission, and it cannot be changed.
+		const roles = await this.rolesDao.ensureDefaults(business.id);
+		const ownerRole = roles.find((role) => role.isOwner);
+		await this.usersDao.attachToBusiness(
+			currentUser.id,
+			business.id,
+			ownerRole ? [ownerRole.id] : [],
+		);
 		const owner = await this.usersDao.getById(currentUser.id);
 		return apiResult({
 			message: 'Your business is ready!',

@@ -1,4 +1,4 @@
-import { businessKey, parseBusinessId, roleItemId } from './business-key.js';
+import { businessKey, parseBusinessId } from './business-key.js';
 
 describe('businessKey', () => {
 	it('builds the list pointer of a type in one business', () => {
@@ -22,12 +22,5 @@ describe('parseBusinessId', () => {
 
 	it('keeps an id that itself holds hyphens or digits whole', () => {
 		expect(parseBusinessId('user:::2026-abc-123')).toBe('2026-abc-123');
-	});
-});
-
-describe('roleItemId', () => {
-	it('scopes a role slug to its business', () => {
-		expect(roleItemId('hr', 'acme')).toBe('hr:::acme');
-		expect(roleItemId('hr', 'acme')).not.toBe(roleItemId('hr', 'globex'));
 	});
 });
