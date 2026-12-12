@@ -8,6 +8,7 @@ import helmet from 'helmet';
 
 import { AppModule } from './app.module.js';
 import { AllExceptionFilter } from './filter/all-exception.filter.js';
+import { HttpExceptionFilter } from './filter/http-exception.filter.js';
 import { ResponseInterceptor } from './interceptors/response.interceptor.js';
 import {
 	allowedOriginMiddleware,
@@ -57,7 +58,11 @@ export async function bootstrapApplication() {
 	application.use(reqResLogger({ formats: [] }));
 
 	application.useGlobalInterceptors(new ResponseInterceptor());
-	application.useGlobalFilters(new AllExceptionFilter());
+	// The last one registered is asked first: the specific filter for deliberate errors, then the net under it.
+	application.useGlobalFilters(
+		new AllExceptionFilter(),
+		new HttpExceptionFilter(),
+	);
 	application.useGlobalPipes(
 		new ValidationPipe({ whitelist: true, transform: true }),
 	);
