@@ -54,6 +54,13 @@ export const resetPasswordSchema = z
 		message: 'The passwords do not match',
 	});
 
+export const activateAccountSchema = z
+	.object({ password: newPassword, confirmPassword: z.string() })
+	.refine((values) => values.password === values.confirmPassword, {
+		path: ['confirmPassword'],
+		message: 'The passwords do not match',
+	});
+
 export const changePasswordSchema = z
 	.object({
 		currentPassword: z.string().min(1, 'Enter your current password'),
@@ -71,4 +78,5 @@ export type VerifyEmailValues = z.infer<typeof verifyEmailSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type ActivateAccountValues = z.infer<typeof activateAccountSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

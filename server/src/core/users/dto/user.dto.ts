@@ -1,13 +1,20 @@
 import { Transform } from 'class-transformer';
 import {
 	ArrayMinSize,
+	Equals,
 	IsArray,
 	IsEmail,
 	IsNotEmpty,
 	IsOptional,
 	IsString,
+	Matches,
 	MaxLength,
 } from 'class-validator';
+
+import {
+	passwordPattern,
+	passwordRuleMessage,
+} from '../../../constant/index.js';
 
 const normalise = ({ value }: { value: unknown }) =>
 	typeof value === 'string' ? value.trim().toLowerCase() : value;
@@ -47,4 +54,14 @@ export class InviteUserDto {
 	@ArrayMinSize(1)
 	@IsString({ each: true })
 	roleIds: string[];
+}
+
+/** The invited person's first sign in: their own password, and the rules accepted. */
+export class ActivateAccountDto {
+	@IsString()
+	@Matches(passwordPattern, { message: passwordRuleMessage })
+	password: string;
+
+	@Equals(true, { message: 'Accept the rules to continue.' })
+	acceptRules: boolean;
 }

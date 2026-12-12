@@ -9,6 +9,7 @@ export enum ResponseMessageEnum {
 	INTERNAL_SERVER_ERROR = 'Error occured in the server!',
 	ROLE_MISMACHED = 'You do not have the permission(s) to perform this action(s)!',
 	WRONG_PASSWORD = 'Invalid login credentials!',
+	ACTIVATION_REQUIRED = 'Set your own password to finish setting up your account.',
 	LOGIN_SESSION_EXPIRED = 'Your login session has expired. Please log in again!',
 	UNAUTHENTICATED = 'You are not authenticated. Kindly login!',
 	NO_USER_EXIST = "Can't verify user account existence!",

@@ -6,7 +6,7 @@ import { useAlertStore } from '@/store/alert.store';
 
 interface IUsersStore {
 	users: IUser[];
-	/** Creates the account on the server, which emails the person a code to set their password. Resolves false when refused. */
+	/** Creates the account on the server with a temporary password, emailed to the person, who sets their own at first sign in. Resolves false when refused. */
 	invite: (user: Omit<IUser, 'status'>) => Promise<boolean>;
 	updateUser: (email: string, changes: Partial<Omit<IUser, 'email'>>) => void;
 }
@@ -15,7 +15,9 @@ export const useUsersStore = create<IUsersStore>((set) => ({
 	users: dummyUsers,
 	invite: async (user) => {
 		try {
-			const { message } = await sendHttpRequest({
+			const { message, data } = await sendHttpRequest<{
+				temporaryPassword?: string;
+			}>({
 				url: '/users',
 				method: 'POST',
 				data: {
@@ -30,11 +32,14 @@ export const useUsersStore = create<IUsersStore>((set) => ({
 			set(({ users }) => ({
 				users: [...users, { ...user, status: 'Invited' }],
 			}));
-			useAlertStore
-				.getState()
-				.showSuccess(
-					typeof message === 'string' ? message : 'Invitation sent!',
-				);
+			useAlertStore.getState().showSuccess(
+				// With email off the server hands the password back, so the inviter can pass it on.
+				data?.temporaryPassword
+					? `Invited. Temporary password: ${data.temporaryPassword}`
+					: typeof message === 'string'
+						? message
+						: 'Invitation sent!',
+			);
 			return true;
 		} catch (error) {
 			useAlertStore.getState().showError(error, 'Could not invite them.');

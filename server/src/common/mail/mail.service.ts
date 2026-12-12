@@ -41,13 +41,13 @@ export class MailService {
 		});
 	}
 
-	async sendInviteMail(user: IUser, code: string) {
+	async sendInviteMail(user: IUser, temporaryPassword: string) {
 		await this.send({
 			user,
-			code,
+			code: temporaryPassword,
 			subject: 'You are invited to Exquis Hub',
 			heading: 'Welcome to Exquis Hub',
-			lead: 'Your account is ready. On the sign in page choose "Forgot password" and use this code to set your password. It works for 15 minutes.',
+			lead: 'Your account is ready. Sign in with your email and this temporary password. You will then choose your own password.',
 		});
 	}
 
@@ -69,7 +69,7 @@ export class MailService {
 				this.logger.error(`Mail is switched off: "${subject}" not sent.`);
 			} else {
 				this.logger.log(
-					`[mail not sent, local] ${subject} for ${user.email}: code ${code}`,
+					`[mail not sent, local] ${subject} for ${user.email}: ${code}`,
 				);
 			}
 			return;

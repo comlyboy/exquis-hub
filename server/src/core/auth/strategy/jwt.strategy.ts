@@ -38,7 +38,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		if (!user) {
 			throw new UnauthorizedException(ResponseMessageEnum.NO_USER_EXIST);
 		}
-		if (user.status !== UserStatusEnum.ACTIVE) {
+		// An invited person is let in; the permission guard keeps them to setting their own password.
+		if (
+			user.status !== UserStatusEnum.ACTIVE &&
+			user.status !== UserStatusEnum.INVITED
+		) {
 			throw new ForbiddenException(ResponseMessageEnum.ACCOUNT_DEACTIVATED);
 		}
 		return this.authHelper.toCurrentUser(user);

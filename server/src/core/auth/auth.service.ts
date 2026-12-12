@@ -123,7 +123,7 @@ export class AuthService {
 
 	async login({ email, password }: UserLoginDto) {
 		const user = await this.usersDao.getByEmail(email);
-		// One answer for an unknown email, no password yet (still invited) and a wrong password.
+		// One answer for an unknown email, no password set and a wrong password.
 		const isMatch = await validateHashWithBcrypt(
 			password,
 			user?.password ?? (await getDecoyHash()),
@@ -135,7 +135,11 @@ export class AuthService {
 		if (user.status === UserStatusEnum.PENDING_VERIFICATION) {
 			throw new ForbiddenException(ResponseMessageEnum.EMAIL_NOT_VERIFIED);
 		}
-		if (user.status !== UserStatusEnum.ACTIVE) {
+		// An invited person signs in with the temporary password; the guard keeps them to setting their own.
+		if (
+			user.status !== UserStatusEnum.ACTIVE &&
+			user.status !== UserStatusEnum.INVITED
+		) {
 			throw new ForbiddenException(ResponseMessageEnum.ACCOUNT_DEACTIVATED);
 		}
 		const { token, refreshToken } =

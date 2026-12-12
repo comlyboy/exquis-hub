@@ -14,7 +14,7 @@ import { getTourSeen } from '@/database/preferences.db';
 import { useProductTour } from '@/hooks/useProductTour';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { shimmerFor } from '@/lib/shimmer';
-import { hasPermission, isAuthBypassed, useSession } from '@/store/auth.store';
+import { hasPermission, useSession } from '@/store/auth.store';
 import { useSidebarStore } from '@/store/sidebar.store';
 import { parseClassnames } from '@/utils/parseClassnames';
 
@@ -30,7 +30,7 @@ export function DashboardLayoutComponent() {
 
 	// A person who has never seen the tour gets it once, the first time they open the app.
 	useEffect(() => {
-		if (!email || isAuthBypassed) return;
+		if (!email) return;
 		let isCancelled = false;
 		getTourSeen(email)
 			.then((hasSeen) => {

@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 import { v4 as uuidv4, v7 as uuidv7 } from 'uuid';
 
 /** An ISO 8601 date string for the given date, or for now. */
@@ -6,7 +8,7 @@ export function generateISODate(date?: string | number | Date) {
 }
 
 /**
- * A random code. Defaults to 6 digits, used for verification and reset codes.
+ * A random code from a secure source. Defaults to 6 digits, used for verification and reset codes.
  * `alphanumeric` alternates letters and digits.
  */
 export function generateRandomId({
@@ -22,13 +24,13 @@ export function generateRandomId({
 	let useLetter = true;
 	while (randomId.length < length) {
 		if (variant === 'alphabet') {
-			randomId += letters[Math.floor(Math.random() * letters.length)];
+			randomId += letters[randomInt(letters.length)];
 		} else if (variant === 'numeric') {
-			randomId += numbers[Math.floor(Math.random() * numbers.length)];
+			randomId += numbers[randomInt(numbers.length)];
 		} else {
 			randomId += useLetter
-				? letters[Math.floor(Math.random() * letters.length)]
-				: numbers[Math.floor(Math.random() * numbers.length)];
+				? letters[randomInt(letters.length)]
+				: numbers[randomInt(numbers.length)];
 			useLetter = !useLetter;
 		}
 	}

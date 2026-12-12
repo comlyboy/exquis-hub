@@ -1,12 +1,24 @@
 import { database } from '@/database/db';
 
-/** The sign-in on this device. Cleared when the person signs out. */
+/** The sign-in on this device, and the accounts it remembers. */
 const AUTH_STORE = 'auth';
 const TOKENS_KEY = 'tokens';
+const USER_KEY = 'user';
+const LAST_SIGN_INS_KEY = 'lastSignIns';
 
 export interface IStoredTokens {
 	token: string;
 	refreshToken: string;
+}
+
+/**
+ * An account that signed in on this device. Name and email are not secrets. A shared computer can remember
+ * several, so `lastUsedAtDate` orders them, newest first.
+ */
+export interface ILastSignIn {
+	email: string;
+	name: string;
+	lastUsedAtDate: string;
 }
 
 export async function saveTokens(tokens: IStoredTokens): Promise<void> {
@@ -20,6 +32,72 @@ export async function getTokens(): Promise<IStoredTokens | null> {
 	});
 }
 
+/** The signed-in person as the server last described them, so a reload (even offline) starts signed in. */
+export async function saveUser<TUser>(user: TUser): Promise<void> {
+	await database.put({ storeName: AUTH_STORE, key: USER_KEY, data: user });
+}
+
+export async function getUser<TUser>(): Promise<TUser | null> {
+	return database.get<TUser>({ storeName: AUTH_STORE, key: USER_KEY });
+}
+
+/** Ends the sign-in. The accounts the device remembers stay, so the next person can pick theirs. */
 export async function clearSession(): Promise<void> {
-	await database.clear({ storeName: AUTH_STORE });
+	await Promise.all([
+		database.remove({ storeName: AUTH_STORE, key: TOKENS_KEY }),
+		database.remove({ storeName: AUTH_STORE, key: USER_KEY }),
+	]);
+}
+
+/** Every remembered account, newest first. */
+export async function getLastSignIns(): Promise<ILastSignIn[]> {
+	const stored = await database.get<Record<string, unknown>>({
+		storeName: AUTH_STORE,
+		key: LAST_SIGN_INS_KEY,
+	});
+	return Object.values(stored ?? {})
+		.filter(
+			(value): value is ILastSignIn =>
+				typeof (value as ILastSignIn)?.email === 'string' &&
+				typeof (value as ILastSignIn)?.name === 'string',
+		)
+		.map((value) => ({
+			email: value.email,
+			name: value.name,
+			lastUsedAtDate:
+				typeof value.lastUsedAtDate === 'string' ? value.lastUsedAtDate : '',
+		}))
+		.sort((first, second) =>
+			second.lastUsedAtDate.localeCompare(first.lastUsedAtDate),
+		);
+}
+
+async function writeLastSignIns(accounts: Record<string, ILastSignIn>) {
+	await database.put({
+		storeName: AUTH_STORE,
+		key: LAST_SIGN_INS_KEY,
+		data: accounts,
+	});
+}
+
+async function readLastSignInMap() {
+	return (
+		(await database.get<Record<string, ILastSignIn>>({
+			storeName: AUTH_STORE,
+			key: LAST_SIGN_INS_KEY,
+		})) ?? {}
+	);
+}
+
+/** Remembers an account, keyed by its email without regard to case. */
+export async function saveLastSignIn(account: ILastSignIn): Promise<void> {
+	const accounts = await readLastSignInMap();
+	accounts[account.email.trim().toLowerCase()] = account;
+	await writeLastSignIns(accounts);
+}
+
+export async function removeLastSignIn(email: string): Promise<void> {
+	const accounts = await readLastSignInMap();
+	delete accounts[email.trim().toLowerCase()];
+	await writeLastSignIns(accounts);
 }

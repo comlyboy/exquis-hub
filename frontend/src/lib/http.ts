@@ -36,6 +36,8 @@ export interface IApiUser {
 	isOwner: boolean;
 	/** False for an owner who has verified their email but not yet created their business. */
 	hasBusiness: boolean;
+	/** `Invited` until the person has replaced the temporary password from their invitation with their own. */
+	status: string;
 	permissions: string[];
 }
 
@@ -73,6 +75,9 @@ async function send<TData>(
 	body: unknown,
 	accessToken: string | null,
 ): Promise<IApiEnvelope<TData>> {
+	if (typeof navigator !== 'undefined' && !navigator.onLine) {
+		throw new ApiError('No internet connection!', 0);
+	}
 	let response: Response;
 	try {
 		response = await fetch(`${API_URL}${path}`, {

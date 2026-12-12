@@ -1,9 +1,9 @@
-// Puts a demo business, its default roles and demo people into the table of the current stage (NODE_ENV, development
-// if unset). Safe to run again: the roles are brought up to date, and people already there are left as they are.
+// Puts a business, its default roles and the owner into the table of the current stage (NODE_ENV, development
+// if unset). Safe to run again: the roles are brought up to date, and the owner, if already there, is left as they are.
 //
 //   SEED_PASSWORD='Choose-A-Password-1' npm run seed
 //
-// For development only: active people get SEED_PASSWORD. In a deployed stage owners register themselves
+// For development only: the owner gets SEED_PASSWORD. In a deployed stage owners register themselves
 // (POST /auth/register), so nothing needs seeding there.
 import { databaseTableName } from '../src/configuration/index.js';
 import { defaultRoles, passwordPattern } from '../src/constant/index.js';
@@ -20,8 +20,8 @@ const demoOwnerEmail = 'okekecornelius@gmail.com';
 const usersDao = new UsersDaoService();
 const rolesDao = new RolesDaoService();
 const businessesDao = new BusinessesDaoService();
-const email = (name: string) => `${name}@exquisappfactory.com`;
 
+/** The only person seeded: you. Everyone else is invited from the app. */
 const demoPeople = [
 	{
 		name: 'Cornelius Okeke',
@@ -30,67 +30,6 @@ const demoPeople = [
 		jobTitle: 'Administrator',
 		roleIds: ['super-admin'],
 		status: UserStatusEnum.ACTIVE,
-	},
-	{
-		name: 'Ada Okafor',
-		email: email('ada'),
-		department: 'Design',
-		jobTitle: 'Design lead',
-		managerEmail: email('david'),
-		roleIds: ['company-admin', 'manager'],
-		status: UserStatusEnum.ACTIVE,
-	},
-	{
-		name: 'Grace Ibe',
-		email: email('grace'),
-		department: 'Operations',
-		jobTitle: 'People partner',
-		managerEmail: email('david'),
-		roleIds: ['hr'],
-		status: UserStatusEnum.ACTIVE,
-	},
-	{
-		name: 'Mary Eze',
-		email: email('mary'),
-		department: 'Operations',
-		jobTitle: 'IT support',
-		managerEmail: email('grace'),
-		roleIds: ['it-support', 'grantor'],
-		status: UserStatusEnum.ACTIVE,
-	},
-	{
-		name: 'David Kalu',
-		email: email('david'),
-		department: 'Finance',
-		jobTitle: 'Chief executive',
-		roleIds: ['accountant'],
-		status: UserStatusEnum.ACTIVE,
-	},
-	{
-		name: 'Femi Ade',
-		email: email('femi'),
-		department: 'Design',
-		jobTitle: 'Product designer',
-		managerEmail: email('ada'),
-		roleIds: ['employee'],
-		status: UserStatusEnum.ACTIVE,
-	},
-	{
-		name: 'Ngozi Ali',
-		email: email('ngozi'),
-		department: 'Design',
-		jobTitle: 'Designer',
-		managerEmail: email('ada'),
-		roleIds: ['employee'],
-		status: UserStatusEnum.INVITED,
-	},
-	{
-		name: 'Peter Ekpo',
-		email: email('peter'),
-		department: 'Product',
-		jobTitle: 'Analyst',
-		roleIds: ['employee'],
-		status: UserStatusEnum.DEACTIVATED,
 	},
 ];
 

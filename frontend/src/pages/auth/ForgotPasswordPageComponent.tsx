@@ -109,7 +109,7 @@ export function ForgotPasswordPageComponent() {
 			subtitle={
 				sentTo
 					? `If ${sentTo} has an account, a code is on its way. It works for 15 minutes.`
-					: 'We will email you a code. An invited person uses it to set a first password.'
+					: 'We will email you a code to choose a new password.'
 			}
 		>
 			{sentTo ? (

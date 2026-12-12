@@ -96,7 +96,8 @@ export class AuthHelper {
 		if (
 			!payload ||
 			!user ||
-			user.status !== UserStatusEnum.ACTIVE ||
+			(user.status !== UserStatusEnum.ACTIVE &&
+				user.status !== UserStatusEnum.INVITED) ||
 			!user.refreshTokenIds?.includes(payload.tokenId)
 		) {
 			throw new UnauthorizedException(

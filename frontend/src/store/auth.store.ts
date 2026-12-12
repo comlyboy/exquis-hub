@@ -1,9 +1,7 @@
 import { create } from 'zustand';
 
-import {
-	DefinedUserPermissionsArray,
-	type UserPermission,
-} from '@/data/permissions';
+import { type UserPermission } from '@/data/permissions';
+import { getUser, saveLastSignIn, saveUser } from '@/database/auth.db';
 import {
 	ApiError,
 	listenToSession,
@@ -27,6 +25,8 @@ interface IAuthStore {
 	/** True while someone is signed in. Set from the server's answer, never assumed. */
 	isAuthenticated: boolean;
 	session: ISession | null;
+	/** False until the person has been fetched once this session, so a guard can wait instead of turning anyone away. */
+	hasLoadedPermissions: boolean;
 	/**
 	 * Signs in. Failures are shown to the person as an alert, so this never throws: `unverified` means the owner has
 	 * not yet entered the emailed code, and the page should send them to verify.
@@ -59,22 +59,48 @@ interface IAuthStore {
 	) => Promise<boolean>;
 	/** The verified owner creates their business, and becomes its owner. Resolves false when refused. */
 	createBusiness: (name: string) => Promise<boolean>;
+	/** An invited person replaces the temporary password with their own and accepts the rules. Resolves false when refused. */
+	activateAccount: (password: string) => Promise<boolean>;
 	signOut: () => Promise<void>;
 	/** Used when the server sends back the person afresh, such as after a refresh. */
 	setSessionFromUser: (user: IApiUser) => void;
+	/**
+	 * Who is signed in comes from this device's saved session on every start, so a reload (even offline) keeps the
+	 * person in. Nothing renders until this resolves; the server then confirms the person in the background.
+	 */
+	restoreAuthentication: () => Promise<void>;
+	/**
+	 * Asks the server who this is and what they may do now, so a role edited elsewhere reaches this tab. Skipped once
+	 * done this session unless `force`. A refused refresh token signs the person out, like any other call.
+	 */
+	loadPermissions: (force?: boolean) => Promise<void>;
 }
 
-export const useAuthStore = create<IAuthStore>((set) => {
+let pendingPermissionsRequest: Promise<void> | null = null;
+
+export const useAuthStore = create<IAuthStore>((set, get) => {
 	/** Keeps the tokens and makes the answer's person the signed-in one. */
 	async function startSession(answer: ISignInAnswer) {
 		await setTokens({ token: answer.token, refreshToken: answer.refreshToken });
-		set({ isAuthenticated: true, session: buildSession(answer.user) });
+		set({
+			isAuthenticated: true,
+			session: buildSession(answer.user),
+			hasLoadedPermissions: true,
+		});
+		void saveUser(answer.user).catch(() => {});
+		// Remembered so the next visit offers this account. Not remembering never blocks signing in.
+		void saveLastSignIn({
+			email: answer.user.email,
+			name: answer.user.name,
+			lastUsedAtDate: new Date().toISOString(),
+		}).catch(() => {});
 		void applyThemeForUser(answer.user.email);
 	}
 
 	return {
 		isAuthenticated: false,
 		session: null,
+		hasLoadedPermissions: false,
 		signIn: async (email, password) => {
 			try {
 				const { data } = await sendHttpRequest<ISignInAnswer>({
@@ -209,6 +235,7 @@ export const useAuthStore = create<IAuthStore>((set) => {
 					data: { name },
 				});
 				set({ session: buildSession(data!.user) });
+				void saveUser(data!.user).catch(() => {});
 				return true;
 			} catch (error) {
 				useAlertStore
@@ -217,11 +244,32 @@ export const useAuthStore = create<IAuthStore>((set) => {
 				return false;
 			}
 		},
+		activateAccount: async (password) => {
+			try {
+				const { data } = await sendHttpRequest<{ user: IApiUser }>({
+					url: '/users/me/activation',
+					method: 'POST',
+					data: { password, acceptRules: true },
+				});
+				get().setSessionFromUser(data!.user);
+				useAlertStore.getState().showSuccess('Your account is ready.');
+				return true;
+			} catch (error) {
+				useAlertStore
+					.getState()
+					.showError(error, 'Could not finish setting up your account.');
+				return false;
+			}
+		},
 		signOut: async () => {
 			const savedTokens = await loadSavedTokens();
 			// Signed out here at once, whatever the network does. The call only retires the refresh token over there, so
 			// it runs in the background and a slow or failed answer never keeps the person on the page.
-			set({ isAuthenticated: false, session: null });
+			set({
+				isAuthenticated: false,
+				session: null,
+				hasLoadedPermissions: false,
+			});
 			await setTokens(null);
 			if (savedTokens) {
 				void sendHttpRequest({
@@ -234,7 +282,44 @@ export const useAuthStore = create<IAuthStore>((set) => {
 		},
 		setSessionFromUser: (user) => {
 			set({ isAuthenticated: true, session: buildSession(user) });
+			void saveUser(user).catch(() => {});
 			void applyThemeForUser(user.email);
+		},
+		restoreAuthentication: async () => {
+			const savedTokens = await loadSavedTokens();
+			const savedUser = savedTokens
+				? await getUser<IApiUser>().catch(() => null)
+				: null;
+			if (!savedTokens) return;
+			if (!savedUser) {
+				// A session saved before the person was kept alongside it: ask the server who this is.
+				await refreshTokens();
+				return;
+			}
+			set({ isAuthenticated: true, session: buildSession(savedUser) });
+			void applyThemeForUser(savedUser.email);
+			void get().loadPermissions();
+		},
+		loadPermissions: (force = false) => {
+			if (!force && get().hasLoadedPermissions) return Promise.resolve();
+			// Restoring the session and a route guard can both ask at once; they share one request.
+			pendingPermissionsRequest ??= (async () => {
+				try {
+					const { data } = await sendHttpRequest<{ user: IApiUser }>({
+						url: '/users/me',
+					});
+					if (data?.user && get().isAuthenticated) {
+						set({ session: buildSession(data.user) });
+						void saveUser(data.user).catch(() => {});
+					}
+				} catch {
+					// Offline or a hiccup: the saved person stays. The server still decides what each request may do.
+				} finally {
+					if (get().isAuthenticated) set({ hasLoadedPermissions: true });
+					pendingPermissionsRequest = null;
+				}
+			})();
+			return pendingPermissionsRequest;
 		},
 	};
 });
@@ -243,39 +328,19 @@ export const useAuthStore = create<IAuthStore>((set) => {
 listenToSession({
 	onRefreshed: (user) => useAuthStore.getState().setSessionFromUser(user),
 	onExpired: () =>
-		useAuthStore.setState({ isAuthenticated: false, session: null }),
+		useAuthStore.setState({
+			isAuthenticated: false,
+			session: null,
+			hasLoadedPermissions: false,
+		}),
 });
-
-/**
- * Development only: `VITE_BYPASS_AUTH=true` in `.env.local` signs in a pretend admin with every permission, so pages
- * can be opened without the server. It is compiled out of production builds (`import.meta.env.DEV`), and calls to
- * the server still fail, since there is no real token.
- */
-export const isAuthBypassed =
-	import.meta.env.DEV && import.meta.env.VITE_BYPASS_AUTH === 'true';
-
-/** Await this before the app renders, so route guards know whether someone is signed in. */
-export async function initSession() {
-	if (isAuthBypassed) {
-		useAuthStore.getState().setSessionFromUser({
-			id: 'bypass',
-			email: 'cornelius.okeke@exquisappfactory.com',
-			name: 'Cornelius Okeke',
-			department: 'Management',
-			jobTitle: 'Administrator',
-			roleIds: ['super-admin'],
-			isOwner: true,
-			hasBusiness: true,
-			permissions: DefinedUserPermissionsArray(),
-		});
-		return;
-	}
-	const savedTokens = await loadSavedTokens();
-	if (savedTokens) await refreshTokens();
-}
 
 export interface ISession {
 	name: string;
+	department: string;
+	jobTitle: string;
+	/** Still on the temporary password from the invitation: must set their own before using the app. */
+	isInvited: boolean;
 	firstName: string;
 	initials: string;
 	email: string;
@@ -289,6 +354,9 @@ function buildSession(user: IApiUser): ISession {
 	const parts = user.name.split(' ');
 	return {
 		name: user.name,
+		department: user.department,
+		jobTitle: user.jobTitle,
+		isInvited: user.status === 'Invited',
 		firstName: parts[0] ?? user.name,
 		initials: parts
 			.map((part) => part[0])
@@ -329,6 +397,9 @@ export function useCurrentUser(): ISession {
 	return (
 		session ?? {
 			name: '',
+			department: '',
+			jobTitle: '',
+			isInvited: false,
 			firstName: '',
 			initials: '',
 			email: '',
