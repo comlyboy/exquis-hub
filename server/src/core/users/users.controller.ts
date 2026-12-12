@@ -10,10 +10,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 
 import { DefinedUserPermissions } from '../../constant/index.js';
-import {
-	AllowInvited,
-	RequiredPermissions,
-} from '../../decorator/permission.decorator.js';
+import { RequiredPermissions } from '../../decorator/permission.decorator.js';
 import { CurrentUser } from '../../decorator/user.decorator.js';
 import { PermissionGuard } from '../../guard/permission.guard.js';
 import { ActivateAccountDto, InviteUserDto } from './dto/user.dto.js';
@@ -27,7 +24,6 @@ export class UsersController {
 
 	/** Any signed-in person: no permission needed to see yourself. */
 	@Get('me')
-	@AllowInvited()
 	getMe(@CurrentUser() currentUser: ICurrentUser) {
 		return this.usersService.getMe(currentUser);
 	}
@@ -35,7 +31,6 @@ export class UsersController {
 	/** The invited person's first step, while they are still on the temporary password. */
 	@Post('me/activation')
 	@HttpCode(HttpStatus.OK)
-	@AllowInvited()
 	activate(
 		@CurrentUser() currentUser: ICurrentUser,
 		@Body() activateAccountDto: ActivateAccountDto,

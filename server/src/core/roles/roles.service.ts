@@ -54,10 +54,7 @@ export class RolesService {
 		dto: UpdateRoleDto,
 	) {
 		const businessId = this.businessIdOf(currentUser);
-		const role = await this.findRole(businessId, roleId);
-		if (role.isOwner) {
-			throw new ForbiddenException('The owner role cannot be changed.');
-		}
+		await this.findRole(businessId, roleId);
 		this.assertCanGrant(currentUser, dto.permissions);
 		await this.assertNameIsFree(businessId, dto.name, roleId);
 		await this.rolesDao.updateOne(roleId, {
@@ -74,10 +71,7 @@ export class RolesService {
 
 	async deleteRole(currentUser: ICurrentUser, roleId: string) {
 		const businessId = this.businessIdOf(currentUser);
-		const role = await this.findRole(businessId, roleId);
-		if (role.isOwner) {
-			throw new ForbiddenException('The owner role cannot be deleted.');
-		}
+		await this.findRole(businessId, roleId);
 		// Deleting a role someone still holds would quietly take their access away.
 		const holders = (await this.usersDao.getAll(businessId)).filter((user) =>
 			user.roleIds.includes(roleId),

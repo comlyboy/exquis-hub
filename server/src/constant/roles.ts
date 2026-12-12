@@ -9,8 +9,6 @@ export interface IRole {
 	name: string;
 	description: string;
 	permissions: UserPermission[];
-	/** Holds every permission, whatever is stored, and cannot be changed. */
-	isOwner?: boolean;
 }
 
 const {
@@ -54,7 +52,6 @@ export const defaultRoles: IRole[] = [
 		name: 'Super admin',
 		description: 'Full control of the platform.',
 		permissions: DefinedUserPermissionsArray(),
-		isOwner: true,
 	},
 	{
 		id: 'company-admin',

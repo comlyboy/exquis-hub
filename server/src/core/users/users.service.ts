@@ -16,6 +16,7 @@ import { AuthHelper } from '../auth/helper/auth.helper.js';
 import { type ActivateAccountDto, type InviteUserDto } from './dto/user.dto.js';
 import {
 	UserStatusEnum,
+	UserTypeEnum,
 	type ICurrentUser,
 	type IUser,
 } from './entities/user.interface.js';
@@ -66,6 +67,7 @@ export class UsersService {
 		const user = await this.usersDao.create(businessId, {
 			...inviteUserDto,
 			entityName: 'user',
+			type: UserTypeEnum.USER,
 			status: UserStatusEnum.INVITED,
 			statusHistory: [
 				{

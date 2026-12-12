@@ -14,6 +14,7 @@ import { hashWithBcrypt, validateHashWithBcrypt } from '../../utils/bcrypt.js';
 import { generateRandomId } from '../../utils/id.js';
 import {
 	UserStatusEnum,
+	UserTypeEnum,
 	type ICurrentUser,
 	type IUser,
 } from '../users/entities/user.interface.js';
@@ -62,6 +63,7 @@ export class AuthService {
 			department: 'Management',
 			jobTitle: 'Owner',
 			roleIds: [],
+			type: UserTypeEnum.OWNER,
 			status: UserStatusEnum.PENDING_VERIFICATION,
 			statusHistory: [
 				{

@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { databaseTableName, enableDebug } from '../configuration/index.js';
 import {
 	DatabaseGsiNameEnum,
-	defaultRoles,
 	EntityNameEnum,
 	type IRole,
 } from '../constant/index.js';
@@ -20,7 +19,6 @@ function toRole(stored: IStoredRole): IRole {
 		name: stored.name,
 		description: stored.description,
 		permissions: stored.permissions,
-		...(stored.isOwner ? { isOwner: true } : {}),
 	};
 }
 
@@ -50,26 +48,10 @@ export class RolesDaoService {
 				name: role.name,
 				description: role.description,
 				permissions: role.permissions,
-				...(role.isOwner ? { isOwner: true } : {}),
 				...(role.creatorUserId ? { creatorUserId: role.creatorUserId } : {}),
 			},
 		});
 		return toRole(stored);
-	}
-
-	/**
-	 * Gives a business its own copy of each default role it does not have yet (matched by name), and returns the
-	 * business's roles. The ones to add are written in parallel: each is a round trip to DynamoDB.
-	 */
-	async ensureDefaults(businessId: string) {
-		const existing = await this.getAll(businessId);
-		const names = new Set(existing.map((role) => role.name.toLowerCase()));
-		const created = await Promise.all(
-			defaultRoles
-				.filter((role) => !names.has(role.name.toLowerCase()))
-				.map(({ id: _sampleId, ...role }) => this.create(businessId, role)),
-		);
-		return [...existing, ...created];
 	}
 
 	/** Patches the given fields of one role. */

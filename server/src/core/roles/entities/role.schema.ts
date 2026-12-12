@@ -13,7 +13,6 @@ export const RoleSchema = z.object({
 	name: z.string().trim().min(1).max(100),
 	description: z.string().trim().max(150),
 	permissions: z.array(z.string()),
-	isOwner: z.boolean().optional(),
 	creatorUserId: z.string().optional(),
 	lastModifierUserId: z.string().optional(),
 	isDeleted: z.boolean().optional(),

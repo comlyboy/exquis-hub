@@ -1,7 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 
 import { BusinessesDaoService } from '../../daos/businesses-dao.service.js';
-import { RolesDaoService } from '../../daos/roles-dao.service.js';
 import { UsersDaoService } from '../../daos/users-dao.service.js';
 import { apiResult } from '../../utils/api-result.js';
 import { AuthHelper } from '../auth/helper/auth.helper.js';
@@ -13,13 +12,11 @@ export class BusinessService {
 	constructor(
 		private readonly businessesDao: BusinessesDaoService,
 		private readonly usersDao: UsersDaoService,
-		private readonly rolesDao: RolesDaoService,
 		private readonly authHelper: AuthHelper,
 	) {}
 
 	/**
-	 * A verified owner creates their business: it gets its own copy of the default roles, and the owner joins it
-	 * with the owner role. Only someone with no business can do this, so an invited person cannot start a second.
+	 * A verified owner creates their business: the owner joins it and holds every permission. Only someone with no business can do this, so an invited person cannot start a second.
 	 */
 	async create(currentUser: ICurrentUser, { name }: CreateBusinessDto) {
 		if (currentUser.hasBusiness) {
@@ -29,14 +26,9 @@ export class BusinessService {
 			name,
 			ownerEmail: currentUser.email,
 		});
-		// The person who creates a business gets its owner role: every permission, and it cannot be changed.
-		const roles = await this.rolesDao.ensureDefaults(business.id);
-		const ownerRole = roles.find((role) => role.isOwner);
-		await this.usersDao.attachToBusiness(
-			currentUser.id,
-			business.id,
-			ownerRole ? [ownerRole.id] : [],
-		);
+		// The owner holds every permission by being the owner, so they need no roles. The roles for everyone else
+		// are theirs to create, before they invite people.
+		await this.usersDao.attachToBusiness(currentUser.id, business.id, []);
 		const owner = await this.usersDao.getById(currentUser.id);
 		return apiResult({
 			message: 'Your business is ready!',

@@ -1,5 +1,14 @@
 import { type UserPermission } from '../../../constant/index.js';
 
+export enum UserTypeEnum {
+	/** The person who registered and created the business: holds every permission, with no roles. */
+	OWNER = 'owner',
+	/** Everyone the owner invites: holds the permissions of the roles they were given. */
+	USER = 'user',
+}
+
+export type UserType = `${UserTypeEnum}`;
+
 export enum UserStatusEnum {
 	/** The business owner, who registered but has not yet entered the code sent to their email. */
 	PENDING_VERIFICATION = 'Pending verification',
@@ -33,6 +42,7 @@ export interface IUser {
 	managerEmail?: string;
 	/** A person may hold several roles; their permissions add up. */
 	roleIds: string[];
+	type: UserType;
 	status: UserStatusEnum;
 	statusHistory?: IUserStatusHistoryEntry[];
 	/** A bcrypt hash. Missing until an invited person sets a password. */

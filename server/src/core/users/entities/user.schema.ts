@@ -5,7 +5,7 @@ import {
 	baseEntityNameSchema,
 	baseStatusHistoryEntrySchema,
 } from '../../../schemas/base.schema.js';
-import { UserStatusEnum } from './user.interface.js';
+import { UserStatusEnum, UserTypeEnum } from './user.interface.js';
 
 export const UserSchema = z.object({
 	id: z.string(),
@@ -18,6 +18,7 @@ export const UserSchema = z.object({
 	bio: z.string().trim().max(500).optional(),
 	managerEmail: z.email().optional(),
 	roleIds: z.array(z.string()),
+	type: z.enum(UserTypeEnum),
 	status: z.enum(UserStatusEnum),
 	statusHistory: z
 		.array(baseStatusHistoryEntrySchema(z.enum(UserStatusEnum)))

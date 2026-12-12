@@ -11,6 +11,7 @@ import { hashWithBcrypt } from '../../utils/bcrypt.js';
 import { BusinessService } from '../business/business.service.js';
 import {
 	UserStatusEnum,
+	UserTypeEnum,
 	type IUser,
 } from '../users/entities/user.interface.js';
 import { AuthService } from './auth.service.js';
@@ -66,7 +67,7 @@ class FakeUsersDao {
 }
 
 class FakeRolesDao {
-	/** Roles per business, each with its own id. Starts with every default role for `acme`, as a seeded business would have. */
+	/** Roles per business, each with its own id. Starts with some roles for `acme`, as an owner who had made them would have. */
 	stored = new Map<string, { businessId: string; role: IRole }>(
 		defaultRoles.map((role) => [
 			`${role.id}-acme`,
@@ -78,22 +79,6 @@ class FakeRolesDao {
 			const found = this.stored.get(id);
 			return found?.businessId === businessId ? [found.role] : [];
 		});
-	}
-	async ensureDefaults(businessId: string) {
-		const roles: IRole[] = [];
-		for (const role of defaultRoles) {
-			const id = `${role.id}-${businessId}`;
-			if (!this.stored.has(id)) {
-				this.stored.set(id, { businessId, role: { ...role, id } });
-			}
-			roles.push(this.stored.get(id)!.role);
-		}
-		return roles;
-	}
-	has(name: string, businessId: string) {
-		return [...this.stored.values()].some(
-			(found) => found.businessId === businessId && found.role.name === name,
-		);
 	}
 }
 
@@ -130,6 +115,7 @@ async function addUser(overrides: Partial<IUser> = {}) {
 		department: 'Design',
 		jobTitle: 'Design lead',
 		roleIds: ['employee-acme'],
+		type: UserTypeEnum.USER,
 		status: UserStatusEnum.ACTIVE,
 		password: await hashWithBcrypt(PASSWORD),
 		createdAtDate: new Date().toISOString(),
@@ -159,7 +145,6 @@ beforeEach(() => {
 	businessService = new BusinessService(
 		businessesDao as never,
 		usersDao as never,
-		rolesDao as never,
 		helper,
 	);
 });
@@ -178,8 +163,8 @@ describe('login', () => {
 		expect(JSON.stringify(data)).not.toContain('password');
 	});
 
-	it('gives an owner role every permission', async () => {
-		await addUser({ roleIds: ['super-admin-acme'] });
+	it('gives an owner every permission, with no roles', async () => {
+		await addUser({ type: UserTypeEnum.OWNER, roleIds: [] });
 		const { data } = (await service.login({
 			email: 'ada@exquisappfactory.com',
 			password: PASSWORD,
@@ -420,7 +405,7 @@ describe('register the owner', () => {
 		expect(JSON.stringify(data)).not.toContain('password');
 	});
 
-	it('creating the business gives the business its roles and makes the owner its owner', async () => {
+	it('creating the business makes the owner its owner, who holds every permission with no roles', async () => {
 		const { data } = await registerAndVerify();
 		const created = (await businessService.create(data.user, {
 			name: 'Acme',
@@ -431,8 +416,9 @@ describe('register the owner', () => {
 		expect([...businessesDao.businesses.values()]).toEqual([
 			{ id: 'biz-1', name: 'Acme', ownerEmail: 'owner@acme.com' },
 		]);
-		expect(rolesDao.has('Super admin', 'biz-1')).toBe(true);
-		expect(rolesDao.has('HR', 'biz-1')).toBe(true);
+		// The owner needs no roles, and the business starts with none: the owner makes them.
+		expect(created.data.user.roleIds).toEqual([]);
+		expect(rolesDao.stored.size).toBe(defaultRoles.length);
 	});
 
 	it('does not let someone who already has a business create another', async () => {

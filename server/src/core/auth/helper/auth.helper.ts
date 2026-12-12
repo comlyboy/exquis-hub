@@ -13,6 +13,7 @@ import { parseBusinessId } from '../../../helper/business-key.js';
 import { generateCustomUUID } from '../../../utils/id.js';
 import {
 	UserStatusEnum,
+	UserTypeEnum,
 	type ICurrentUser,
 	type IUser,
 } from '../../users/entities/user.interface.js';
@@ -142,18 +143,21 @@ export class AuthHelper {
 		};
 	}
 
-	/** An owner role holds every permission whatever is stored. A role that no longer exists gives nothing. */
+	/**
+	 * The owner holds every permission, with no roles. Everyone else holds what the roles they were given add up to;
+	 * a role that was deleted gives nothing, even while the person still holds its id.
+	 */
 	private async resolvePermissions(user: IUser) {
-		// Someone who has not created a business yet belongs to none, so their roles give nothing.
+		// Someone who has not created a business yet belongs to none, so they hold nothing.
 		if (!user.businessId) return { permissions: [], isOwner: false };
+		if (user.type === UserTypeEnum.OWNER) {
+			return { permissions: DefinedUserPermissionsArray(), isOwner: true };
+		}
 		const roles = await this.rolesDao.getManyByIds(
 			parseBusinessId(user.businessId),
 			user.roleIds,
 		);
-		const isOwner = roles.some((role) => role.isOwner);
-		const permissions = isOwner
-			? DefinedUserPermissionsArray()
-			: [...new Set(roles.flatMap((role) => role.permissions))];
-		return { permissions: permissions as UserPermission[], isOwner };
+		const permissions = [...new Set(roles.flatMap((role) => role.permissions))];
+		return { permissions: permissions as UserPermission[], isOwner: false };
 	}
 }

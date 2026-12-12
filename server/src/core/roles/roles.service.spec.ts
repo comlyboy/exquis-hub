@@ -26,18 +26,7 @@ const manager = {
 
 function setup(holders: string[][] = []) {
 	let counter = 0;
-	const stored = new Map<string, IRole & { isDeleted?: boolean }>([
-		[
-			'owner-role',
-			{
-				id: 'owner-role',
-				name: 'Super admin',
-				description: '',
-				permissions: [],
-				isOwner: true,
-			},
-		],
-	]);
+	const stored = new Map<string, IRole & { isDeleted?: boolean }>();
 	const live = () => [...stored.values()].filter((role) => !role.isDeleted);
 	const rolesDao = {
 		getAll: async () => live(),
@@ -117,19 +106,6 @@ describe('RolesService', () => {
 				permissions: ['ticket:view'],
 			}),
 		).resolves.toBeDefined();
-	});
-
-	it('keeps the owner role as it is', async () => {
-		const { service } = setup();
-		await expect(
-			service.updateRole(owner, 'owner-role', {
-				name: 'Renamed',
-				permissions: ['ticket:view'],
-			}),
-		).rejects.toThrow(ForbiddenException);
-		await expect(service.deleteRole(owner, 'owner-role')).rejects.toThrow(
-			ForbiddenException,
-		);
 	});
 
 	it('updates a role, keeping its id, and lets it keep its own name', async () => {
